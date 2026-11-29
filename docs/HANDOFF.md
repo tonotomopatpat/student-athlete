@@ -1,0 +1,51 @@
+# Handoff (Nov 29, 2026)
+
+Moved from Cursor to Claude Code. This file summarizes the conversation so far. The plans in `docs/plans/` hold the full detail.
+
+## Decisions (made by the user)
+
+- **The question generator must learn.** Design: our own small encoder-decoder transformer ("own_transformer"), pretrained from scratch on open text, then fine-tuned. Templates and an LSTM are baselines for comparison.
+- **Timeline:** 13 weeks, Nov 30 2026 to Feb 28 2027, ending with a 3-week pilot with students.
+- **The user starts every important run;** the agent writes code and run cards. See `CLAUDE.md`.
+- **Datasets:**
+  - Pretraining: English Wikipedia (first 8 of 41 shards of the `wikimedia/wikipedia` 20231101 dump), Simple Wikipedia, and OpenStax textbooks (repeated 3 times).
+  - Fine-tuning stage 1: SQuAD, SciQ, RACE.
+  - Fine-tuning stage 2: EduQG, with 20% of stage 1 data mixed back in.
+  - TQA is excluded (license).
+- **Libraries are fine; pretrained weights are not.** Stick with the current plan (plain PyTorch).
+- **Premade courses and lessons are the default content** in the app, curated by the team. Generating questions from uploaded files is optional. Choose subjects from what Arellano student-athletes actually take; the needs-assessment survey will tell us. Do not center the product on computer science.
+- **Honest limit of the generator:** it asks about what the lesson text says (definitions, facts, lists, steps, true/false). It does not trace code or do calculations (for example "what does this pseudocode print?"). Calculation questions are future work, possibly a separate rule-based module.
+
+## Done
+
+- **Week 1 agent work (committed and pushed as `c349337` on `roadmap-v2`):**
+  - `app/lm`: model, span corruption, tokenizer, shards, trainer (checkpoints, exact resume, NaN stop, TensorBoard, samples), `doctor`, `benchmark`, CLI.
+  - `app/datasets`: `wikidump.py`, `pretext.py`, plus additions to `corpus.py` and `http.py`.
+  - Configs, `requirements-train.txt`, tests (`tests/test_lm.py`, `tests/test_pretext.py`). All 133 backend tests passed, lint was clean, and a full toy run (shards, pretrain, resume, benchmark) worked.
+  - Run cards `docs/runbook/01` to `07`.
+- **Needs-assessment questionnaire:** `documents/needs-assessment-questionnaire.md` (printable) and `documents/create-needs-assessment-form.gs` (Apps Script that builds the Google Form). An "Invalid data updating form" error was fixed: choices with page navigation can't be mixed with plain choices.
+
+## Not committed yet
+
+`docs/plans/`, `documents/`, `CLAUDE.md` and this file. Commit and push them.
+
+## Next steps (in order)
+
+1. **User:** run the Apps Script, replace the college and sport placeholders in the form, and get it reviewed by the adviser and 2 to 3 experts before distributing.
+2. **User:** ASUS setup, run card `docs/runbook/01-asus-setup.md`. Send back the `python -m app.lm doctor` output and whether Ubuntu or WSL2 was used.
+3. **User:** card 02 (downloads, can run overnight). Then cards 03 to 07 in Week 2: clean the corpus, train the tokenizer, build the shards, run the benchmark (rule G1 picks the model size), start pretraining (up to 5 days).
+4. **Agent, Week 2 per plan section 9:**
+   - Fine-tuning task loaders: `qa-data-download` for SQuAD with the Du split, SciQ, RACE and EduQG (check the EduQG license first).
+   - Metrics, the LSTM baseline, and the trimmed templates.
+   - The run card for fine-tuning.
+5. **Group:** pilot ethics and adviser request (the slowest item), and gold lessons (at least 20 lessons in at least 4 subjects by Week 5).
+
+## Open issues
+
+- **Gold lessons don't exist yet** (`backend/data/gold/files/` is empty and git-ignored), so the corpus overlap filter currently removes nothing. The plan adds a check in Week 6: compare each test lesson against the built corpus and replace any lesson that overlaps. That check is not built yet.
+- **The benchmark results will decide the final micro-batch size and gradient checkpointing** in the chosen config. Update the config after the user sends `benchmark` output.
+- **The plan still uses old command names** (`lm-pretrain`). The real commands are `python -m app.lm pretrain` and so on (plan section 10).
+
+## What to send the agent after each run
+
+Whatever the run card's section 8 asks for, usually the last 30 lines of output or a named result file.
