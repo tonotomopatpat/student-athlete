@@ -25,12 +25,12 @@ For each size (`pretrain_small`, about 60M parameters, and `pretrain_tiny`, abou
 
 ```
 Rule G1: Use pretrain_small: about 3.8 days for 1.2B tokens with micro-batch 8.
-Saved to .../evaluation/results/benchmark.json
+Saved to .../results/benchmark.json
 ```
 
 ## 6. How to check it worked
 
-`evaluation/results/benchmark.json` exists and has a `recommendation`.
+`results/benchmark.json` exists and has a `recommendation`.
 
 ## 7. If it fails
 

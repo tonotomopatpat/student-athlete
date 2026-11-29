@@ -1,38 +1,6 @@
----
-name: Sideline student-athlete app
-overview: Student-only web app (FastAPI + React + MySQL) where BKT estimates topic mastery, a shared Q-learning table picks the next activity type, and a deterministic scheduler places it around classes and training. Pre-made general-subject bank for the pre-assessment; students add their own subjects, materials and questions. No AI API, no instructor role, no generated questions.
-todos:
-  - id: cleanup
-    content: Adjust existing backend code to student-only (models, drop instructor role); add owner_id to Subject and Question for built-in vs personal content
-    status: completed
-  - id: scaffold
-    content: Finish backend foundation (errors, deps, auth cookie, DB init) and scaffold Vite React TS Tailwind PWA frontend
-    status: in_progress
-  - id: content
-    content: Subjects/topics CRUD (personal), built-in catalog, materials upload (store and show only), student question entry (single, bulk paste, CSV), CLI CSV import for built-in bank, two sample GE subjects
-    status: pending
-  - id: bkt
-    content: Diagnostic and quiz submit flow with BKT updates, topic eligibility threshold, mastery history
-    status: pending
-  - id: schedule
-    content: Commitments (weekly repeat), deadlines, planner integration, replan on change, no-slot handling
-    status: pending
-  - id: rl
-    content: Recommender service (topic priority + Q-learning), DB-backed shared Q-table, reward and logging, pretrain script, simulation comparison script
-    status: pending
-  - id: notify
-    content: Notification center, Web Push, APScheduler jobs with dedup
-    status: pending
-  - id: ui
-    content: Responsive today-first UI with loading, empty, success, error states; accessibility pass
-    status: pending
-  - id: tests
-    content: Unit (BKT, Q update, planner), integration (API + DB), end-to-end flows, validation and authorization; run and fix
-    status: pending
-isProject: false
----
-
 # Sideline: Student-Athlete Learning Assistant (revised)
+
+**Superseded.** The first plan for the app, kept for history. Its to-do statuses were not kept up to date, so they are dropped here. Current plans: `improvement-roadmap.md` and `learned-generator.md`.
 
 ## Decisions
 - Users: students only. No instructor, admin or adviser role.

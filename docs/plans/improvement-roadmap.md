@@ -1,60 +1,26 @@
----
-name: Sideline Improvement Roadmap
-overview: "Full ordered plan for Sideline v2. Students no longer write questions: they upload a syllabus and lessons, and a self-built generator (no external API, no pretrained language model; OCR is the only exemption) creates topics and questions. The plan defines the data needed, every algorithm used, and each phase with inputs, outputs and exit criteria."
-todos:
-  - id: p0-ci
-    content: "Phase 0: tag v1-baseline, add CI (backend, frontend, e2e, audit), pin TypeScript to stable 5.x"
-    status: completed
-  - id: p1-db
-    content: "Phase 1: Alembic baseline, MySQL compatibility pass, docker-compose MySQL, tests on MySQL in CI, Q-cell locking"
-    status: completed
-  - id: d1-data
-    content: "Data track (your group, starts in Phase 2): collect gold lessons and syllabi, fill manifest with source and license, split dev and held-out test"
-    status: completed
-  - id: d2-corpus
-    content: "Data track: choose and download tagger treebank and background corpus, record licenses, exclude gold lessons from the corpus"
-    status: in_progress
-  - id: p2-ingest
-    content: "Phase 2: safe document ingestion (PDF/DOCX/PPTX/TXT text layer), structure detection, syllabus-to-topics with preview screen, sandboxed parsing limits"
-    status: completed
-  - id: p3-nlp
-    content: "Phase 3: own sentence splitter, tokenizer, averaged-perceptron POS tagger trained on a public treebank, chunker, background statistics, PPMI-SVD embeddings, per-component evaluation"
-    status: pending
-  - id: p4-gen
-    content: "Phase 4: concept extraction, question templates, distractor selection, quality gate, generator CLI, golden tests"
-    status: pending
-  - id: p5-eval
-    content: "Phase 5: labeling workflow, ranker training, human-graded evaluation with ablations, per-template ship decision, decision gate"
-    status: pending
-  - id: p6-product
-    content: "Phase 6: generation jobs, upload-to-questions flow, source citation, report-question flow with BKT replay, optional review queue, student-written questions kept as optional"
-    status: pending
-  - id: p7-ocr
-    content: "Phase 7: OCR for scanned pages and photos using Tesseract, text-correction step, handwriting as best-effort"
-    status: pending
-  - id: p8-rl
-    content: "Phase 8: diagnose RL result, experiment harness, held-out evaluation, candidate fixes, policy versioning, decision gate"
-    status: pending
-  - id: p9-accounts
-    content: "Phase 9: verify/forgot/reset/change-password, token versioning, account delete and data export"
-    status: pending
-  - id: p10-deploy
-    content: "Phase 10: Dockerfile, compose with MySQL and Caddy, startup validation, health check, single scheduler, security review, backups"
-    status: pending
-  - id: p11-pilot
-    content: "Phase 11: consent, pre/post test, SUS survey, study arms, generator-quality field metrics, pilot-report CLI, BKT parameter fitting"
-    status: pending
-  - id: p12-offline
-    content: "Phase 12 (optional): vite-plugin-pwa caching, offline banner, cache clearing on logout, offline e2e test"
-    status: pending
-isProject: false
----
-
 # Sideline Roadmap v2
 
-**Update (Nov 27):** `sideline_learned_generator_addendum.plan.md` changes this roadmap and wins where they disagree. The main question generator is now our own transformer, pretrained from scratch and fine-tuned (no outside model). Templates are a trimmed baseline and fallback. Phase 3 drops the PPMI-SVD embeddings. Phase 5 is replaced. Phase 7 is a stretch goal. Phase 12 is dropped. The schedule is 13 weeks to Feb 28, 2027. The user starts every important step, never the agent: setup, data downloads, all training, thesis evaluation runs, model freezing, migrations on real databases, and deployment. The agent gives a run card for each (addendum section 5.0). For token-heavy work (large files, dataset inspection, bulk edits), the agent writes a Python script for the user to run instead.
+## Status
 
-All paths are under `student-athlete/`. Nothing is built until you approve. Schema and auth changes are HIGH risk under your rules: each gets a forward and backward migration, a rollback step and a draft PR.
+- [x] Phase 0: tag v1-baseline, add CI (backend, frontend, e2e, audit), pin TypeScript to stable 5.x
+- [x] Phase 1: Alembic baseline, MySQL compatibility pass, docker-compose MySQL, tests on MySQL in CI, Q-cell locking
+- [x] Data track (your group, starts in Phase 2): collect gold lessons and syllabi, fill manifest with source and license, split dev and held-out test
+- [ ] Data track: choose and download tagger treebank and background corpus, record licenses, exclude gold lessons from the corpus (in progress)
+- [x] Phase 2: safe document ingestion (PDF/DOCX/PPTX/TXT text layer), structure detection, syllabus-to-topics with preview screen, sandboxed parsing limits
+- [ ] Phase 3: own sentence splitter, tokenizer, averaged-perceptron POS tagger trained on a public treebank, chunker, background statistics, PPMI-SVD embeddings, per-component evaluation
+- [ ] Phase 4: concept extraction, question templates, distractor selection, quality gate, generator CLI, golden tests
+- [ ] Phase 5: labeling workflow, ranker training, human-graded evaluation with ablations, per-template ship decision, decision gate
+- [ ] Phase 6: generation jobs, upload-to-questions flow, source citation, report-question flow with BKT replay, optional review queue, student-written questions kept as optional
+- [ ] Phase 7: OCR for scanned pages and photos using Tesseract, text-correction step, handwriting as best-effort
+- [ ] Phase 8: diagnose RL result, experiment harness, held-out evaluation, candidate fixes, policy versioning, decision gate
+- [ ] Phase 9: verify/forgot/reset/change-password, token versioning, account delete and data export
+- [ ] Phase 10: Dockerfile, compose with MySQL and Caddy, startup validation, health check, single scheduler, security review, backups
+- [ ] Phase 11: consent, pre/post test, SUS survey, study arms, generator-quality field metrics, pilot-report CLI, BKT parameter fitting
+- [ ] Phase 12 (optional): vite-plugin-pwa caching, offline banner, cache clearing on logout, offline e2e test
+
+**Update (Nov 27):** [learned-generator.md](learned-generator.md) changes this roadmap and wins where they disagree. The main question generator is now our own transformer, pretrained from scratch and fine-tuned (no outside model). Templates are a trimmed baseline and fallback. Phase 3 drops the PPMI-SVD embeddings. Phase 5 is replaced. Phase 7 is a stretch goal. Phase 12 is dropped. The schedule is 13 weeks to Feb 28, 2027. The user starts every important step, never the agent: setup, data downloads, all training, thesis evaluation runs, model freezing, migrations on real databases, and deployment. The agent gives a run card for each (addendum section 5.0). For token-heavy work (large files, dataset inspection, bulk edits), the agent writes a Python script for the user to run instead.
+
+All paths are relative to the repository root. Nothing is built until you approve. Schema and auth changes are HIGH risk under your rules: each gets a forward and backward migration, a rollback step and a draft PR.
 
 Contents: 1) the idea in one page, 2) the data you need, 3) the algorithms, 4) a worked example, 5) the phases, 6) quality and evaluation, 7) security, 8) your group's tasks, 9) assumptions.
 
@@ -189,12 +155,12 @@ New folders: `backend/app/ingest/`, `backend/app/nlp/`, `backend/app/qgen/`, `ba
 
 ### Phase 0: Baseline and CI (size S)
 - **Goal:** every later change is checked automatically.
-- **Build:** tag `v1-baseline`; CI jobs for backend (ruff, pytest), frontend (tsc, vitest, build) and end-to-end (Playwright and axe); non-blocking `pip-audit` and `npm audit`; pin `typescript` to 5.x in [frontend/package.json](student-athlete/frontend/package.json).
+- **Build:** tag `v1-baseline`; CI jobs for backend (ruff, pytest), frontend (tsc, vitest, build) and end-to-end (Playwright and axe); non-blocking `pip-audit` and `npm audit`; pin `typescript` to 5.x in [frontend/package.json](../../frontend/package.json).
 - **Exit:** a clean checkout passes CI with no manual steps.
 
 ### Phase 1: MySQL and Alembic (size M, HIGH risk)
 - **Goal:** a production-grade database layer before any new tables.
-- **Build:** replace `create_all` in the lifespan of [backend/app/main.py](student-athlete/backend/app/main.py) with Alembic (keep it in test fixtures only); baseline migration from [backend/app/models.py](student-athlete/backend/app/models.py); MySQL pass (string lengths on indexed columns, `utf8mb4` case-insensitive collation, JSON columns, datetime precision, cascades); `docker-compose` MySQL 8; full backend suite on MySQL via `TEST_DATABASE_URL` in the CI matrix; row lock or retry on the Q-cell upsert in [backend/app/services/recommender.py](student-athlete/backend/app/services/recommender.py).
+- **Build:** replace `create_all` in the lifespan of [backend/app/main.py](../../backend/app/main.py) with Alembic (keep it in test fixtures only); baseline migration from [backend/app/models.py](../../backend/app/models.py); MySQL pass (string lengths on indexed columns, `utf8mb4` case-insensitive collation, JSON columns, datetime precision, cascades); `docker-compose` MySQL 8; full backend suite on MySQL via `TEST_DATABASE_URL` in the CI matrix; row lock or retry on the Q-cell upsert in [backend/app/services/recommender.py](../../backend/app/services/recommender.py).
 - **Rollback:** every migration has a tested `downgrade`.
 - **Exit:** all 75 existing tests pass on SQLite and MySQL; up then down then up migration test passes.
 - **Needs from you:** Docker or a local MySQL.
@@ -251,7 +217,7 @@ New folders: `backend/app/ingest/`, `backend/app/nlp/`, `backend/app/qgen/`, `ba
 ### Phase 6: Product integration (size M)
 - **Goal:** upload a lesson, get questions, with no work from the student.
 - **Build:**
-  - Migration on `Question`: `source` (builtin, student, generated), `generator_version`, `source_material_id`, `source_text`, `template`, `quality_score`, `status` (active, hidden, reported), `report_count`. Counts in [backend/app/services/content.py](student-athlete/backend/app/services/content.py) only include `active` questions.
+  - Migration on `Question`: `source` (builtin, student, generated), `generator_version`, `source_material_id`, `source_text`, `template`, `quality_score`, `status` (active, hidden, reported), `report_count`. Counts in [backend/app/services/content.py](../../backend/app/services/content.py) only include `active` questions.
   - Generation jobs: upload creates a `generation_job`, a worker thread runs the pipeline, the frontend polls; per-user daily limit.
   - Topic page shows the new questions and an "Auto-generated" marker with the measured accuracy from Phase 5. An optional "Quick look" queue shows mid-confidence questions to keep or drop. No review is required.
   - Explanations show the source sentence ("From your lesson: ...").
@@ -268,7 +234,7 @@ New folders: `backend/app/ingest/`, `backend/app/nlp/`, `backend/app/qgen/`, `ba
 - **Exit:** a measured recognition error rate on a small set of real scans and photos.
 
 ### Phase 8: RL rework and evaluation (size M)
-- **Problem:** Q-learning does not clearly beat the mastery rule. Suspected causes in [backend/app/ml/qlearning.py](student-athlete/backend/app/ml/qlearning.py) and [backend/app/ml/simulator.py](student-athlete/backend/app/ml/simulator.py): the reward is `0.1 + 4 x change in the mastery estimate`, which rewards moving the estimate (more questions) and ignores minutes spent while the metric is gain per study hour; the state has no sense of how much practice a topic has had; frozen Q-learning scored below random in the training environment, which points at pretraining and reward.
+- **Problem:** Q-learning does not clearly beat the mastery rule. Suspected causes in [backend/app/ml/qlearning.py](../../backend/app/ml/qlearning.py) and [backend/app/ml/simulator.py](../../backend/app/ml/simulator.py): the reward is `0.1 + 4 x change in the mastery estimate`, which rewards moving the estimate (more questions) and ignores minutes spent while the metric is gain per study hour; the state has no sense of how much practice a topic has had; frozen Q-learning scored below random in the training environment, which points at pretraining and reward.
 - **Build:**
   1. `experiment` CLI with fixed seeds and ablations written to JSON and a markdown summary: per-minute reward, discount 0, 0.5 and 0.8, learning rate, exploration schedule, prior on or off, an attempt-count state feature, pretraining size.
   2. Protocol set before tuning: tune only on development environments; score on held-out environments and on a population where each simulated student draws their own learning rates; primary metric topics mastered per study hour; paired comparison with the mastery rule on the same seeds; report every variant tried.

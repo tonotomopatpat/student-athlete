@@ -10,7 +10,7 @@ from app.api import assessments, auth, catalog, materials, notifications, progre
 from app.api import schedule as schedule_api
 from app.core.config import get_settings
 from app.core.migrations import upgrade_to_head
-from app.jobs import start_scheduler
+from app.services.jobs import start_scheduler
 
 logger = logging.getLogger(__name__)
 

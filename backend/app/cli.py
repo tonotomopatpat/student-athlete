@@ -24,8 +24,8 @@ from app.models import Material, QCell, Recommendation, Response
 from app.services.ingestion import extract_material, extractable
 from app.services.seed import import_questions_csv, seed_samples
 
-DEFAULT_SIMULATION_PATH = BACKEND_DIR / "data" / "simulation_results.json"
-RESULTS_DIR = BACKEND_DIR / "evaluation" / "results"
+DEFAULT_SIMULATION_PATH = BACKEND_DIR / "results" / "simulation_results.json"
+RESULTS_DIR = BACKEND_DIR / "results"
 
 
 def _b64url(raw: bytes) -> str:

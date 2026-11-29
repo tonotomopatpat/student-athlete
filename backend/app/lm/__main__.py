@@ -16,7 +16,7 @@ from app.lm.tokenizer import Tokenizer, train_tokenizer
 from app.lm.train import Trainer, TrainingDiverged, pick_device
 
 RUNS_DIR = BACKEND_DIR / "runs"
-RESULTS_DIR = BACKEND_DIR / "evaluation" / "results"
+RESULTS_DIR = BACKEND_DIR / "results"
 SAMPLE_TOKENS = 64
 
 

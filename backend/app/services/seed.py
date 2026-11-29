@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Question, Subject, Topic
-from app.sample_data import SAMPLE_SUBJECTS
+from app.services.sample_data import SAMPLE_SUBJECTS
 from app.schemas import QuestionIn
 from app.services.question_import import question_from_row
 

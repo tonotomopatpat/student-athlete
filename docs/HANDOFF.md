@@ -23,9 +23,9 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
   - `app/datasets`: `wikidump.py`, `pretext.py`, plus additions to `corpus.py` and `http.py`.
   - Configs, `requirements-train.txt`, tests (`tests/test_lm.py`, `tests/test_pretext.py`). All 133 backend tests passed, lint was clean, and a full toy run (shards, pretrain, resume, benchmark) worked.
   - Run cards `docs/runbook/01` to `07`.
-- **Needs-assessment questionnaire:** `documents/needs-assessment-questionnaire.md` (printable) and `documents/create-needs-assessment-form.gs` (Apps Script that builds the Google Form). An "Invalid data updating form" error was fixed: choices with page navigation can't be mixed with plain choices.
+- **Needs-assessment questionnaire:** `docs/instruments/needs-assessment-questionnaire.md` (printable) and `docs/instruments/create-needs-assessment-form.gs` (Apps Script that builds the Google Form). An "Invalid data updating form" error was fixed: choices with page navigation can't be mixed with plain choices.
 
-- **Docs (committed and pushed as `7fbde9d` on `roadmap-v2`):** `docs/plans/`, `documents/`, `CLAUDE.md` and this file.
+- **Docs (committed and pushed as `7fbde9d` on `roadmap-v2`):** `docs/plans/`, `documents/` (now `docs/instruments/`), `CLAUDE.md` and this file.
 
 ## Next steps (in order)
 

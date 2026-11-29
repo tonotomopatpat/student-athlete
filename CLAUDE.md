@@ -5,11 +5,9 @@ Undergraduate thesis project: a study assistant for **student-athletes at Arella
 Read these before doing anything substantial:
 
 1. `docs/HANDOFF.md`: where we are, decisions so far, what's next.
-2. `docs/plans/learned-generator.plan.md`: the main plan (question generator, training, evaluation, 13-week schedule). Authoritative.
+2. `docs/plans/learned-generator.md`: the main plan (question generator, training, evaluation, 13-week schedule). Authoritative.
 3. `docs/runbook/README.md`: run cards for every step the user runs.
-4. `docs/plans/improvement-roadmap.plan.md`: app phases (scheduling, RL, accounts, pilot). Its Phase 5 is replaced by the learned-generator plan.
-
-Paths in the plans written as `student-athlete/...` are relative to the parent `thesis/` folder, which means they're relative to this repo root.
+4. `docs/plans/improvement-roadmap.md`: app phases (scheduling, RL, accounts, pilot). Its Phase 5 is replaced by the learned-generator plan.
 
 ## Non-negotiables
 
@@ -35,7 +33,7 @@ Paths in the plans written as `student-athlete/...` are relative to the parent `
   - `app/evaluation/gold.py`, `data/gold/`: gold lessons (files are git-ignored).
 - `frontend/`: React, Vite, TypeScript PWA. Vitest and Playwright.
 - `docs/runbook/`: run cards 01 to 07 (ASUS setup through pretraining).
-- `documents/`: thesis instruments (needs-assessment questionnaire, Google Form Apps Script).
+- `docs/instruments/`: thesis instruments (needs-assessment questionnaire, Google Form Apps Script).
 
 ## How the user wants to work
 

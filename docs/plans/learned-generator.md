@@ -1,55 +1,23 @@
----
-name: Sideline Roadmap v2 Addendum - Own Pretrained Question Generator
-overview: "In 13 weeks (Nov 30, 2026 to Feb 28, 2027), build and train our own small transformer from scratch: pretrain it on open text, fine-tune it to pick answers, write questions, answer questions and write wrong choices, then filter its output with checks and a ranker trained on the group's grades. No API, no outside model, no pretrained weights. Templates and an LSTM model are the baselines. The agent writes the code; every training run is started by you."
-todos:
-  - id: w1-env
-    content: "Week 1 (you): set up the ASUS as the training machine (Ubuntu or WSL2, NVIDIA driver, CUDA PyTorch), free 60 GB of disk, run `lm-doctor`"
-    status: pending
-  - id: a1-lm-core
-    content: "Week 1 (agent): app/lm package: config, tokenizer wrapper, encoder-decoder transformer, span corruption, training loop with live progress, checkpoints, resume, Ctrl+C save, toy-data unit tests"
-    status: completed
-  - id: a2-corpus
-    content: "Week 1 (agent): corpus-download and corpus-build CLIs: Wikipedia, Simple Wikipedia, OpenStax, cleaning, exact paragraph dedupe, 8-gram contamination filter against gold lessons, license manifest, token shards"
-    status: completed
-  - id: r0-corpus
-    content: "Week 1-2 (you): run corpus-download, corpus-build, tokenizer-train; check the corpus report"
-    status: pending
-  - id: g1-benchmark
-    content: "Week 2 (you): run lm-benchmark, pick the model size with the G1 rule, record the choice"
-    status: pending
-  - id: r1-pretrain
-    content: "Week 2-3 (you): start lm-pretrain, watch samples and curves, resume after interruptions"
-    status: pending
-  - id: a3-tasks
-    content: "Week 2-3 (agent): qa-data-download CLI; SQuAD, SciQ, RACE and EduQG loaders; four task formats; mixture sampler; metrics (BLEU-4, ROUGE-L, EM, F1); LSTM baseline; trimmed templates"
-    status: pending
-  - id: r2-finetune
-    content: "Week 4-5 (you): lm-finetune stage 1 (pretrained, and from random init as ablation), lm-finetune stage 2 on EduQG, qg-lstm-train, lm-eval; gate G2"
-    status: pending
-  - id: a4-pipeline
-    content: "Week 3-5 (agent): qgen/learned pipeline: passages, answer extraction, question writing, round-trip check, wrong choices, gate, grading export and import"
-    status: pending
-  - id: r3-dapt
-    content: "Week 6 (you): lm-dapt on textbook and development-lesson text, re-fine-tune, generate development candidates"
-    status: pending
-  - id: g2-dev-labels
-    content: "Week 6-7 (group): grade about 1,200 development questions; (you) ranker-train, thresholds, freeze generator v1.0; gate G3"
-    status: pending
-  - id: a5-product
-    content: "Week 6-8 (agent): Phase 6 integration with the learned generator, CPU inference, model registry and startup checks, template fallback"
-    status: pending
-  - id: g3-heldout
-    content: "Week 8-9 (group): blind held-out grading of three systems, two raters; (agent) results report; gate G4 ship decision"
-    status: pending
-  - id: p-pilot
-    content: "Week 9-13: deploy (Phase 10), pilot for 3 weeks (Phase 11), pilot report, buffer"
-    status: pending
-isProject: false
----
-
 # Addendum: our own pretrained question generator
 
-Applies to `sideline_improvement_roadmap_010cb399.plan.md`. Where the two disagree, this file wins. All paths are under `student-athlete/backend/` unless stated otherwise.
+## Status
+
+- [ ] Week 1 (you): set up the ASUS as the training machine (Ubuntu or WSL2, NVIDIA driver, CUDA PyTorch), free 60 GB of disk, run `lm-doctor`
+- [x] Week 1 (agent): app/lm package: config, tokenizer wrapper, encoder-decoder transformer, span corruption, training loop with live progress, checkpoints, resume, Ctrl+C save, toy-data unit tests
+- [x] Week 1 (agent): corpus-download and corpus-build CLIs: Wikipedia, Simple Wikipedia, OpenStax, cleaning, exact paragraph dedupe, 8-gram contamination filter against gold lessons, license manifest, token shards
+- [ ] Week 1-2 (you): run corpus-download, corpus-build, tokenizer-train; check the corpus report
+- [ ] Week 2 (you): run lm-benchmark, pick the model size with the G1 rule, record the choice
+- [ ] Week 2-3 (you): start lm-pretrain, watch samples and curves, resume after interruptions
+- [ ] Week 2-3 (agent): qa-data-download CLI; SQuAD, SciQ, RACE and EduQG loaders; four task formats; mixture sampler; metrics (BLEU-4, ROUGE-L, EM, F1); LSTM baseline; trimmed templates
+- [ ] Week 4-5 (you): lm-finetune stage 1 (pretrained, and from random init as ablation), lm-finetune stage 2 on EduQG, qg-lstm-train, lm-eval; gate G2
+- [ ] Week 3-5 (agent): qgen/learned pipeline: passages, answer extraction, question writing, round-trip check, wrong choices, gate, grading export and import
+- [ ] Week 6 (you): lm-dapt on textbook and development-lesson text, re-fine-tune, generate development candidates
+- [ ] Week 6-7 (group): grade about 1,200 development questions; (you) ranker-train, thresholds, freeze generator v1.0; gate G3
+- [ ] Week 6-8 (agent): Phase 6 integration with the learned generator, CPU inference, model registry and startup checks, template fallback
+- [ ] Week 8-9 (group): blind held-out grading of three systems, two raters; (agent) results report; gate G4 ship decision
+- [ ] Week 9-13: deploy (Phase 10), pilot for 3 weeks (Phase 11), pilot report, buffer
+
+Applies to [improvement-roadmap.md](improvement-roadmap.md). Where the two disagree, this file wins. All paths are under `backend/` unless stated otherwise.
 
 ## 0. Decisions locked in
 
@@ -342,7 +310,7 @@ Run cards are also saved in `docs/runbook/` (one file per step, numbered in sect
 4. `lm-pretrain`. Days; check samples once or twice a day.
 5. `lm-finetune` stage 1 (pretrained), stage 1 with `--init random` (ablation), then stage 2 on EduQG. Hours each.
 6. `qg-lstm-train` on the Mac, in parallel.
-7. `lm-eval` for all models. Writes `evaluation/results/automatic.json` and `.md`.
+7. `lm-eval` for all models. Writes `results/automatic.json` and `.md`.
 8. `lm-dapt`, then `lm-finetune` stage 1 and stage 2 again.
 9. `qgen-generate --split dev`. Candidates for grading.
 10. `ranker-train` after grading. Seconds.
@@ -487,10 +455,10 @@ The critical path is corpus, then pretraining, then fine-tuning, then grading, t
 - **`configs/`:** `pretrain_small.json`, `pretrain_tiny.json`, `finetune_stage1.json`, `finetune_stage2_eduqg.json`, `dapt.json`, `lstm.json`.
 - **Git-ignored folders:** `runs/`, `models/`, `data/corpus/` (large files). `models/qgen/<version>/MODEL_CARD.md` and the hash list are committed.
 - **`requirements-train.txt`:** torch, sentencepiece, numpy, pyarrow, tensorboard now; sacrebleu, rouge-score, scikit-learn are added with the evaluation code. The server keeps a CPU-only torch and sentencepiece for inference.
-- **CLI:** training commands are a separate entry point, `python -m app.lm <command>` ([app/lm/__main__.py](student-athlete/backend/app/lm/__main__.py)), so the server and `app/cli.py` never import torch or pyarrow. The `lm-` prefix is dropped, so `lm-pretrain` in this plan is `python -m app.lm pretrain`.
+- **CLI:** training commands are a separate entry point, `python -m app.lm <command>` ([app/lm/__main__.py](../../backend/app/lm/__main__.py)), so the server and `app/cli.py` never import torch or pyarrow. The `lm-` prefix is dropped, so `lm-pretrain` in this plan is `python -m app.lm pretrain`.
   - Built (Week 1): `doctor`, `wiki-download`, `corpus-build`, `corpus-report`, `tokenizer-train`, `corpus-shards`, `benchmark`, `pretrain`. `corpus-download` is split into `python -m app.cli fetch-corpus --openstax --treebanks` plus `wiki-download`; the shard step is its own command after `tokenizer-train`.
   - Later: `qa-data-download`, `finetune`, `dapt`, `qg-lstm-train`, `eval`, `qgen-generate`, `grading-export`, `grading-import`, `ranker-train`, `model-freeze`.
-- **Run cards:** [docs/runbook/](student-athlete/docs/runbook/README.md), cards 01 to 07 written in Week 1.
+- **Run cards:** [docs/runbook/](../runbook/README.md), cards 01 to 07 written in Week 1.
 - **Unit tests (agent runs, toy data only):**
   - tokenizer round trip;
   - attention masks (padding, decoder cannot see the future);
