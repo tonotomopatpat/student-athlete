@@ -25,9 +25,7 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
   - Run cards `docs/runbook/01` to `07`.
 - **Needs-assessment questionnaire:** `documents/needs-assessment-questionnaire.md` (printable) and `documents/create-needs-assessment-form.gs` (Apps Script that builds the Google Form). An "Invalid data updating form" error was fixed: choices with page navigation can't be mixed with plain choices.
 
-## Not committed yet
-
-`docs/plans/`, `documents/`, `CLAUDE.md` and this file. Commit and push them.
+- **Docs (committed and pushed as `7fbde9d` on `roadmap-v2`):** `docs/plans/`, `documents/`, `CLAUDE.md` and this file.
 
 ## Next steps (in order)
 
