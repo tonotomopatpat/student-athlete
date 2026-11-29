@@ -30,7 +30,7 @@ export function AssessmentPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={`/learn/topics/${topicId}`} className="inline-block min-h-11 py-2 font-semibold underline underline-offset-4">
+      <Link to={`/learn/topics/${topicId}`} className="inline-block min-h-11 py-2 font-medium text-accent hover:underline">
         ← Back to topic
       </Link>
       <PageHeader title={topic.data?.name ?? "Quiz"} kicker={mode === "diagnostic" ? "Starting quiz" : "Practice"} />

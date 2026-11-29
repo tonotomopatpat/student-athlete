@@ -32,13 +32,13 @@ function TopicEditor({ topics, onChange }: { topics: DraftTopic[]; onChange: (ne
       <ol className="space-y-2">
         {topics.map((topic, index) => (
           <li key={topic.key} className="flex items-center gap-1">
-            <span className="num w-7 shrink-0 text-right font-display text-lg text-ink-soft">{index + 1}</span>
+            <span className="num w-7 shrink-0 text-right text-lg text-ink-soft">{index + 1}</span>
             <input
               aria-label={`Topic ${index + 1}`}
               value={topic.name}
               maxLength={160}
               onChange={(event) => onChange(topics.map((t) => (t.key === topic.key ? { ...t, name: event.target.value } : t)))}
-              className="min-h-11 min-w-0 flex-1 border-2 border-ink bg-paper px-2 py-1"
+              className="min-h-11 min-w-0 flex-1 border border-line bg-surface px-2 py-1"
             />
             <button type="button" className="min-h-11 min-w-9 disabled:opacity-30" disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Move topic ${index + 1} up`}>
               ↑
@@ -46,7 +46,7 @@ function TopicEditor({ topics, onChange }: { topics: DraftTopic[]; onChange: (ne
             <button type="button" className="min-h-11 min-w-9 disabled:opacity-30" disabled={index === topics.length - 1} onClick={() => move(index, 1)} aria-label={`Move topic ${index + 1} down`}>
               ↓
             </button>
-            <button type="button" className="min-h-11 min-w-9 text-flag" onClick={() => onChange(topics.filter((t) => t.key !== topic.key))} aria-label={`Remove topic ${index + 1}`}>
+            <button type="button" className="min-h-11 min-w-9 text-danger" onClick={() => onChange(topics.filter((t) => t.key !== topic.key))} aria-label={`Remove topic ${index + 1}`}>
               ×
             </button>
           </li>
@@ -149,7 +149,7 @@ export function SyllabusDialog({ open, onClose }: { open: boolean; onClose: () =
       ) : (
         <form onSubmit={submit} className="space-y-4">
           {preview.warnings.map((warning) => (
-            <p key={warning} className="border-l-4 border-whistle bg-paper-2 px-3 py-2 text-sm">
+            <p key={warning} className="rounded-md bg-muted px-3 py-2 text-sm">
               {WARNING_TEXT[warning] ?? warning}
             </p>
           ))}

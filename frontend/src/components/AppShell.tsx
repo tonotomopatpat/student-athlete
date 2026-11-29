@@ -1,15 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import { request } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { BrandName } from "./Brand";
+import { BookIcon, CalendarIcon, ChartIcon, HomeIcon, UserIcon } from "./Icons";
 
-const NAV = [
-  { to: "/today", label: "Today" },
-  { to: "/learn", label: "Learn" },
-  { to: "/plan", label: "Plan" },
-  { to: "/progress", label: "Progress" },
-  { to: "/me", label: "Me" },
+const NAV: { to: string; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
+  { to: "/today", label: "Today", icon: HomeIcon },
+  { to: "/learn", label: "Learn", icon: BookIcon },
+  { to: "/plan", label: "Plan", icon: CalendarIcon },
+  { to: "/progress", label: "Progress", icon: ChartIcon },
+  { to: "/me", label: "Me", icon: UserIcon },
 ];
 
 function useUnread() {
@@ -21,80 +22,62 @@ function useUnread() {
   });
 }
 
-function Alerts({ className = "" }: { className?: string }) {
-  const unread = useUnread();
-  const count = unread.data ?? 0;
-  return (
-    <Link to="/notifications" className={`inline-flex min-h-11 items-center gap-2 font-display text-lg font-semibold uppercase tracking-wide ${className}`}>
-      Alerts
-      {count > 0 && (
-        <span className="num min-w-6 bg-flag px-1.5 text-center text-base text-paper" aria-label={`${count} unread`}>
-          {count}
-        </span>
-      )}
-    </Link>
-  );
-}
+const topLink = (isActive: boolean) =>
+  `flex h-14 items-center border-b-2 px-3 text-sm ${isActive ? "border-accent font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`;
 
 export function AppShell() {
   const me = useMe();
+  const unread = useUnread();
+  const count = unread.data ?? 0;
+  const alerts = count > 0 ? `Alerts (${count})` : "Alerts";
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-whistle focus:p-3">
+    <div className="flex min-h-dvh flex-col bg-surface">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-white">
         Skip to content
       </a>
-      <aside className="hidden border-r-2 border-ink bg-paper-2 lg:flex lg:flex-col lg:justify-between lg:px-5 lg:py-6">
-        <div className="space-y-8">
-          <BrandName />
-          <nav aria-label="Main" className="flex flex-col gap-1">
-            {NAV.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `flex min-h-11 items-center border-l-4 px-3 font-display text-2xl font-semibold uppercase tracking-wide ${
-                    isActive ? "border-whistle bg-paper text-ink" : "border-transparent text-ink-soft hover:bg-paper"
-                  }`
-                }
-              >
-                {item.label}
+      <header className="sticky top-0 z-40 border-b border-line bg-surface">
+        <div className="flex h-14 w-full items-center gap-6 px-4 lg:px-12">
+          <Link to="/today" className="font-semibold">
+            Thesis
+          </Link>
+          <nav aria-label="Main" className="hidden h-full items-center lg:flex">
+            {NAV.filter((item) => item.to !== "/me").map(({ to, label }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
+                {label}
               </NavLink>
             ))}
           </nav>
-        </div>
-        <div className="space-y-1">
-          <Alerts />
-          <p className="truncate text-sm text-ink-soft">{me.data?.name}</p>
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b-2 border-ink bg-paper px-4 lg:hidden">
-          <BrandName className="!text-2xl" />
-          <Alerts />
-        </header>
-        <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-6 lg:px-8 lg:pb-12 lg:pt-8">
-          <Outlet />
-        </main>
-        <nav
-          aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t-2 border-ink bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex min-h-14 items-center justify-center border-t-4 font-display text-lg font-semibold uppercase tracking-wide ${
-                  isActive ? "border-whistle bg-paper-2 text-ink" : "border-transparent text-ink-soft"
-                }`
-              }
-            >
-              {item.label}
+          <div className="ml-auto flex h-full items-center">
+            <NavLink to="/notifications" className={({ isActive }) => topLink(isActive)}>
+              {alerts}
             </NavLink>
-          ))}
-        </nav>
-      </div>
+            <NavLink to="/me" className={({ isActive }) => `${topLink(isActive)} hidden lg:flex`}>
+              {me.data?.name ?? "Me"}
+            </NavLink>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" className="w-full flex-1 px-4 pb-28 pt-6 lg:px-12 lg:pb-16 lg:pt-8">
+        <Outlet />
+      </main>
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      >
+        {NAV.map(({ to, label, icon: ItemIcon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? "font-medium text-accent" : "text-ink-soft"}`
+            }
+          >
+            <ItemIcon className="h-5 w-5" />
+            {label}
+          </NavLink>
+        ))}
+      </nav>
     </div>
   );
 }

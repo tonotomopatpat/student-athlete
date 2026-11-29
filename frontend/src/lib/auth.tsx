@@ -41,8 +41,8 @@ export function RequireAuth() {
   if (me.isError) {
     return (
       <div className="mx-auto max-w-md p-6" role="alert">
-        <h1 className="text-3xl">Server unavailable</h1>
-        <p className="mt-2 text-ink-soft">We could not reach Sideline. Check your connection and reload the page.</p>
+        <h1 className="text-xl">Server unavailable</h1>
+        <p className="mt-2 text-ink-soft">We could not reach the server. Check your connection and reload the page.</p>
       </div>
     );
   }

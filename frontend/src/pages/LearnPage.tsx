@@ -1,25 +1,23 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Button,
-  Chip,
   Dialog,
-  EmptyState,
-  FormError,
   PageHeader,
+  FormError,
   QueryBoundary,
-  SectionTitle,
   TextArea,
   TextInput,
   errorMessage,
   useInvalidate,
   useToast,
 } from "../components/ui";
+import { CourseCard } from "../components/CourseCard";
 import { SyllabusDialog } from "../components/SyllabusDialog";
 import { post, request, type Subject, type SubjectDetail } from "../lib/api";
 
-function SubjectCard({ subject }: { subject: Subject }) {
+function EnrollRow({ subject }: { subject: Subject }) {
   const invalidate = useInvalidate();
   const toast = useToast();
   const enroll = useMutation({
@@ -31,25 +29,14 @@ function SubjectCard({ subject }: { subject: Subject }) {
     onError: (caught) => toast(errorMessage(caught), "error"),
   });
   return (
-    <li className="flex flex-col gap-3 border-2 border-ink bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="min-w-0 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          {subject.is_sample && <Chip tone="warn">Sample</Chip>}
-          {subject.is_builtin && !subject.is_sample && <Chip>Built-in</Chip>}
-          {!subject.is_builtin && <Chip tone="done">Yours</Chip>}
-        </div>
-        <Link to={`/learn/subjects/${subject.id}`} className="block font-display text-3xl font-bold leading-tight underline-offset-4 hover:underline">
-          {subject.name}
-        </Link>
-        <p className="num text-sm text-ink-soft">{subject.topic_count} topics</p>
-        {subject.description && <p className="max-w-prose text-ink-soft">{subject.description}</p>}
-      </div>
-      {!subject.enrolled && (
-        <Button variant="secondary" loading={enroll.isPending} onClick={() => enroll.mutate()}>
+    <CourseCard
+      subject={subject}
+      action={
+        <Button variant="secondary" className="w-full" loading={enroll.isPending} onClick={() => enroll.mutate()}>
           Enroll
         </Button>
-      )}
-    </li>
+      }
+    />
   );
 }
 
@@ -99,11 +86,11 @@ export function LearnPage() {
   const [creating, setCreating] = useState(false);
   const [fromSyllabus, setFromSyllabus] = useState(false);
   const subjects = useQuery({ queryKey: ["subjects"], queryFn: () => request<Subject[]>("/subjects") });
+  const overview = useQuery({ queryKey: ["overview"], queryFn: () => request<SubjectDetail[]>("/overview") });
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <PageHeader
         title="Learn"
-        kicker="Subjects and topics"
         action={
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setFromSyllabus(true)}>Start from your syllabus</Button>
@@ -113,44 +100,41 @@ export function LearnPage() {
           </div>
         }
       />
+
+      <section aria-labelledby="mine-heading">
+        <h2 id="mine-heading" className="mb-3 text-lg">
+          Your subjects
+        </h2>
+        <QueryBoundary query={overview}>
+          {(mine) =>
+            mine.length === 0 ? (
+              <p className="text-ink-soft">None yet. Upload a syllabus or enroll in a subject below.</p>
+            ) : (
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {mine.map((subject) => (
+                  <CourseCard key={subject.id} subject={subject} detail={subject} />
+                ))}
+              </ul>
+            )
+          }
+        </QueryBoundary>
+      </section>
+
       <QueryBoundary query={subjects}>
         {(all) => {
-          const mine = all.filter((s) => s.enrolled);
-          const others = all.filter((s) => !s.enrolled);
+          const others = all.filter((subject) => !subject.enrolled);
+          if (others.length === 0) return null;
           return (
-            <>
-              <section aria-labelledby="mine-heading">
-                <SectionTitle>
-                  <span id="mine-heading">My subjects</span>
-                </SectionTitle>
-                {mine.length === 0 ? (
-                  <EmptyState
-                    title="Nothing enrolled yet"
-                    action={<Button onClick={() => setFromSyllabus(true)}>Start from your syllabus</Button>}
-                  >
-                    Upload a syllabus and we will set up the subject and its topics, or enroll in one below.
-                  </EmptyState>
-                ) : (
-                  <ul className="space-y-3">
-                    {mine.map((s) => (
-                      <SubjectCard key={s.id} subject={s} />
-                    ))}
-                  </ul>
-                )}
-              </section>
-              {others.length > 0 && (
-                <section aria-labelledby="browse-heading">
-                  <SectionTitle>
-                    <span id="browse-heading">Browse subjects</span>
-                  </SectionTitle>
-                  <ul className="space-y-3">
-                    {others.map((s) => (
-                      <SubjectCard key={s.id} subject={s} />
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </>
+            <section aria-labelledby="others-heading">
+              <h2 id="others-heading" className="mb-3 text-lg">
+                Other subjects
+              </h2>
+              <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+                {others.map((subject) => (
+                  <EnrollRow key={subject.id} subject={subject} />
+                ))}
+              </ul>
+            </section>
           );
         }}
       </QueryBoundary>

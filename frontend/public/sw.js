@@ -2,7 +2,7 @@ self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
 self.addEventListener("push", (event) => {
-  let data = { title: "Sideline", body: "", link: "/today" };
+  let data = { title: "Thesis", body: "", link: "/today" };
   try {
     data = { ...data, ...event.data.json() };
   } catch {

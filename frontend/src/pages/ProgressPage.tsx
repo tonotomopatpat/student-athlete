@@ -3,8 +3,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ACTIVITY_LABEL,
-  Chip,
-  EmptyState,
   Mastery,
   PageHeader,
   QueryBoundary,
@@ -36,10 +34,10 @@ function MasteryChart({ topicId }: { topicId: number }) {
               role="img"
               aria-label={`Mastery over ${points.length} answers, from ${Math.round(points[0].mastery * 100)}% to ${Math.round(last.mastery * 100)}%`}
             >
-              <line x1="0" x2={width} y1={y(0.95)} y2={y(0.95)} stroke="var(--color-flag)" strokeDasharray="4 4" />
+              <line x1="0" x2={width} y1={y(0.95)} y2={y(0.95)} stroke="var(--color-danger)" strokeDasharray="4 4" />
               <path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="3" />
               {points.map((p, i) => (
-                <circle key={i} cx={x(i)} cy={y(p.mastery)} r="3.5" fill={p.correct ? "var(--color-pitch)" : "var(--color-flag)"} />
+                <circle key={i} cx={x(i)} cy={y(p.mastery)} r="3.5" fill={p.correct ? "var(--color-ok)" : "var(--color-danger)"} />
               ))}
             </svg>
             <figcaption className="text-sm text-ink-soft">Each dot is an answer (green correct, red wrong). Dashed line is the 95% mastery threshold.</figcaption>
@@ -53,42 +51,46 @@ function MasteryChart({ topicId }: { topicId: number }) {
 function Topics({ topics }: { topics: ProgressTopic[] }) {
   const [open, setOpen] = useState<number | null>(null);
   const mastered = topics.filter((t) => t.mastered).length;
+  const subjects = [...new Set(topics.map((t) => t.subject_name))];
   return (
-    <>
-      <p className="font-display text-2xl">
-        <span className="num text-4xl font-bold">{mastered}</span> of <span className="num">{topics.length}</span> topics mastered
+    <div className="space-y-8">
+      <p className="num text-ink-soft">
+        {mastered} of {topics.length} topics mastered. A topic counts as mastered at 95%.
       </p>
-      <ul className="divide-y divide-line border-y-2 border-ink">
-        {topics.map((t) => {
-          const expanded = open === t.topic_id;
-          return (
-            <li key={t.topic_id} className="py-3">
-              <button
-                type="button"
-                className="block min-h-11 w-full space-y-2 text-left"
-                aria-expanded={expanded}
-                onClick={() => setOpen(expanded ? null : t.topic_id)}
-              >
-                <span className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-display text-2xl font-bold">{t.topic_name}</span>
-                  {t.mastered && <Chip tone="done">Mastered</Chip>}
-                </span>
-                <span className="block text-sm text-ink-soft">{t.subject_name}</span>
-                <Mastery value={t.mastery} label={`${t.topic_name} mastery`} />
-                <span className="num block text-sm text-ink-soft">
-                  {t.correct} of {t.responses} answers correct · {expanded ? "Hide trend" : "Show trend"}
-                </span>
-              </button>
-              {expanded && <MasteryChart topicId={t.topic_id} />}
-            </li>
-          );
-        })}
-      </ul>
-    </>
+      {subjects.map((subject) => (
+        <section key={subject} aria-label={subject}>
+          <h2 className="mb-2 text-lg">{subject}</h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {topics
+              .filter((t) => t.subject_name === subject)
+              .map((t) => {
+                const expanded = open === t.topic_id;
+                return (
+                  <li key={t.topic_id} className="py-3">
+                    <button
+                      type="button"
+                      className="grid min-h-11 w-full gap-2 text-left sm:grid-cols-[minmax(0,1fr)_14rem_9rem] sm:items-center sm:gap-4"
+                      aria-expanded={expanded}
+                      onClick={() => setOpen(expanded ? null : t.topic_id)}
+                    >
+                      <span className="font-medium">{t.topic_name}</span>
+                      <Mastery value={t.mastery} label={`${t.topic_name} mastery`} />
+                      <span className="num text-sm text-ink-soft sm:text-right">
+                        {t.correct}/{t.responses} correct · {expanded ? "hide" : "trend"}
+                      </span>
+                    </button>
+                    {expanded && <MasteryChart topicId={t.topic_id} />}
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
-const STATUS_TONE = { completed: "done", skipped: "warn", started: "go", pending: "plain" } as const;
+const STATUS_LABEL = { completed: "Done", skipped: "Skipped", started: "Started", pending: "Pending" } as const;
 
 function History() {
   const history = useQuery({ queryKey: ["recommendation", "history"], queryFn: () => request<Recommendation[]>("/recommendations?limit=10") });
@@ -104,12 +106,12 @@ function History() {
               {items.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div>
-                    <p className="font-semibold">
+                    <p className="font-medium">
                       {ACTIVITY_LABEL[r.activity_type]}: {r.topic_name}
                     </p>
                     <p className="text-sm text-ink-soft">{formatDateTime(r.created_at)}</p>
                   </div>
-                  <Chip tone={STATUS_TONE[r.status]}>{r.status}</Chip>
+                  <span className="text-sm text-ink-soft">{STATUS_LABEL[r.status]}</span>
                 </li>
               ))}
             </ul>
@@ -124,13 +126,17 @@ export function ProgressPage() {
   const progress = useQuery({ queryKey: ["progress"], queryFn: () => request<ProgressTopic[]>("/progress") });
   return (
     <div className="space-y-8">
-      <PageHeader title="Progress" kicker="What you know" />
+      <PageHeader title="Progress" />
       <QueryBoundary query={progress}>
         {(topics) =>
           topics.length === 0 ? (
-            <EmptyState title="No progress yet" action={<Link to="/today" className="font-semibold underline underline-offset-4">Go to Today</Link>}>
-              Take a starting quiz on a topic and your mastery estimate shows up here.
-            </EmptyState>
+            <p className="text-ink-soft">
+              No answers yet. Take a starting quiz from{" "}
+              <Link to="/today" className="text-accent hover:underline">
+                Today
+              </Link>
+              .
+            </p>
           ) : (
             <Topics topics={topics} />
           )

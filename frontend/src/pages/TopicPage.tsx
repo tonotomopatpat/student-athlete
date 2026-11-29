@@ -1,21 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import { CoursePage } from "../components/CourseLayout";
 import { TopicMaterials } from "../components/TopicMaterials";
 import { TopicQuestions } from "../components/TopicQuestions";
-import { LinkButton, Mastery, PageHeader, QueryBoundary } from "../components/ui";
+import { LinkButton, Mastery, QueryBoundary } from "../components/ui";
 import { request, type SubjectDetail, type Topic } from "../lib/api";
 
 function Action({ topic, enrolled }: { topic: Topic; enrolled: boolean }) {
   if (!enrolled) {
     return (
-      <p className="border-l-4 border-whistle bg-paper-2 px-3 py-2">
-        Enroll in <Link className="font-semibold underline underline-offset-4" to={`/learn/subjects/${topic.subject_id}`}>{topic.subject_name}</Link> to take quizzes here.
+      <p className="rounded-md bg-muted px-3 py-2">
+        Enroll in <Link className="font-medium text-accent hover:underline" to={`/learn/subjects/${topic.subject_id}`}>{topic.subject_name}</Link> to take quizzes here.
       </p>
     );
   }
   if (!topic.ready) {
     return (
-      <p className="border-l-4 border-flag bg-flag-soft px-3 py-2" role="status">
+      <p className="rounded-md bg-danger-soft text-danger px-3 py-2" role="status">
         Add {5 - topic.question_count} more question{5 - topic.question_count === 1 ? "" : "s"} to unlock quizzes for this topic.
       </p>
     );
@@ -24,6 +25,29 @@ function Action({ topic, enrolled }: { topic: Topic; enrolled: boolean }) {
     return <LinkButton to={`/assessment/${topic.id}/diagnostic`}>Take the starting quiz</LinkButton>;
   }
   return <LinkButton to={`/assessment/${topic.id}/practice`}>Practice this topic</LinkButton>;
+}
+
+function PrevNext({ subject, topicId }: { subject: SubjectDetail; topicId: number }) {
+  const index = subject.topics.findIndex((topic) => topic.id === topicId);
+  const prev = index > 0 ? subject.topics[index - 1] : null;
+  const next = index >= 0 && index < subject.topics.length - 1 ? subject.topics[index + 1] : null;
+  if (!prev && !next) return null;
+  return (
+    <nav aria-label="Topic navigation" className="flex flex-wrap justify-between gap-3 border-t border-line pt-4 text-sm">
+      {prev ? (
+        <Link to={`/learn/topics/${prev.id}`} className="text-accent hover:underline">
+          ← {prev.name}
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <Link to={`/learn/topics/${next.id}`} className="text-accent hover:underline">
+          {next.name} →
+        </Link>
+      )}
+    </nav>
+  );
 }
 
 export function TopicPage() {
@@ -39,19 +63,21 @@ export function TopicPage() {
   return (
     <QueryBoundary query={topic}>
       {(data) => (
-        <div className="space-y-8">
-          <Link to={`/learn/subjects/${data.subject_id}`} className="inline-block min-h-11 py-2 font-semibold underline underline-offset-4">
-            ← {data.subject_name}
-          </Link>
-          <PageHeader title={data.name} kicker="Topic" />
-          <div className="space-y-3">
-            <Mastery value={data.mastery} label="Mastery" />
-            {data.mastered && <p className="font-semibold text-pitch">Mastered: your estimate is at or above 95%.</p>}
-            {subject.data && <Action topic={data} enrolled={subject.data.enrolled} />}
-          </div>
-          <TopicMaterials subjectId={data.subject_id} topicId={data.id} />
-          <TopicQuestions topicId={data.id} questionCount={data.question_count} />
-        </div>
+        <QueryBoundary query={subject}>
+          {(course) => (
+            <CoursePage subject={course} activeTopicId={data.id} title={data.name}>
+              <div className="max-w-md space-y-3">
+                <Mastery value={data.mastery} label="Mastery" />
+                {data.mastered && <p className="text-sm text-ok">Mastered (estimate at or above 95%).</p>}
+                <Action topic={data} enrolled={course.enrolled} />
+              </div>
+
+              <TopicMaterials subjectId={data.subject_id} topicId={data.id} />
+              <TopicQuestions topicId={data.id} questionCount={data.question_count} />
+              <PrevNext subject={course} topicId={data.id} />
+            </CoursePage>
+          )}
+        </QueryBoundary>
       )}
     </QueryBoundary>
   );

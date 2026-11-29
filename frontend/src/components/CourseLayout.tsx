@@ -1,0 +1,147 @@
+import type { ReactNode } from "react";
+import { Link, NavLink } from "react-router-dom";
+import type { SubjectDetail, Topic } from "../lib/api";
+import { shortCode, subjectColor } from "./CourseCard";
+
+export function topicAction(topic: Topic): { to: string; label: string } {
+  if (!topic.ready) return { to: `/learn/topics/${topic.id}`, label: "Add questions" };
+  if (!topic.diagnostic_done) return { to: `/assessment/${topic.id}/diagnostic`, label: "Take quiz" };
+  return { to: `/assessment/${topic.id}/practice`, label: "Practice" };
+}
+
+type TopicState = "mastered" | "started" | "new";
+
+function topicState(topic: Topic): TopicState {
+  if (topic.mastered) return "mastered";
+  if (topic.diagnostic_done) return "started";
+  return "new";
+}
+
+const STATE_LABEL: Record<TopicState, string> = {
+  mastered: "Mastered",
+  started: "In progress",
+  new: "Not started",
+};
+
+function StateMark({ state }: { state: TopicState }) {
+  switch (state) {
+    case "mastered":
+      return (
+        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ok" role="img" aria-label={STATE_LABEL[state]}>
+          <circle cx="8" cy="8" r="8" fill="currentColor" />
+          <path d="m4.5 8.2 2.3 2.3 4.7-4.9" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "started":
+      return (
+        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-accent" role="img" aria-label={STATE_LABEL[state]}>
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor" />
+        </svg>
+      );
+    case "new":
+      return (
+        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ink-soft" role="img" aria-label={STATE_LABEL[state]}>
+          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
+      );
+    default: {
+      const unreachable: never = state;
+      return unreachable;
+    }
+  }
+}
+
+function CourseMenu({ subject, activeTopicId }: { subject: SubjectDetail; activeTopicId?: number }) {
+  const item = (active: boolean) =>
+    `flex items-start gap-2 rounded px-3 py-2 text-sm ${active ? "bg-muted font-medium text-ink" : "text-ink-soft hover:bg-muted hover:text-ink"}`;
+  return (
+    <nav aria-label="Course" className="space-y-1">
+      <NavLink to={`/learn/subjects/${subject.id}`} end className={({ isActive }) => item(isActive && activeTopicId === undefined)}>
+        Overview
+      </NavLink>
+      <p className="px-3 pt-3 text-xs font-medium text-ink-soft">Topics</p>
+      <ol className="space-y-1">
+        {subject.topics.map((topic, index) => (
+          <li key={topic.id}>
+            <Link
+              to={`/learn/topics/${topic.id}`}
+              aria-current={topic.id === activeTopicId ? "page" : undefined}
+              className={item(topic.id === activeTopicId)}
+            >
+              <StateMark state={topicState(topic)} />
+              <span>
+                <span className="num">{index + 1}.</span> {topic.name}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function CoursePage({
+  subject,
+  activeTopicId,
+  title,
+  actions,
+  children,
+}: {
+  subject: SubjectDetail;
+  activeTopicId?: number;
+  title?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const mastered = subject.topics.filter((topic) => topic.mastered).length;
+  return (
+    <div className="space-y-6">
+      <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+        <Link to="/learn" className="hover:text-ink hover:underline">
+          Learn
+        </Link>
+        {title && (
+          <>
+            <span aria-hidden> / </span>
+            <Link to={`/learn/subjects/${subject.id}`} className="hover:text-ink hover:underline">
+              {subject.name}
+            </Link>
+          </>
+        )}
+      </nav>
+
+      <header
+        className="flex flex-wrap items-end justify-between gap-4 rounded-md px-6 py-6 text-white"
+        style={{ backgroundColor: subjectColor(subject.id) }}
+      >
+        <div className="min-w-0">
+          <p className="text-sm text-white/80">{shortCode(subject)}</p>
+          <p className="text-2xl font-semibold leading-tight">{subject.name}</p>
+          <p className="num mt-1 text-sm text-white/80">
+            {mastered} of {subject.topics.length} topics mastered
+          </p>
+        </div>
+        {actions}
+      </header>
+
+      <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <details className="rounded-md border border-line lg:hidden">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Topics</summary>
+          <div className="border-t border-line p-2">
+            <CourseMenu subject={subject} activeTopicId={activeTopicId} />
+          </div>
+        </details>
+        <aside className="hidden lg:block">
+          <div className="sticky top-20">
+            <CourseMenu subject={subject} activeTopicId={activeTopicId} />
+          </div>
+        </aside>
+        <div className="min-w-0 space-y-8">
+          {title && <h1 className="text-2xl">{title}</h1>}
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -23,7 +23,7 @@ function UnsortedRow({ section, topics }: { section: UnsortedSection; topics: To
       </div>
       <select
         aria-label={`Topic for ${label}`}
-        className="min-h-11 border-2 border-ink bg-paper px-2 sm:w-64"
+        className="min-h-11 border border-line bg-surface px-2 sm:w-64"
         value=""
         disabled={assign.isPending}
         onChange={(event) => assign.mutate(Number(event.target.value))}
@@ -88,13 +88,13 @@ export function SubjectLessons({ subjectId, topics }: { subjectId: number; topic
         }}
       />
       <p className="mb-3 max-w-prose text-sm text-ink-soft">
-        Upload slides, handouts or notes for the whole subject. The app reads the text and files each part under the matching topic. Only you can see your files.
+        Files for the whole subject. Each part is filed under the topic it matches.
       </p>
       <QueryBoundary query={unsorted}>
         {(sections) =>
           sections.length === 0 ? null : (
-            <div className="border-2 border-ink bg-paper-2 p-4">
-              <h3 className="text-2xl">Needs a topic ({sections.length})</h3>
+            <div className="border-l-2 border-line pl-4">
+              <h3 className="text-lg">Needs a topic ({sections.length})</h3>
               <p className="text-sm text-ink-soft">These parts did not clearly match a topic. Pick one for each.</p>
               {topics.length === 0 ? (
                 <p className="mt-2 font-semibold">Add a topic first.</p>

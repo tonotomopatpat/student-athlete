@@ -54,14 +54,14 @@ export function QuestionRunner({ questions, submit, onFinished, doneAction }: Pr
         </div>
       </div>
       <fieldset className="space-y-3">
-        <legend className="mb-3 font-display text-3xl font-bold leading-tight">{question.text}</legend>
+        <legend className="mb-3 text-lg font-medium leading-snug">{question.text}</legend>
         {question.choices.map((choice, choiceIndex) => {
           const selected = chosen[question.id] === choiceIndex;
           return (
             <label
               key={choiceIndex}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 border-2 px-4 py-3 ${
-                selected ? "border-ink bg-whistle" : "border-ink bg-paper hover:bg-paper-2"
+              className={`flex min-h-14 cursor-pointer items-center gap-3 border px-4 py-3 ${
+                selected ? "border-line bg-accent" : "border-line bg-surface hover:bg-muted"
               }`}
             >
               <input
@@ -71,7 +71,7 @@ export function QuestionRunner({ questions, submit, onFinished, doneAction }: Pr
                 checked={selected}
                 onChange={() => setChosen((current) => ({ ...current, [question.id]: choiceIndex }))}
               />
-              <span className="font-display text-2xl font-bold">{LETTERS[choiceIndex]}</span>
+              <span className="font-medium text-ink-soft">{LETTERS[choiceIndex]}</span>
               <span className="text-lg">{choice}</span>
             </label>
           );
@@ -112,8 +112,8 @@ function Results({
   const delta = Math.round((result.mastery_after - result.mastery_before) * 100);
   return (
     <section aria-labelledby="result-heading" className="space-y-6">
-      <div className="border-2 border-ink bg-paper-2 p-5">
-        <h2 id="result-heading" className="text-5xl">
+      <div className="border-l-2 border-line pl-4">
+        <h2 id="result-heading" className="text-2xl">
           <span className="num">{result.correct_count}</span> of <span className="num">{result.total}</span> correct
         </h2>
         <div className="mt-4 space-y-2">
@@ -134,7 +134,7 @@ function Results({
           const outcome = byId.get(question.id);
           if (!outcome) return null;
           return (
-            <li key={question.id} className={`border-l-4 px-4 py-3 ${outcome.correct ? "border-pitch bg-pitch-soft" : "border-flag bg-flag-soft"}`}>
+            <li key={question.id} className={`border-l-4 px-4 py-3 ${outcome.correct ? "border-ok bg-ok-soft" : "border-danger bg-danger-soft"}`}>
               <p className="label !text-ink">
                 {i + 1}. {outcome.correct ? "Correct" : "Not quite"}
               </p>

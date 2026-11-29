@@ -26,14 +26,14 @@ function Materials({ items }: { items: ActivityStart["materials"] }) {
       {items.map((material) => (
         <li key={material.id} className="space-y-1 py-3">
           <Chip>{material.kind}</Chip>
-          <p className="font-display text-xl font-bold">{material.title}</p>
+          <p className="font-medium">{material.title}</p>
           {material.kind === "file" && (
-            <a className="font-semibold underline underline-offset-4" href={`/api/materials/${material.id}/file`} target="_blank" rel="noopener noreferrer">
+            <a className="font-medium text-accent hover:underline" href={`/api/materials/${material.id}/file`} target="_blank" rel="noopener noreferrer">
               Open file
             </a>
           )}
           {material.kind === "link" && (
-            <a className="break-all font-semibold underline underline-offset-4" href={material.body} target="_blank" rel="noopener noreferrer">
+            <a className="break-all font-medium text-accent hover:underline" href={material.body} target="_blank" rel="noopener noreferrer">
               {material.body}
             </a>
           )}

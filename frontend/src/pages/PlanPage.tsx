@@ -44,7 +44,7 @@ function Commitments() {
               {items.map((c) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div className="min-w-0">
-                    <p className="font-display text-xl font-bold">{c.title}</p>
+                    <p className="font-medium">{c.title}</p>
                     <p className="text-sm text-ink-soft">
                       {kindLabel(c.kind)} · {c.repeat_weekly ? `Every ${formatDay(c.start_at, "short").split(",")[0]}` : formatDateTime(c.start_at)}
                       {c.repeat_weekly && c.repeat_until ? ` until ${c.repeat_until}` : ""}
@@ -154,9 +154,9 @@ export function PlanPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Plan" kicker="Your week" action={<Button variant="secondary" loading={replan.isPending} onClick={() => replan.mutate()}>Re-plan</Button>} />
+      <PageHeader title="Plan" action={<Button variant="secondary" loading={replan.isPending} onClick={() => replan.mutate()}>Re-plan</Button>} />
       {unplaced.length > 0 && (
-        <p role="status" className="border-l-4 border-flag bg-flag-soft px-3 py-2 font-semibold">
+        <p role="status" className="rounded-md bg-danger-soft text-danger px-3 py-2 font-semibold">
           {unplaced.length} study session{unplaced.length === 1 ? " needs" : "s need"} a new time. Press Re-plan to place {unplaced.length === 1 ? "it" : "them"}.
           {unplaced.map((s) => ` ${s.topic_name}`).join(",")}
         </p>
@@ -178,7 +178,7 @@ export function PlanPage() {
         <QueryBoundary query={schedule}>{(data) => <Timeline days={buildAgenda(data, from, 7)} />}</QueryBoundary>
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
           <Chip tone="go">Study</Chip> planned sessions
-          <Chip>Busy</Chip> hatched blocks are classes, training and games
+          <Chip>Busy</Chip> grey blocks are classes, training and games
           <Chip tone="warn">Due</Chip> deadlines
         </p>
       </section>

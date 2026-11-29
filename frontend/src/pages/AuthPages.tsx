@@ -1,23 +1,19 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { BrandName } from "../components/Brand";
 import { Button, FormError, TextInput, errorMessage } from "../components/ui";
 import { post, type User } from "../lib/api";
 import { useMe } from "../lib/auth";
 
 function AuthLayout({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto grid min-h-dvh max-w-5xl items-center gap-10 px-5 py-10 lg:grid-cols-2">
-      <section className="space-y-5">
-        <BrandName />
-        <h1 className="text-6xl lg:text-7xl">Train hard.<br />Study smart.</h1>
-        <p className="max-w-md text-lg text-ink-soft">{intro}</p>
-      </section>
-      <section aria-labelledby="auth-title" className="border-2 border-ink bg-paper p-6">
-        <h2 id="auth-title" className="mb-5 text-4xl">
+    <main className="mx-auto min-h-dvh max-w-sm px-5 py-12 lg:py-20">
+      <p className="text-lg font-semibold">Thesis</p>
+      <p className="mt-1 text-sm text-ink-soft">{intro}</p>
+      <section aria-labelledby="auth-title" className="mt-6 rounded-lg border border-line bg-surface p-6">
+        <h1 id="auth-title" className="mb-5 text-xl">
           {title}
-        </h2>
+        </h1>
         {children}
       </section>
     </main>
@@ -68,7 +64,7 @@ export function LoginPage() {
       </form>
       <p className="mt-5">
         New here?{" "}
-        <Link to="/register" className="font-semibold underline underline-offset-4">
+        <Link to="/register" className="font-medium text-accent hover:underline">
           Create an account
         </Link>
       </p>
@@ -89,7 +85,7 @@ export function RegisterPage() {
     register.mutate({ ...form, sport: form.sport.trim() || null });
   };
   return (
-    <AuthLayout title="Create account" intro="Tell Sideline when you train and attend class. It plans study time around both.">
+    <AuthLayout title="Create account" intro="Tell us when you train and attend class. It plans study time around both.">
       <form onSubmit={submit} className="space-y-4" noValidate>
         <FormError message={register.isError ? errorMessage(register.error) : null} />
         <TextInput label="Full name" autoComplete="name" required value={form.name} onChange={set("name")} />
@@ -116,7 +112,7 @@ export function RegisterPage() {
       </form>
       <p className="mt-5">
         Already have an account?{" "}
-        <Link to="/login" className="font-semibold underline underline-offset-4">
+        <Link to="/login" className="font-medium text-accent hover:underline">
           Sign in
         </Link>
       </p>

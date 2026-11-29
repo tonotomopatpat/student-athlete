@@ -6,7 +6,6 @@ import {
   Button,
   Chip,
   Dialog,
-  EmptyState,
   FormError,
   QueryBoundary,
   SectionTitle,
@@ -93,14 +92,14 @@ function MaterialRow({ material }: { material: Material }) {
             <Chip>{material.kind}</Chip>
             <MaterialStatus material={material} />
           </div>
-          <p className="break-words font-display text-xl font-bold">{material.title}</p>
+          <p className="break-words font-medium">{material.title}</p>
           {material.kind === "file" && (
-            <a className="font-semibold underline underline-offset-4" href={`/api/materials/${material.id}/file`} target="_blank" rel="noopener noreferrer">
+            <a className="font-medium text-accent hover:underline" href={`/api/materials/${material.id}/file`} target="_blank" rel="noopener noreferrer">
               Open {material.original_name}
             </a>
           )}
           {material.kind === "link" && (
-            <a className="break-all font-semibold underline underline-offset-4" href={material.body} target="_blank" rel="noopener noreferrer">
+            <a className="break-all font-medium text-accent hover:underline" href={material.body} target="_blank" rel="noopener noreferrer">
               {material.body}
             </a>
           )}
@@ -156,7 +155,7 @@ export function TopicMaterials({ subjectId, topicId }: Props) {
           </div>
         }
       >
-        <span id="materials-heading">Materials</span>
+        <span id="materials-heading">Notes</span>
       </SectionTitle>
       <input
         ref={fileInput}
@@ -172,12 +171,12 @@ export function TopicMaterials({ subjectId, topicId }: Props) {
         }}
       />
       <p className="mb-3 text-sm text-ink-soft">
-        PDF, DOCX, PPTX, TXT, MD, PNG or JPG up to 15 MB. The app reads the text of documents and notes; photos and scans are kept but not read yet. Only you can see them.
+        PDF, DOCX, PPTX, TXT, MD, PNG or JPG, up to 15 MB. Photos and scans are stored but not read yet.
       </p>
       <QueryBoundary query={materials}>
         {(items) =>
           items.length === 0 ? (
-            <EmptyState title="No materials yet">Add your lecture files or notes so they show up when a review is planned.</EmptyState>
+            <p className="text-ink-soft">No notes yet.</p>
           ) : (
             <ul className="divide-y divide-line border-y border-line">
               {items.map((material) => (

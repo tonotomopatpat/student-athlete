@@ -4,7 +4,6 @@ import { del, post, request, type BulkResult, type OwnQuestion } from "../lib/ap
 import {
   Button,
   Dialog,
-  EmptyState,
   FormError,
   QueryBoundary,
   SectionTitle,
@@ -91,10 +90,10 @@ function SingleForm({ topicId, onDone }: { topicId: number; onDone: () => void }
               onChange={() => setCorrect(index)}
               aria-label={`Choice ${LETTERS[index]} is correct`}
             />
-            <span className="font-display text-xl font-bold">{LETTERS[index]}</span>
+            <span className="font-medium text-ink-soft">{LETTERS[index]}</span>
             <input
               aria-label={`Choice ${LETTERS[index]}`}
-              className="min-h-11 w-full border-2 border-ink bg-paper px-3"
+              className="min-h-11 w-full border border-line bg-surface px-3"
               value={choice}
               maxLength={300}
               onChange={(e) => setChoices(choices.map((c, i) => (i === index ? e.target.value : c)))}
@@ -114,7 +113,7 @@ function SingleForm({ topicId, onDone }: { topicId: number; onDone: () => void }
 function ImportResult({ result }: { result: BulkResult | null }) {
   if (!result || result.errors.length === 0) return null;
   return (
-    <div role="status" className="border-l-4 border-whistle bg-paper-2 px-3 py-2 text-sm">
+    <div role="status" className="rounded-md bg-muted px-3 py-2 text-sm">
       <p className="font-semibold">{result.errors.length} skipped:</p>
       <ul className="list-disc pl-5">
         {result.errors.slice(0, 8).map((message) => (
@@ -222,7 +221,7 @@ function AddDialog({ topicId, open, onClose }: { topicId: number; open: boolean;
           <option value="paste">Paste several</option>
           <option value="csv">Upload CSV</option>
         </SelectInput>
-        <p className="border-l-4 border-whistle bg-paper-2 px-3 py-2 text-sm">
+        <p className="rounded-md bg-muted px-3 py-2 text-sm">
           Your mastery score is only as good as the answer keys you write. Double-check each correct answer.
         </p>
         {method === "single" && <SingleForm topicId={topicId} onDone={onClose} />}
@@ -252,12 +251,12 @@ export function TopicQuestions({ topicId, questionCount }: { topicId: number; qu
         <span id="questions-heading">My questions</span>
       </SectionTitle>
       <p className="mb-3 text-sm text-ink-soft">
-        <span className="num">{questionCount}</span> available in total (including built-in ones). Each topic needs at least 5 before it can be quizzed.
+        <span className="num">{questionCount}</span> questions, including built-in ones. Quizzes need at least 5.
       </p>
       <QueryBoundary query={questions}>
         {(items) =>
           items.length === 0 ? (
-            <EmptyState title="You have not written any questions here">Write multiple-choice questions from your own lectures.</EmptyState>
+            <p className="text-ink-soft">You have not added questions here.</p>
           ) : (
             <ol className="divide-y divide-line border-y border-line">
               {items.map((question) => (

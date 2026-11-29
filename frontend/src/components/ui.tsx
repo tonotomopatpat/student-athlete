@@ -25,12 +25,12 @@ export function errorMessage(error: unknown): string {
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonBase =
-  "inline-flex min-h-11 items-center whitespace-nowrap justify-center gap-2 px-4 py-2 font-display text-lg font-semibold uppercase tracking-wide transition-colors disabled:opacity-50";
+  "inline-flex min-h-11 items-center whitespace-nowrap justify-center gap-2 rounded-md px-4 py-2 text-base font-medium transition-colors disabled:opacity-50";
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-paper hover:bg-ink-soft",
-  secondary: "border-2 border-ink text-ink hover:bg-paper-2",
-  ghost: "text-ink underline decoration-2 underline-offset-4 hover:bg-paper-2",
-  danger: "border-2 border-flag text-flag hover:bg-flag-soft",
+  primary: "bg-accent text-white hover:bg-accent/90",
+  secondary: "border border-line text-ink hover:bg-muted",
+  ghost: "text-accent hover:underline",
+  danger: "border border-danger text-danger hover:bg-danger-soft",
 };
 
 export function buttonClass(variant: ButtonVariant = "primary", extra = ""): string {
@@ -75,7 +75,7 @@ export function LinkButton({
 }
 
 const controlClass =
-  "w-full min-h-11 border-2 border-ink bg-paper px-3 py-2 text-base text-ink placeholder:text-ink-soft/70 disabled:opacity-60";
+  "w-full min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-soft/70 disabled:opacity-60";
 
 interface FieldProps {
   label: string;
@@ -101,7 +101,7 @@ export function Field({ label, hint, error, children }: FieldProps) {
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-sm font-semibold text-flag">
+        <p id={errorId} role="alert" className="text-sm font-semibold text-danger">
           {error}
         </p>
       )}
@@ -166,7 +166,7 @@ export function SelectInput({
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="border-l-4 border-flag bg-flag-soft px-3 py-2 font-semibold text-flag">
+    <p role="alert" className="rounded-md bg-danger-soft px-3 py-2 font-medium text-danger">
       {message}
     </p>
   );
@@ -199,15 +199,15 @@ export function Dialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-1.5rem))] max-h-[92dvh] overflow-y-auto border-2 border-ink bg-paper p-0 text-ink"
+      className="m-auto w-[min(32rem,calc(100vw-1.5rem))] max-h-[92dvh] overflow-y-auto rounded-lg border border-line bg-surface p-0 text-ink"
     >
       {open && (
         <div className="space-y-4 p-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 id={titleId} className="text-3xl">
+            <h2 id={titleId} className="text-xl">
               {title}
             </h2>
-            <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-2xl leading-none" aria-label="Close dialog">
+            <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-lg leading-none" aria-label="Close dialog">
               ×
             </button>
           </div>
@@ -242,8 +242,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <p
             key={item.id}
             role={item.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto max-w-md border-2 px-4 py-2 font-semibold ${
-              item.tone === "error" ? "border-flag bg-flag-soft text-flag" : "border-ink bg-ink text-paper"
+            className={`pointer-events-auto max-w-md rounded-md border px-4 py-2 text-sm font-medium ${
+              item.tone === "error" ? "border-danger bg-danger-soft text-danger" : "border-ink bg-ink text-white"
             }`}
           >
             {item.message}
@@ -257,7 +257,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(ToastContext);
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden className={`animate-pulse bg-paper-2 ${className}`} />;
+  return <div aria-hidden className={`animate-pulse rounded bg-muted ${className}`} />;
 }
 
 export function LoadingBlock({ label = "Loading" }: { label?: string }) {
@@ -272,8 +272,8 @@ export function LoadingBlock({ label = "Loading" }: { label?: string }) {
 
 export function EmptyState({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="border-2 border-dashed border-line px-5 py-8">
-      <h3 className="text-2xl">{title}</h3>
+    <div className="py-4">
+      <h3 className="text-base">{title}</h3>
       {children && <p className="mt-2 max-w-prose text-ink-soft">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -282,8 +282,8 @@ export function EmptyState({ title, children, action }: { title: string; childre
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
-    <div role="alert" className="border-2 border-flag bg-flag-soft px-5 py-6">
-      <h3 className="text-2xl text-flag">That did not load</h3>
+    <div role="alert" className="rounded-md bg-danger-soft px-4 py-4">
+      <h3 className="text-base text-danger">That did not load</h3>
       <p className="mt-1 text-ink">{errorMessage(error)}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-4" onClick={onRetry}>
@@ -310,10 +310,10 @@ export function QueryBoundary<T>({
 
 export function PageHeader({ title, kicker, action }: { title: string; kicker?: string; action?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-3">
+    <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
       <div>
-        {kicker && <p className="label">{kicker}</p>}
-        <h1 className="text-5xl">{title}</h1>
+        <h1 className="text-2xl">{title}</h1>
+        {kicker && <p className="text-sm text-ink-soft">{kicker}</p>}
       </div>
       {action}
     </header>
@@ -323,7 +323,7 @@ export function PageHeader({ title, kicker, action }: { title: string; kicker?: 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="label !text-base">{children}</h2>
+      <h2 className="text-lg">{children}</h2>
       {action}
     </div>
   );
@@ -341,25 +341,25 @@ export function Mastery({ value, label }: { value: number | null; label?: string
         aria-valuemax={100}
         aria-valuenow={percent}
         aria-valuetext={text}
-        className="relative h-3 min-w-24 flex-1 bg-paper-2 outline outline-1 outline-line"
+        className="relative h-2 min-w-24 flex-1 rounded-full bg-muted"
       >
-        <div className={`h-full ${percent >= 95 ? "bg-pitch" : "bg-ink"}`} style={{ width: `${percent}%` }} />
-        <div className="absolute inset-y-[-3px] left-[95%] w-0.5 bg-flag" title="Mastery threshold (95%)" />
+        <div className={`h-full ${percent >= 95 ? "bg-ok" : "bg-accent"} rounded-full`} style={{ width: `${percent}%` }} />
+        <div className="absolute inset-y-[-3px] left-[95%] w-px bg-ink-soft" title="Mastery threshold (95%)" />
       </div>
-      <span className="num w-24 shrink-0 text-right font-display text-xl font-semibold">{text}</span>
+      <span className="num w-24 shrink-0 text-right text-sm font-medium">{text}</span>
     </div>
   );
 }
 
 export function Chip({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "go" | "warn" | "done" }) {
   const tones = {
-    plain: "border-ink-soft text-ink-soft",
-    go: "border-ink bg-whistle text-ink",
-    warn: "border-flag bg-flag-soft text-flag",
-    done: "border-pitch bg-pitch-soft text-pitch",
+    plain: "bg-muted text-ink-soft",
+    go: "bg-accent-soft text-accent",
+    warn: "bg-danger-soft text-danger",
+    done: "bg-ok-soft text-ok",
   };
   return (
-    <span className={`inline-block border px-2 py-0.5 font-display text-sm font-semibold uppercase tracking-wider ${tones[tone]}`}>
+    <span className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>
       {children}
     </span>
   );

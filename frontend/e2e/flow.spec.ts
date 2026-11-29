@@ -37,13 +37,13 @@ test("student sets up, assesses, gets a plan, and manages own content", async ({
   await expect(page.getByText("Enrolled in Mathematics in the Modern World (sample)")).toBeVisible();
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();
-  await expect(page.getByText("Starting quizzes")).toBeVisible();
+  await expect(page.getByText("Weakest topics")).toBeVisible();
   for (let i = 0; i < 3; i += 1) {
     await page.getByRole("link", { name: "Take quiz" }).first().click();
     await answerAll(page);
     await page.getByRole("link", { name: "Back to today" }).click();
   }
-  await expect(page.getByText("Starting quizzes")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Take quiz" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Get my next activity" }).click();
   await expect(page.getByText("Next up")).toBeVisible();
