@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, FormError, PageHeader, SectionTitle, SelectInput, TextInput, errorMessage, useToast } from "../components/ui";
+import { Panel, Surface } from "../components/Layout";
+import { PageBand } from "../components/PageBand";
+import { Button, FormError, SelectInput, TextInput, errorMessage, useToast } from "../components/ui";
 import { patch, type User } from "../lib/api";
 import { useMe, useSignOut } from "../lib/auth";
 import { clockToMinutes, minutesToClock } from "../lib/time";
@@ -48,13 +50,11 @@ function SettingsForm({ user }: { user: User }) {
   };
   const reminderOptions = REMINDER_OPTIONS.includes(user.reminder_minutes) ? REMINDER_OPTIONS : [...REMINDER_OPTIONS, user.reminder_minutes].sort((a, b) => a - b);
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
       <TextInput label="Sport" value={sport} onChange={(e) => setSport(e.target.value)} maxLength={80} />
-      <div className="grid grid-cols-2 gap-3">
-        <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
-        <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
-      </div>
+      <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
+      <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
       <TextInput
         label="Gap around commitments (minutes)"
         hint="Study sessions keep this much distance from classes, training and games."
@@ -73,10 +73,12 @@ function SettingsForm({ user }: { user: User }) {
           </option>
         ))}
       </SelectInput>
-      <FormError message={error} />
-      <Button type="submit" loading={save.isPending}>
-        Save settings
-      </Button>
+      <div className="space-y-3 sm:col-span-2">
+        <FormError message={error} />
+        <Button type="submit" loading={save.isPending}>
+          Save settings
+        </Button>
+      </div>
     </form>
   );
 }
@@ -126,26 +128,47 @@ export function MePage() {
     }
   };
   if (!me.data) return null;
+  const user = me.data;
+  const initials = user.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
   return (
-    <div className="space-y-8">
-      <PageHeader title="Me" kicker={me.data.email} />
-      <section aria-labelledby="settings-heading">
-        <SectionTitle>
-          <span id="settings-heading">Study settings</span>
-        </SectionTitle>
-        <SettingsForm user={me.data} />
-      </section>
-      <section aria-labelledby="push-heading">
-        <SectionTitle>
-          <span id="push-heading">Reminders on this device</span>
-        </SectionTitle>
-        <PushControl />
-      </section>
-      <section>
-        <Button variant="danger" loading={signingOut} onClick={() => void leave()}>
-          Sign out
-        </Button>
-      </section>
+    <div>
+      <PageBand compact>
+        <div className="flex items-center gap-4">
+          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 text-lg font-semibold">
+            {initials}
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-serif text-2xl lg:text-4xl">{user.name}</h1>
+            <p className="truncate text-white/80">
+              {user.email}
+              {user.sport && ` · ${user.sport}`}
+            </p>
+          </div>
+        </div>
+      </PageBand>
+      <Surface className="min-h-[calc(100dvh-14rem)]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
+          <Panel id="settings-heading" title="Study settings">
+            <SettingsForm user={user} />
+          </Panel>
+          <div className="space-y-6">
+            <Panel id="push-heading" title="Reminders on this device">
+              <PushControl />
+            </Panel>
+            <Panel id="account-heading" title="Account">
+              <p className="mb-3 break-words text-sm text-ink-soft">Signed in as {user.email}</p>
+              <Button variant="danger" loading={signingOut} onClick={() => void leave()}>
+                Sign out
+              </Button>
+            </Panel>
+          </div>
+        </div>
+      </Surface>
     </div>
   );
 }

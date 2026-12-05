@@ -1,10 +1,10 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { CommitmentDialog, KIND_OPTIONS, RequirementDialog } from "../components/PlanDialogs";
+import { subjectColor } from "../components/CourseCard";
 import { Timeline } from "../components/Timeline";
 import {
   Button,
-  Chip,
   EmptyState,
   PageHeader,
   QueryBoundary,
@@ -176,11 +176,25 @@ export function PlanPage() {
           </div>
         </div>
         <QueryBoundary query={schedule}>{(data) => <Timeline days={buildAgenda(data, from, 7)} />}</QueryBoundary>
-        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
-          <Chip tone="go">Study</Chip> planned sessions
-          <Chip>Busy</Chip> grey blocks are classes, training and games
-          <Chip tone="warn">Due</Chip> deadlines
-        </p>
+        <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-soft">
+          <li className="flex items-center gap-2">
+            <span aria-hidden className="flex gap-0.5">
+              {[1, 2, 3].map((id) => (
+                <span key={id} className="h-3 w-3 rounded-sm" style={{ backgroundColor: subjectColor(id) }} />
+              ))}
+            </span>
+            Study, in the subject's color
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden className="h-3 w-3 rounded-sm border border-line bg-muted" />
+            Classes, training and games
+          </li>
+          <li className="flex items-center gap-2">
+            <span aria-hidden className="h-3 w-3 rounded-sm border border-dashed border-deadline-ink bg-deadline" />
+            Deadlines
+          </li>
+          <li>White blocks have ended.</li>
+        </ul>
       </section>
       <Commitments />
       <Deadlines />

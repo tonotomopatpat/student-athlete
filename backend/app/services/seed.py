@@ -24,13 +24,20 @@ class ImportReport:
     errors: list[str] = field(default_factory=list)
 
 
-def _get_subject(db: Session, code: str, name: str, description: str, is_sample: bool, report: ImportReport) -> Subject:
+def _get_subject(
+    db: Session, code: str, name: str, description: str, is_sample: bool, report: ImportReport, category: str = ""
+) -> Subject:
     subject = db.scalar(select(Subject).where(Subject.code == code))
     if subject is None:
-        subject = Subject(code=code, name=name, description=description, owner_id=None, is_sample=is_sample)
+        subject = Subject(
+            code=code, name=name, description=description, category=category, owner_id=None, is_sample=is_sample
+        )
         db.add(subject)
         db.flush()
         report.subjects += 1
+    elif category and not subject.category:
+        # Subjects loaded before categories existed pick theirs up on the next run.
+        subject.category = category
     return subject
 
 
@@ -69,7 +76,9 @@ def _add_question(db: Session, topic: Topic, item: QuestionIn, diagnostic: bool,
 def seed_samples(db: Session) -> ImportReport:
     report = ImportReport()
     for definition in SAMPLE_SUBJECTS:
-        subject = _get_subject(db, definition["code"], definition["name"], definition["description"], True, report)
+        subject = _get_subject(
+            db, definition["code"], definition["name"], definition["description"], True, report, definition["category"]
+        )
         for topic_def in definition["topics"]:
             topic = _get_topic(db, subject, topic_def["name"], report)
             for index, (text, choices, correct, explanation) in enumerate(topic_def["questions"]):
@@ -85,7 +94,7 @@ def _truthy(value: str | None) -> bool:
 
 def import_questions_csv(db: Session, path: Path) -> ImportReport:
     """Load the built-in question bank. Required columns: subject_code, subject_name, topic, question,
-    choice_a, choice_b, ..., correct. Optional: explanation, diagnostic, description."""
+    choice_a, choice_b, ..., correct. Optional: explanation, diagnostic, description, category."""
     report = ImportReport()
     with path.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
@@ -110,6 +119,8 @@ def _import_rows(db: Session, rows: Iterable[dict[str, str]], report: ImportRepo
         except (ValidationError, ValueError) as error:
             report.errors.append(f"Row {number}: {error}")
             continue
-        subject = _get_subject(db, code, name, normalized.get("description", ""), False, report)
+        subject = _get_subject(
+            db, code, name, normalized.get("description", ""), False, report, " ".join(normalized.get("category", "").split())[:60]
+        )
         topic = _get_topic(db, subject, topic_name, report)
         _add_question(db, topic, item, _truthy(normalized.get("diagnostic")), report)

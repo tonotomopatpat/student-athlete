@@ -46,7 +46,7 @@ test("student sets up, assesses, gets a plan, and manages own content", async ({
   await expect(page.getByRole("link", { name: "Take quiz" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Get my next activity" }).click();
-  await expect(page.getByText("Next up")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Study next" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Get my next activity" })).toHaveCount(0);
   await page.getByRole("link", { name: /^(Start|Continue)$/ }).click();
   await expect(page).toHaveURL(/\/activity\/\d+$/);
@@ -69,7 +69,7 @@ test("student sets up, assesses, gets a plan, and manages own content", async ({
   await expect(page.getByText("Commitment added")).toBeVisible();
   await expect(page.getByText("Basketball practice").first()).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Learn" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Subjects" }).click();
   await page.getByRole("button", { name: "New subject" }).click();
   await page.getByLabel("Subject name").fill("Biology Basics");
   await page.getByRole("button", { name: "Create subject" }).click();

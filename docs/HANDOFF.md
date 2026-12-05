@@ -38,6 +38,13 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
    - The run card for fine-tuning.
 5. **Group:** pilot ethics and adviser request (the slowest item), and gold lessons (at least 20 lessons in at least 4 subjects by Week 5).
 
+## App changes (Dec 5)
+
+- **Subject categories** are free text on each subject (`subjects.category`), with suggestions in `backend/app/services/categories.py`. A new program needs no code change: it appears in the filters once a subject uses it. CSV import accepts an optional `category` column.
+- **Flashcards** (own tab, private per student) are practice only. They do not change mastery (BKT), because self-marked answers are not reliable evidence. Decided by the user.
+- **Pages** are listed once in `frontend/src/components/navigation.ts`; the top bar, phone tab bar and footer read it.
+- **Pending user step:** run card 08 (database migration `0003_flashcards`).
+
 ## Open issues
 
 - **Gold lessons don't exist yet** (`backend/data/gold/files/` is empty and git-ignored), so the corpus overlap filter currently removes nothing. The plan adds a check in Week 6: compare each test lesson against the built corpus and replace any lesson that overlaps. That check is not built yet.

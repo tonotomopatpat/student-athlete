@@ -7,6 +7,8 @@ ActivityType = Literal["review_material", "practice", "quiz", "revisit"]
 CommitmentKind = Literal["class", "exam", "training", "competition", "travel", "other"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
+Category = Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
+CardText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)]
 
 
 class ORM(BaseModel):
@@ -68,6 +70,11 @@ class UserOut(ORM):
 class SubjectIn(BaseModel):
     name: Title
     description: LongText = ""
+    category: Category = ""
+
+
+class SubjectPatch(BaseModel):
+    category: Category
 
 
 class TopicIn(BaseModel):
@@ -92,6 +99,7 @@ class SubjectOut(BaseModel):
     code: str | None
     name: str
     description: str
+    category: str
     is_builtin: bool
     is_sample: bool
     enrolled: bool
@@ -156,6 +164,7 @@ class SyllabusPreviewOut(BaseModel):
 class SyllabusConfirmIn(BaseModel):
     name: Title
     description: LongText = ""
+    category: Category = ""
     topics: list[Title] = Field(min_length=1, max_length=40)
 
     @model_validator(mode="after")
@@ -425,3 +434,35 @@ class MasteryPoint(BaseModel):
 class ProgressHistoryOut(BaseModel):
     topic_id: int
     points: list[MasteryPoint]
+
+
+class FlashcardIn(BaseModel):
+    term: CardText
+    definition: CardText
+
+
+class FlashcardSetIn(BaseModel):
+    title: Title
+    description: LongText = ""
+    subject_id: int | None = None
+    cards: list[FlashcardIn] = Field(min_length=2, max_length=500)
+
+
+class FlashcardOut(ORM):
+    id: int
+    term: str
+    definition: str
+
+
+class FlashcardSetSummaryOut(BaseModel):
+    id: int
+    title: str
+    description: str
+    subject_id: int | None
+    subject_name: str | None
+    card_count: int
+    updated_at: datetime
+
+
+class FlashcardSetOut(FlashcardSetSummaryOut):
+    cards: list[FlashcardOut]

@@ -56,6 +56,8 @@ class Subject(Base):
     description: Mapped[str] = mapped_column(Text, default="")
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     is_sample: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Free text ("Nursing", "Computer Science"), so a new program needs no code or schema change.
+    category: Mapped[str] = mapped_column(String(60), default="", server_default="")
     topics: Mapped[list["Topic"]] = relationship(back_populates="subject", order_by="Topic.position", cascade="all, delete-orphan")
 
 
@@ -280,3 +282,28 @@ class PushSubscription(Base):
     endpoint: Mapped[str] = mapped_column(String(600), unique=True)
     p256dh: Mapped[str] = mapped_column(String(255))
     auth: Mapped[str] = mapped_column(String(255))
+
+
+class FlashcardSet(Base):
+    """A student's own term and definition cards. Studying them does not change mastery."""
+
+    __tablename__ = "flashcard_sets"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    subject_id: Mapped[int | None] = mapped_column(ForeignKey("subjects.id", ondelete="SET NULL"), nullable=True, index=True)
+    title: Mapped[str] = mapped_column(String(160))
+    description: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+    updated_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+    cards: Mapped[list["Flashcard"]] = relationship(order_by="Flashcard.position", cascade="all, delete-orphan")
+
+
+class Flashcard(Base):
+    __tablename__ = "flashcards"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    set_id: Mapped[int] = mapped_column(ForeignKey("flashcard_sets.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)
+    term: Mapped[str] = mapped_column(Text)
+    definition: Mapped[str] = mapped_column(Text)

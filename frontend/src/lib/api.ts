@@ -17,6 +17,8 @@ export interface Subject {
   code: string | null;
   name: string;
   description: string;
+  /** Program or field such as Nursing; empty when none. */
+  category: string;
   is_builtin: boolean;
   is_sample: boolean;
   enrolled: boolean;

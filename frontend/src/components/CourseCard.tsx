@@ -12,8 +12,12 @@ export function subjectColor(id: number): string {
 
 export function shortCode(subject: Subject): string {
   if (subject.code) return subject.code;
-  const words = subject.name.replace(/\(.*?\)/g, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w));
-  return words.slice(0, 3).map((w) => w[0]).join("") || subject.name.slice(0, 3).toUpperCase();
+  const words = subject.name
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+/)
+    .filter((w) => /^\p{L}/u.test(w) && !/^(a|an|and|the|of|in|to|for)$/i.test(w));
+  const initials = words.slice(0, 3).map((w) => w[0]).join("");
+  return (initials.length > 1 ? initials : subject.name.slice(0, 3)).toUpperCase();
 }
 
 export function averageMastery(subject: SubjectDetail): number | null {
@@ -22,7 +26,17 @@ export function averageMastery(subject: SubjectDetail): number | null {
   return assessed.reduce((sum, topic) => sum + (topic.mastery ?? 0), 0) / assessed.length;
 }
 
-export function CourseCard({ subject, detail, action }: { subject: Subject; detail?: SubjectDetail; action?: ReactNode }) {
+export function CourseCard({
+  subject,
+  detail,
+  action,
+  heading: Heading = "h2",
+}: {
+  subject: Subject;
+  detail?: SubjectDetail;
+  action?: ReactNode;
+  heading?: "h2" | "h3";
+}) {
   const mastered = detail ? detail.topics.filter((topic) => topic.mastered).length : null;
   return (
     <li className="flex flex-col overflow-hidden rounded-md border border-line bg-surface">
@@ -36,16 +50,26 @@ export function CourseCard({ subject, detail, action }: { subject: Subject; deta
         {shortCode(subject)}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <Link to={`/learn/subjects/${subject.id}`} className="text-lg font-semibold leading-snug hover:underline">
-          {subject.name}
-        </Link>
+        <Heading id={`subject-${subject.id}`} className="text-lg leading-snug">
+          <Link to={`/learn/subjects/${subject.id}`} className="hover:underline">
+            {subject.name}
+          </Link>
+        </Heading>
         <p className="num text-sm text-ink-soft">
           {subject.topic_count} {subject.topic_count === 1 ? "topic" : "topics"}
           {mastered !== null && ` · ${mastered} mastered`}
+          {!subject.is_builtin && " · Your subject"}
         </p>
-        {detail ? (
-          <div className="mt-auto pt-2">
-            <Mastery value={averageMastery(detail)} label={`${subject.name} average mastery`} />
+        {detail && detail.topics.length > 0 ? (
+          <div className="mt-auto space-y-1 pt-2">
+            <p className="num text-sm text-ink-soft">
+              Mastery · {detail.topics.filter((topic) => topic.diagnostic_done).length} of {detail.topics.length} topics quizzed
+            </p>
+            <Mastery
+              value={averageMastery(detail)}
+              label={`${subject.name} average mastery of quizzed topics`}
+              color={subjectColor(subject.id)}
+            />
           </div>
         ) : (
           subject.description && <p className="line-clamp-2 text-sm text-ink-soft">{subject.description}</p>

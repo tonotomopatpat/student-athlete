@@ -15,6 +15,7 @@ from app.models import Subject, Topic
 from app.schemas import SubjectDetailOut, SyllabusConfirmIn, SyllabusPreviewOut
 from app.services import content
 from app.services.materials import delete_stored_file, store_upload, stored_path
+from app.services.categories import normalize_category
 
 router = APIRouter(prefix="/syllabus", tags=["syllabus"])
 
@@ -51,7 +52,12 @@ def confirm_syllabus(payload: SyllabusConfirmIn, user: CurrentUser, db: DbSessio
     )
     if duplicate:
         raise conflict("subject_exists", "You already have a subject with this name.")
-    subject = Subject(name=payload.name, description=payload.description, owner_id=user.id)
+    subject = Subject(
+        name=payload.name,
+        description=payload.description,
+        category=normalize_category(db, user, payload.category),
+        owner_id=user.id,
+    )
     db.add(subject)
     db.flush()
     for position, name in enumerate(payload.topics, start=1):

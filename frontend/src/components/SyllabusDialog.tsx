@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { post, request, type SubjectDetail, type SyllabusPreview } from "../lib/api";
+import { CategoryField } from "./CategoryField";
 import { Button, Dialog, FormError, TextInput, errorMessage, useInvalidate } from "./ui";
 
 const MAX_TOPICS = 40;
@@ -67,6 +68,7 @@ export function SyllabusDialog({ open, onClose }: { open: boolean; onClose: () =
   const fileInput = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<SyllabusPreview | null>(null);
   const [name, setName] = useState("");
+  const [category, setCategory] = useState("");
   const [topics, setTopics] = useState<DraftTopic[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,7 +99,7 @@ export function SyllabusDialog({ open, onClose }: { open: boolean; onClose: () =
 
   const confirm = useMutation({
     mutationFn: () =>
-      post<SubjectDetail>("/syllabus/confirm", { name: name.trim(), topics: topics.map((t) => t.name.trim()).filter(Boolean) }),
+      post<SubjectDetail>("/syllabus/confirm", { name: name.trim(), category, topics: topics.map((t) => t.name.trim()).filter(Boolean) }),
     onSuccess: async (subject) => {
       await invalidate("subjects", "overview");
       close();
@@ -154,6 +156,7 @@ export function SyllabusDialog({ open, onClose }: { open: boolean; onClose: () =
             </p>
           ))}
           <TextInput label="Subject name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} />
+          <CategoryField value={category} onChange={setCategory} />
           {preview.code && <p className="num text-sm text-ink-soft">Course code found: {preview.code}</p>}
           <TopicEditor topics={topics} onChange={setTopics} />
           <FormError message={error} />

@@ -1,22 +1,26 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Footer } from "../components/Footer";
 import { Button, FormError, TextInput, errorMessage } from "../components/ui";
 import { post, type User } from "../lib/api";
 import { useMe } from "../lib/auth";
 
 function AuthLayout({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
   return (
-    <main className="mx-auto min-h-dvh max-w-sm px-5 py-12 lg:py-20">
-      <p className="text-lg font-semibold">Thesis</p>
-      <p className="mt-1 text-sm text-ink-soft">{intro}</p>
-      <section aria-labelledby="auth-title" className="mt-6 rounded-lg border border-line bg-surface p-6">
-        <h1 id="auth-title" className="mb-5 text-xl">
-          {title}
-        </h1>
-        {children}
-      </section>
-    </main>
+    <div className="flex min-h-dvh flex-col">
+      <main className="mx-auto w-full max-w-sm flex-1 px-5 py-12 lg:py-20">
+        <p className="text-lg font-semibold">Thesis</p>
+        <p className="mt-1 text-sm text-ink-soft">{intro}</p>
+        <section aria-labelledby="auth-title" className="mt-6 rounded-lg border border-line bg-surface p-6">
+          <h1 id="auth-title" className="mb-5 text-xl">
+            {title}
+          </h1>
+          {children}
+        </section>
+      </main>
+      <Footer signedIn={false} />
+    </div>
   );
 }
 

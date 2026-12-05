@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
+import { subjectColor } from "../components/CourseCard";
 import { CoursePage } from "../components/CourseLayout";
 import { TopicMaterials } from "../components/TopicMaterials";
 import { TopicQuestions } from "../components/TopicQuestions";
@@ -67,7 +68,7 @@ export function TopicPage() {
           {(course) => (
             <CoursePage subject={course} activeTopicId={data.id} title={data.name}>
               <div className="max-w-md space-y-3">
-                <Mastery value={data.mastery} label="Mastery" />
+                <Mastery value={data.mastery} label="Mastery" color={subjectColor(data.subject_id)} />
                 {data.mastered && <p className="text-sm text-ok">Mastered (estimate at or above 95%).</p>}
                 <Action topic={data} enrolled={course.enrolled} />
               </div>

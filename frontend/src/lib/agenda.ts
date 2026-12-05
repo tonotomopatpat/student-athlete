@@ -11,6 +11,8 @@ export interface AgendaItem {
   title: string;
   detail: string;
   commitmentKind?: CommitmentKind;
+  /** Study sessions only. */
+  topicName?: string;
   link?: string;
 }
 
@@ -58,6 +60,7 @@ export function buildAgenda(schedule: Schedule, from: Date, days: number): Agend
       end: s.end_at,
       title: `${ACTIVITY_NAMES[s.activity_type] ?? "Study"}: ${s.topic_name}`,
       detail: s.subject_name,
+      topicName: s.topic_name,
       link: `/activity/${s.recommendation_id}`,
     });
   }
@@ -67,4 +70,28 @@ export function buildAgenda(schedule: Schedule, from: Date, days: number): Agend
   }
   for (const day of result) day.items.sort((a, b) => a.start.localeCompare(b.start));
   return result;
+}
+
+export type TimeState = "past" | "now" | "upcoming";
+
+/** `now` is naive campus time, like the item times, so the strings compare in time order. */
+export function timeState(item: AgendaItem, now: string): TimeState {
+  if ((item.end ?? item.start) <= now) return "past";
+  return item.start <= now ? "now" : "upcoming";
+}
+
+const countOf = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+export function summarizeDay(items: AgendaItem[]): string {
+  if (items.length === 0) return "Nothing scheduled today.";
+  const kinds: [AgendaKind, string][] = [
+    ["commitment", "commitment"],
+    ["session", "study block"],
+    ["due", "deadline"],
+  ];
+  return kinds
+    .map(([kind, noun]) => ({ noun, count: items.filter((item) => item.kind === kind).length }))
+    .filter((entry) => entry.count > 0)
+    .map((entry) => countOf(entry.count, entry.noun))
+    .join(" · ");
 }

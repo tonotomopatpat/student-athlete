@@ -13,6 +13,7 @@ SAMPLE_SUBJECTS: list[dict] = [
         "code": "SAMPLE-MMW",
         "name": "Mathematics in the Modern World (sample)",
         "description": "Sample general-education subject: patterns, sets and basic statistics.",
+        "category": "General Education",
         "topics": [
             {
                 "name": "Patterns and Sequences",
@@ -59,6 +60,7 @@ SAMPLE_SUBJECTS: list[dict] = [
         "code": "SAMPLE-PC",
         "name": "Purposive Communication (sample)",
         "description": "Sample general-education subject: the communication process, grammar and academic writing.",
+        "category": "General Education",
         "topics": [
             {
                 "name": "The Communication Process",

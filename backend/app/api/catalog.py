@@ -5,8 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from app.api.deps import CurrentUser, DbSession
 from app.core.errors import conflict
 from app.models import Enrollment, Subject, Topic, TopicMastery, User
-from app.schemas import SubjectDetailOut, SubjectIn, SubjectOut, TopicIn, TopicOut
+from app.schemas import SubjectDetailOut, SubjectIn, SubjectOut, SubjectPatch, TopicIn, TopicOut
 from app.services import content, ingestion
+from app.services.categories import known_categories, normalize_category
 from app.services.materials import delete_stored_files_for_subject
 
 router = APIRouter(tags=["catalog"])
@@ -19,6 +20,7 @@ def _subject_out(db: DbSession, user: User, subject: Subject, enrolled: bool | N
         code=subject.code,
         name=subject.name,
         description=subject.description,
+        category=subject.category,
         is_builtin=subject.owner_id is None,
         is_sample=subject.is_sample,
         enrolled=content.is_enrolled(db, user, subject.id) if enrolled is None else enrolled,
@@ -77,10 +79,28 @@ def create_subject(payload: SubjectIn, user: CurrentUser, db: DbSession) -> Subj
     )
     if duplicate:
         raise conflict("subject_exists", "You already have a subject with this name.")
-    subject = Subject(name=payload.name, description=payload.description, owner_id=user.id)
+    subject = Subject(
+        name=payload.name,
+        description=payload.description,
+        category=normalize_category(db, user, payload.category),
+        owner_id=user.id,
+    )
     db.add(subject)
     db.flush()
     content.enroll(db, user, subject.id)
+    db.commit()
+    return subject_detail(db, user, subject)
+
+
+@router.get("/categories", response_model=list[str])
+def list_categories(user: CurrentUser, db: DbSession) -> list[str]:
+    return known_categories(db, user)
+
+
+@router.patch("/subjects/{subject_id}", response_model=SubjectDetailOut)
+def update_subject(subject_id: int, payload: SubjectPatch, user: CurrentUser, db: DbSession) -> SubjectDetailOut:
+    subject = content.get_owned_subject(db, user, subject_id)
+    subject.category = normalize_category(db, user, payload.category)
     db.commit()
     return subject_detail(db, user, subject)
 

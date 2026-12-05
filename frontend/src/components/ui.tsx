@@ -257,7 +257,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export const useToast = () => useContext(ToastContext);
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden className={`animate-pulse rounded bg-muted ${className}`} />;
+  return <div aria-hidden className={`animate-pulse rounded bg-line/70 ${className}`} />;
 }
 
 export function LoadingBlock({ label = "Loading" }: { label?: string }) {
@@ -329,9 +329,10 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
   );
 }
 
-export function Mastery({ value, label }: { value: number | null; label?: string }) {
+export function Mastery({ value, label, color }: { value: number | null; label?: string; color?: string }) {
   const percent = value === null ? 0 : Math.round(value * 100);
-  const text = value === null ? "Not assessed" : `${percent}%`;
+  const mastered = value !== null && value >= 0.95;
+  const text = value === null ? "Not assessed" : mastered ? "Mastered" : `${percent}%`;
   return (
     <div className="flex items-center gap-3">
       <div
@@ -340,10 +341,13 @@ export function Mastery({ value, label }: { value: number | null; label?: string
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        aria-valuetext={text}
+        aria-valuetext={mastered ? `${percent}%, mastered` : text}
         className="relative h-2 min-w-24 flex-1 rounded-full bg-muted"
       >
-        <div className={`h-full ${percent >= 95 ? "bg-ok" : "bg-accent"} rounded-full`} style={{ width: `${percent}%` }} />
+        <div
+          className={`h-full rounded-full ${mastered ? "bg-ok" : "bg-ink"}`}
+          style={{ width: `${percent}%`, backgroundColor: mastered ? undefined : color }}
+        />
         <div className="absolute inset-y-[-3px] left-[95%] w-px bg-ink-soft" title="Mastery threshold (95%)" />
       </div>
       <span className="num w-24 shrink-0 text-right text-sm font-medium">{text}</span>

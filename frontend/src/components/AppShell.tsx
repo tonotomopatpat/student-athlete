@@ -1,17 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import type { ReactNode } from "react";
-import { NavLink, Outlet, Link } from "react-router-dom";
+import { useEffect } from "react";
+import { NavLink, Outlet, Link, useLocation, useNavigationType } from "react-router-dom";
 import { request } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { BookIcon, CalendarIcon, ChartIcon, HomeIcon, UserIcon } from "./Icons";
-
-const NAV: { to: string; label: string; icon: (props: { className?: string }) => ReactNode }[] = [
-  { to: "/today", label: "Today", icon: HomeIcon },
-  { to: "/learn", label: "Learn", icon: BookIcon },
-  { to: "/plan", label: "Plan", icon: CalendarIcon },
-  { to: "/progress", label: "Progress", icon: ChartIcon },
-  { to: "/me", label: "Me", icon: UserIcon },
-];
+import { Footer } from "./Footer";
+import { NAV } from "./navigation";
 
 function useUnread() {
   return useQuery({
@@ -30,6 +23,12 @@ export function AppShell() {
   const unread = useUnread();
   const count = unread.data ?? 0;
   const alerts = count > 0 ? `Alerts (${count})` : "Alerts";
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  // Start new pages at the top; the footer links would otherwise open them scrolled down. Back keeps its place.
+  useEffect(() => {
+    if (navigationType !== "POP") window.scrollTo(0, 0);
+  }, [pathname, navigationType]);
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-white">
@@ -40,32 +39,44 @@ export function AppShell() {
           <Link to="/today" className="font-semibold">
             Thesis
           </Link>
-          <nav aria-label="Main" className="hidden h-full items-center lg:flex">
-            {NAV.filter((item) => item.to !== "/me").map(({ to, label }) => (
+          <nav aria-label="Main" className="hidden h-full flex-1 items-center lg:flex">
+            {NAV.map(({ to, label }) => (
               <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
                 {label}
               </NavLink>
             ))}
+            <NavLink to="/notifications" className={({ isActive }) => `${topLink(isActive)} ml-auto`}>
+              {alerts}
+            </NavLink>
+            <NavLink to="/me" aria-label={`Me: ${me.data?.name ?? ""}`} className={({ isActive }) => topLink(isActive)}>
+              {me.data?.name ?? "Me"}
+            </NavLink>
           </nav>
-          <div className="ml-auto flex h-full items-center">
+          <div className="ml-auto flex h-full items-center lg:hidden">
+            {NAV.filter((item) => !item.tab).map(({ to, label }) => (
+              <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
+                {label}
+              </NavLink>
+            ))}
             <NavLink to="/notifications" className={({ isActive }) => topLink(isActive)}>
               {alerts}
             </NavLink>
-            <NavLink to="/me" className={({ isActive }) => `${topLink(isActive)} hidden lg:flex`}>
-              {me.data?.name ?? "Me"}
+            <NavLink to="/me" className={({ isActive }) => topLink(isActive)}>
+              Me
             </NavLink>
           </div>
         </div>
       </header>
 
-      <main id="main" className="w-full flex-1 px-4 pb-28 pt-6 lg:px-12 lg:pb-16 lg:pt-8">
+      <main id="main" className="w-full flex-1 px-4 pb-10 pt-6 lg:px-12 lg:pb-16 lg:pt-8">
         <Outlet />
       </main>
+      <Footer />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {NAV.map(({ to, label, icon: ItemIcon }) => (
+        {NAV.filter((item) => item.tab).map(({ to, label, icon: ItemIcon }) => (
           <NavLink
             key={to}
             to={to}

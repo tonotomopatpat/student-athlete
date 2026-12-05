@@ -23,7 +23,7 @@ const STATE_LABEL: Record<TopicState, string> = {
   new: "Not started",
 };
 
-function StateMark({ state }: { state: TopicState }) {
+function StateMark({ state, color }: { state: TopicState; color: string }) {
   switch (state) {
     case "mastered":
       return (
@@ -34,7 +34,7 @@ function StateMark({ state }: { state: TopicState }) {
       );
     case "started":
       return (
-        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-accent" role="img" aria-label={STATE_LABEL[state]}>
+        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" style={{ color }} role="img" aria-label={STATE_LABEL[state]}>
           <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor" />
         </svg>
@@ -53,11 +53,19 @@ function StateMark({ state }: { state: TopicState }) {
 }
 
 function CourseMenu({ subject, activeTopicId }: { subject: SubjectDetail; activeTopicId?: number }) {
+  const color = subjectColor(subject.id);
+  // The current page is tinted with the course color (hex plus alpha).
+  const tint = (active: boolean) => (active ? { backgroundColor: `${color}1f` } : undefined);
   const item = (active: boolean) =>
-    `flex items-start gap-2 rounded px-3 py-2 text-sm ${active ? "bg-muted font-medium text-ink" : "text-ink-soft hover:bg-muted hover:text-ink"}`;
+    `flex items-start gap-2 rounded px-3 py-2 text-sm ${active ? "font-medium text-ink" : "text-ink-soft hover:bg-muted hover:text-ink"}`;
   return (
     <nav aria-label="Course" className="space-y-1">
-      <NavLink to={`/learn/subjects/${subject.id}`} end className={({ isActive }) => item(isActive && activeTopicId === undefined)}>
+      <NavLink
+        to={`/learn/subjects/${subject.id}`}
+        end
+        className={({ isActive }) => item(isActive && activeTopicId === undefined)}
+        style={({ isActive }) => tint(isActive && activeTopicId === undefined)}
+      >
         Overview
       </NavLink>
       <p className="px-3 pt-3 text-xs font-medium text-ink-soft">Topics</p>
@@ -68,8 +76,9 @@ function CourseMenu({ subject, activeTopicId }: { subject: SubjectDetail; active
               to={`/learn/topics/${topic.id}`}
               aria-current={topic.id === activeTopicId ? "page" : undefined}
               className={item(topic.id === activeTopicId)}
+              style={tint(topic.id === activeTopicId)}
             >
-              <StateMark state={topicState(topic)} />
+              <StateMark state={topicState(topic)} color={color} />
               <span>
                 <span className="num">{index + 1}.</span> {topic.name}
               </span>
@@ -99,7 +108,7 @@ export function CoursePage({
     <div className="space-y-6">
       <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
         <Link to="/learn" className="hover:text-ink hover:underline">
-          Learn
+          Subjects
         </Link>
         {title && (
           <>

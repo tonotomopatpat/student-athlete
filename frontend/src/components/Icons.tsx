@@ -49,9 +49,80 @@ export const ChartIcon = ({ className }: IconProps) => (
   </Icon>
 );
 
+export const GridIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
+  </Icon>
+);
+
 export const UserIcon = ({ className }: IconProps) => (
   <Icon className={className}>
     <circle cx="12" cy="8" r="4" />
     <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+  </Icon>
+);
+
+export const CheckIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8 12.5 2.8 2.8L16.5 9" />
+  </Icon>
+);
+
+export const ListIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+  </Icon>
+);
+
+export const QuestionIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01" />
+  </Icon>
+);
+
+export const FileIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M6 3h8l4 4v14H6z" />
+    <path d="M14 3v4h4M9 13h6M9 17h6" />
+  </Icon>
+);
+
+export const TargetIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="4" />
+  </Icon>
+);
+
+export const CloseIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="m6 6 12 12M18 6 6 18" />
+  </Icon>
+);
+
+export const CardsIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <rect x="8" y="7" width="13" height="11" rx="1.5" />
+    <path d="M5 15.5H4A1.5 1.5 0 0 1 2.5 14V6A1.5 1.5 0 0 1 4 4.5h10A1.5 1.5 0 0 1 15.5 6" />
+  </Icon>
+);
+
+export const ArrowUpIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+
+export const ArrowDownIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Icon>
+);
+
+export const TrashIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
   </Icon>
 );

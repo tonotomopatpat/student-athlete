@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useSubjectColor } from "../components/useSubjectColor";
 import {
   ACTIVITY_LABEL,
   Mastery,
@@ -50,6 +51,7 @@ function MasteryChart({ topicId }: { topicId: number }) {
 
 function Topics({ topics }: { topics: ProgressTopic[] }) {
   const [open, setOpen] = useState<number | null>(null);
+  const colorOf = useSubjectColor();
   const mastered = topics.filter((t) => t.mastered).length;
   const subjects = [...new Set(topics.map((t) => t.subject_name))];
   return (
@@ -59,7 +61,14 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
       </p>
       {subjects.map((subject) => (
         <section key={subject} aria-label={subject}>
-          <h2 className="mb-2 text-lg">{subject}</h2>
+          <h2 className="mb-2 flex items-center gap-3 text-lg">
+            <span
+              aria-hidden
+              className="h-4 w-4 shrink-0 rounded-sm"
+              style={{ backgroundColor: colorOf({ topicId: topics.find((t) => t.subject_name === subject)!.topic_id }) ?? "var(--color-ink)" }}
+            />
+            {subject}
+          </h2>
           <ul className="divide-y divide-line border-y border-line">
             {topics
               .filter((t) => t.subject_name === subject)
@@ -74,7 +83,7 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
                       onClick={() => setOpen(expanded ? null : t.topic_id)}
                     >
                       <span className="font-medium">{t.topic_name}</span>
-                      <Mastery value={t.mastery} label={`${t.topic_name} mastery`} />
+                      <Mastery value={t.mastery} label={`${t.topic_name} mastery`} color={colorOf({ topicId: t.topic_id })} />
                       <span className="num text-sm text-ink-soft sm:text-right">
                         {t.correct}/{t.responses} correct · {expanded ? "hide" : "trend"}
                       </span>

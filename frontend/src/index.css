@@ -2,7 +2,9 @@
 
 @theme {
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
   --color-surface: #ffffff;
+  --color-band: #1e2a44;
   --color-muted: #f3f4f6;
   --color-ink: #1f2430;
   --color-ink-soft: #5c6370;
@@ -13,6 +15,8 @@
   --color-ok-soft: #e3f3ea;
   --color-danger: #b42318;
   --color-danger-soft: #fde8e6;
+  --color-deadline: #ffdf70;
+  --color-deadline-ink: #6b4a00;
 }
 
 @layer base {
