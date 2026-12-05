@@ -1,6 +1,6 @@
 # Build plan: report a wrong question
 
-Written Dec 5, 2026. Not built yet. This is step 1 of [app-features.md](app-features.md).
+Written and built Dec 5, 2026. This is step 1 of [app-features.md](app-features.md).
 
 It assumes mastery is recalculated as soon as a question is reported.
 
@@ -87,7 +87,7 @@ Then a browser check on a scratch database and its own port: take a quiz, report
 
 ## 6. After building (you)
 
-Run card `09-app-database-0004.md`, written during the build: back up, migrate, try it, commit.
+[Run card 09](../runbook/09-app-database-0004.md): back up, migrate, try it, commit.
 
 ## Cases to know
 

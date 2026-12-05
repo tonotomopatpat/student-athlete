@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
-import { del, post, request, type BulkResult, type OwnQuestion } from "../lib/api";
+import { del, post, request, type BulkResult, type OwnQuestion, type ReportedQuestion } from "../lib/api";
+import { REPORT_REASON_LABEL, REPORT_REFRESH, undoReport } from "../lib/reports";
 import {
   Button,
   Dialog,
@@ -232,6 +233,45 @@ function AddDialog({ topicId, open, onClose }: { topicId: number; open: boolean;
   );
 }
 
+function ReportedQuestions({ topicId }: { topicId: number }) {
+  const invalidate = useInvalidate();
+  const toast = useToast();
+  const reported = useQuery({
+    queryKey: ["reported-questions", topicId],
+    queryFn: () => request<ReportedQuestion[]>(`/topics/${topicId}/reported-questions`),
+  });
+  const undo = useMutation({
+    mutationFn: undoReport,
+    onSuccess: () => invalidate(...REPORT_REFRESH),
+    onError: (caught) => toast(errorMessage(caught), "error"),
+  });
+  if (!reported.data?.length) return null;
+  return (
+    <div className="mt-6">
+      <h3 className="mb-1 text-base">Reported by you</h3>
+      <p className="mb-3 text-sm text-ink-soft">These are not asked or counted. Undo to bring one back.</p>
+      <ul className="divide-y divide-line border-y border-line">
+        {reported.data.map((item) => (
+          <li key={item.question_id} className="flex items-start justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="font-semibold">{item.text}</p>
+              <p className="text-sm text-ink-soft">{REPORT_REASON_LABEL[item.reason]}</p>
+            </div>
+            <Button
+              variant="ghost"
+              aria-label={`Undo report: ${item.text}`}
+              loading={undo.isPending && undo.variables === item.question_id}
+              onClick={() => undo.mutate(item.question_id)}
+            >
+              Undo
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function TopicQuestions({ topicId, questionCount }: { topicId: number; questionCount: number }) {
   const invalidate = useInvalidate();
   const toast = useToast();
@@ -283,6 +323,7 @@ export function TopicQuestions({ topicId, questionCount }: { topicId: number; qu
           )
         }
       </QueryBoundary>
+      <ReportedQuestions topicId={topicId} />
       <AddDialog topicId={topicId} open={adding} onClose={() => setAdding(false)} />
     </section>
   );

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError, bad_request, conflict
 from app.ml import bkt
-from app.models import Question, Response, Topic, User
+from app.models import Question, Response, Topic, TopicMastery, User
 from app.schemas import AnswerIn
 from app.services import content
 
@@ -32,7 +32,7 @@ class SubmitResult:
 def _visible_questions(db: Session, user: User, topic_id: int) -> list[Question]:
     return list(
         db.scalars(
-            select(Question).where(Question.topic_id == topic_id, content.visible_question_filter(user))
+            select(Question).where(Question.topic_id == topic_id, content.askable_question_filter(user))
         ).all()
     )
 
@@ -114,3 +114,27 @@ def submit_answers(
         mastery.diagnostic_done = True
     content.touch_activity(mastery)
     return SubmitResult(mastery_before=before, mastery_after=p, graded=graded)
+
+
+def replay_mastery(db: Session, user: User, topic: Topic) -> TopicMastery:
+    """Rebuild mastery from the stored answers, leaving out reported questions.
+
+    BKT gives the same output for the same answers, so the result is exact.
+    """
+    db.flush()  # Sessions do not autoflush, and a new or removed report must count.
+    mastery = content.get_mastery(db, user, topic)
+    mine = (Response.user_id == user.id, Response.topic_id == topic.id)
+    outcomes = db.scalars(
+        select(Response.correct)
+        .where(*mine, Response.question_id.not_in(content.reported_ids(user)))
+        .order_by(Response.id)
+    ).all()
+    took_diagnostic = mastery.diagnostic_done or db.scalar(
+        select(Response.id).where(*mine, Response.context == "diagnostic").limit(1)
+    ) is not None
+    estimates = bkt.trace(outcomes, content.topic_params(topic))
+    mastery.p_mastery = estimates[-1] if estimates else topic.p_l0
+    mastery.response_count = len(estimates)
+    # With no answers left, the starting quiz opens again.
+    mastery.diagnostic_done = bool(estimates) and took_diagnostic
+    return mastery

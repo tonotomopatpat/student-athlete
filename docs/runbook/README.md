@@ -14,6 +14,7 @@ All training commands are `python -m app.lm <command>`, run from `backend/` with
 | [06](06-benchmark.md) | Measure speed per model size (rule G1) | ASUS | about 10 minutes |
 | [07](07-pretrain.md) | Pretrain the model | ASUS | days |
 | [08](08-app-database-0003.md) | Update the app database (categories, flashcards) | Mac | seconds |
+| [09](09-app-database-0004.md) | Update the app database (question reports) | Mac | seconds |
 
 Later cards (fine-tuning, evaluation, freezing) are added when their code is ready.
 

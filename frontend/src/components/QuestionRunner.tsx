@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
-import type { QuestionPublic, SubmitResult } from "../lib/api";
+import type { QuestionPublic, ReportResult, SubmitResult } from "../lib/api";
+import { ReportQuestion } from "./ReportQuestion";
 import { Button, FormError, Mastery, errorMessage } from "./ui";
 
 interface Props {
@@ -110,23 +111,41 @@ function Results({
 }) {
   const byId = new Map(result.results.map((r) => [r.question_id, r]));
   const delta = Math.round((result.mastery_after - result.mastery_before) * 100);
+  const [reportedIds, setReportedIds] = useState<number[]>([]);
+  const [mastery, setMastery] = useState(result.mastery_after);
+  const onReport = (change: ReportResult, reported: boolean) => {
+    setMastery(change.mastery);
+    setReportedIds((ids) => (reported ? [...ids, change.question_id] : ids.filter((id) => id !== change.question_id)));
+  };
   return (
     <section aria-labelledby="result-heading" className="space-y-6">
-      <div className="border-l-2 border-line pl-4">
+      <div>
         <h2 id="result-heading" className="text-2xl">
           <span className="num">{result.correct_count}</span> of <span className="num">{result.total}</span> correct
         </h2>
         <div className="mt-4 space-y-2">
           <p className="label">Mastery estimate</p>
-          <Mastery value={result.mastery_before} label="Mastery before" />
-          <Mastery value={result.mastery_after} label="Mastery after" />
-          <p className="font-semibold" role="status">
-            {result.mastered
-              ? "You have mastered this topic."
-              : delta >= 0
-                ? `Up ${delta} points.`
-                : `Down ${Math.abs(delta)} points. Review the explanations below.`}
-          </p>
+          {reportedIds.length === 0 ? (
+            <>
+              <Mastery value={result.mastery_before} label="Mastery before" />
+              <Mastery value={result.mastery_after} label="Mastery after" />
+              <p className="font-semibold" role="status">
+                {result.mastered
+                  ? "You have mastered this topic."
+                  : delta >= 0
+                    ? `Up ${delta} points.`
+                    : `Down ${Math.abs(delta)} points. Review the explanations below.`}
+              </p>
+            </>
+          ) : (
+            <>
+              <Mastery value={mastery} label="Mastery now" />
+              <p className="font-semibold" role="status">
+                Mastery is now {Math.round(mastery * 100)}% without the reported{" "}
+                {reportedIds.length === 1 ? "question" : "questions"}.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <ol className="space-y-4">
@@ -134,7 +153,7 @@ function Results({
           const outcome = byId.get(question.id);
           if (!outcome) return null;
           return (
-            <li key={question.id} className={`border-l-4 px-4 py-3 ${outcome.correct ? "border-ok bg-ok-soft" : "border-danger bg-danger-soft"}`}>
+            <li key={question.id} className={`rounded-md px-4 py-3 ${outcome.correct ? "bg-ok-soft" : "bg-danger-soft"}`}>
               <p className="label !text-ink">
                 {i + 1}. {outcome.correct ? "Correct" : "Not quite"}
               </p>
@@ -148,6 +167,7 @@ function Results({
                 Answer: <span className="font-semibold">{question.choices[outcome.correct_index]}</span>
               </p>
               {outcome.explanation && <p className="text-ink-soft">{outcome.explanation}</p>}
+              <ReportQuestion questionId={question.id} questionText={question.text} onChange={onReport} />
             </li>
           );
         })}

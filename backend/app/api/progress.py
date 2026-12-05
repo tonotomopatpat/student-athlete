@@ -2,7 +2,7 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession
-from app.ml.bkt import is_mastered
+from app.ml.bkt import is_mastered, trace
 from app.models import Response, Subject, Topic, TopicMastery
 from app.schemas import MasteryPoint, ProgressHistoryOut, ProgressTopicOut
 from app.services import content
@@ -22,7 +22,11 @@ def progress(user: CurrentUser, db: DbSession) -> list[ProgressTopicOut]:
     correct_by_topic = dict(
         db.execute(
             select(Response.topic_id, func.count(Response.id))
-            .where(Response.user_id == user.id, Response.correct.is_(True))
+            .where(
+                Response.user_id == user.id,
+                Response.correct.is_(True),
+                Response.question_id.not_in(content.reported_ids(user)),
+            )
             .group_by(Response.topic_id)
         ).all()
     )
@@ -45,9 +49,14 @@ def history(topic_id: int, user: CurrentUser, db: DbSession, limit: int = Query(
     topic = content.get_visible_topic(db, user, topic_id)
     responses = db.scalars(
         select(Response)
-        .where(Response.user_id == user.id, Response.topic_id == topic.id)
-        .order_by(Response.id.desc())
-        .limit(limit)
+        .where(
+            Response.user_id == user.id,
+            Response.topic_id == topic.id,
+            Response.question_id.not_in(content.reported_ids(user)),
+        )
+        .order_by(Response.id)
     ).all()
-    points = [MasteryPoint(at=r.created_at, mastery=r.mastery_after, correct=r.correct) for r in reversed(responses)]
-    return ProgressHistoryOut(topic_id=topic.id, points=points)
+    # Recalculated, not read from the stored rows, so the line ends at the current estimate after a report.
+    estimates = trace([r.correct for r in responses], content.topic_params(topic))
+    points = [MasteryPoint(at=r.created_at, mastery=p, correct=r.correct) for r, p in zip(responses, estimates)]
+    return ProgressHistoryOut(topic_id=topic.id, points=points[-limit:])

@@ -20,7 +20,7 @@ from app.core.migrations import upgrade_to_head
 from app.datasets import corpus, openstax, sources, treebank, wikipedia
 from app.evaluation import gold, outline
 from app.ml.simulator import pretrain, run_and_save
-from app.models import Material, QCell, Recommendation, Response
+from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response
 from app.services.ingestion import extract_material, extractable
 from app.services.seed import import_questions_csv, seed_samples
 
@@ -104,13 +104,27 @@ def cmd_export_logs(args: argparse.Namespace) -> None:
                                  r.explored, r.epsilon, r.available_minutes, r.status, r.mastery_before,
                                  r.mastery_after, r.reward, r.next_state_key, r.q_value_after, r.created_at,
                                  r.completed_at])
+        reported = {(r.user_id, r.question_id) for r in db.scalars(select(QuestionReport))}
         with (out / "responses.csv").open("w", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow(["user", "topic_id", "question_id", "recommendation_id", "context", "correct",
-                             "mastery_before", "mastery_after", "created_at"])
+                             "mastery_before", "mastery_after", "created_at", "reported"])
             for r in db.scalars(select(Response).order_by(Response.id)):
                 writer.writerow([_pseudonym(r.user_id), r.topic_id, r.question_id, r.recommendation_id, r.context,
-                                 r.correct, r.mastery_before, r.mastery_after, r.created_at])
+                                 r.correct, r.mastery_before, r.mastery_after, r.created_at,
+                                 (r.user_id, r.question_id) in reported])
+        with (out / "question_reports.csv").open("w", newline="") as handle:
+            # The free-text note is left out because it may contain names.
+            writer = csv.writer(handle)
+            writer.writerow(["user", "topic_id", "question_id", "reason", "created_at"])
+            rows = db.execute(
+                select(QuestionReport, Question.topic_id)
+                .join(Question, Question.id == QuestionReport.question_id)
+                .order_by(QuestionReport.id)
+            )
+            for report, topic_id in rows:
+                writer.writerow([_pseudonym(report.user_id), topic_id, report.question_id, report.reason,
+                                 report.created_at])
         with (out / "q_table.csv").open("w", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow(["state", "action", "q_value", "visits"])

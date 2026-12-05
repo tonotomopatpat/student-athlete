@@ -30,6 +30,7 @@ RECOMMENDATION_STATUSES = ("pending", "started", "completed", "skipped")
 RESPONSE_CONTEXTS = ("diagnostic", "practice", "quiz", "revisit", "self")
 EXTRACTION_STATUSES = ("pending", "ok", "failed", "needs_review")
 GENERATION_JOB_STATUSES = ("queued", "running", "done", "failed")
+REPORT_REASONS = ("wrong_answer", "unclear", "not_in_lesson")
 
 
 class User(Base):
@@ -96,6 +97,20 @@ class Question(Base):
     explanation: Mapped[str] = mapped_column(Text, default="")
     is_diagnostic: Mapped[bool] = mapped_column(Boolean, default=False)
     owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+
+
+class QuestionReport(Base):
+    """A student's report of a bad question. It hides the question and its answers' effect for that student only."""
+
+    __tablename__ = "question_reports"
+    __table_args__ = (UniqueConstraint("user_id", "question_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    question_id: Mapped[int] = mapped_column(ForeignKey("questions.id", ondelete="CASCADE"), index=True)
+    reason: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
 
 
 class Material(Base):

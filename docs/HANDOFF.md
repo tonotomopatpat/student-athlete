@@ -43,7 +43,9 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
 - **Subject categories** are free text on each subject (`subjects.category`), with suggestions in `backend/app/services/categories.py`. A new program needs no code change: it appears in the filters once a subject uses it. CSV import accepts an optional `category` column.
 - **Flashcards** (own tab, private per student) are practice only. They do not change mastery (BKT), because self-marked answers are not reliable evidence. Decided by the user.
 - **Pages** are listed once in `frontend/src/components/navigation.ts`; the top bar, phone tab bar and footer read it.
-- **Pending user step:** run card 08 (database migration `0003_flashcards`).
+- Run card 08 (database migration `0003_flashcards`) is done.
+- **Question reports** (feature 1 of `docs/plans/app-features.md`): a reported question is hidden for that student and their mastery is replayed from the stored answers without it. Deleting your own question replays too.
+- **Pending user step:** run card 09 (database migration `0004_question_reports`).
 
 ## Open issues
 

@@ -1,10 +1,10 @@
-from sqlalchemy import func, or_, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import now_local
 from app.core.errors import not_found
 from app.ml.bkt import BKTParams, is_mastered
-from app.models import Enrollment, Material, Question, Subject, Topic, TopicMastery, User
+from app.models import Enrollment, Material, Question, QuestionReport, Subject, Topic, TopicMastery, User
 
 MIN_QUESTIONS = 5
 
@@ -15,6 +15,15 @@ def visible_subject_filter(user: User):
 
 def visible_question_filter(user: User):
     return or_(Question.owner_id.is_(None), Question.owner_id == user.id)
+
+
+def reported_ids(user: User):
+    return select(QuestionReport.question_id).where(QuestionReport.user_id == user.id)
+
+
+def askable_question_filter(user: User):
+    """Questions that can be asked and counted: visible to the student and not reported by them."""
+    return and_(visible_question_filter(user), Question.id.not_in(reported_ids(user)))
 
 
 def get_visible_subject(db: Session, user: User, subject_id: int) -> Subject:
@@ -57,7 +66,7 @@ def topic_params(topic: Topic) -> BKTParams:
 
 def question_count(db: Session, user: User, topic_id: int) -> int:
     return db.scalar(
-        select(func.count(Question.id)).where(Question.topic_id == topic_id, visible_question_filter(user))
+        select(func.count(Question.id)).where(Question.topic_id == topic_id, askable_question_filter(user))
     ) or 0
 
 

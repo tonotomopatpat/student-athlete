@@ -1,6 +1,6 @@
 # App features plan
 
-Written Dec 5, 2026. Seven features, built one at a time in this order. Nothing here is started.
+Written Dec 5, 2026. Seven features, built one at a time in this order.
 
 The question generator and its training are not covered here (see [learned-generator.md](learned-generator.md)).
 
@@ -8,7 +8,7 @@ The question generator and its training are not covered here (see [learned-gener
 
 | Step | Feature | Size | Database change | Status |
 |---|---|---|---|---|
-| 1 | Report a wrong question | M | yes | [build plan](feature-1-report-question.md) ready |
+| 1 | Report a wrong question | M | yes | built ([plan](feature-1-report-question.md)); needs [card 09](../runbook/09-app-database-0004.md) |
 | 2 | Edit subjects and topics | S | no | not started |
 | 3 | Recommender check | M | only if the policy changes | not started |
 | 3b | Team role (needed by 4, 5, 6) | S | yes | not started |
@@ -27,8 +27,6 @@ The pilot is the last 3 weeks of the thesis schedule (about Feb 8 to 28, 2027), 
 2. If it changes the database, stop your dev server first. A server running with `--reload` migrates your real database as soon as a new migration file is saved.
 3. The agent writes the code and small tests, then checks it on a scratch database.
 4. You back up and migrate your database (run card), try the feature, and commit.
-
-Before step 1: commit the current work. Your database is already at `0003_flashcards`, so card 08 is done.
 
 ---
 

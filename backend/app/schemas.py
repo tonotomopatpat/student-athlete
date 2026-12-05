@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, 
 
 ActivityType = Literal["review_material", "practice", "quiz", "revisit"]
 CommitmentKind = Literal["class", "exam", "training", "competition", "travel", "other"]
+ReportReason = Literal["wrong_answer", "unclear", "not_in_lesson"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 Category = Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
@@ -223,6 +224,24 @@ class QuestionPublic(BaseModel):
     id: int
     text: str
     choices: list[str]
+
+
+class ReportIn(BaseModel):
+    reason: ReportReason
+    note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
+
+
+class ReportOut(BaseModel):
+    question_id: int
+    topic_id: int
+    mastery: float
+    mastered: bool
+
+
+class ReportedQuestionOut(BaseModel):
+    question_id: int
+    text: str
+    reason: ReportReason
 
 
 class BulkResult(BaseModel):

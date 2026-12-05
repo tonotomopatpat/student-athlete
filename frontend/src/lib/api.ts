@@ -116,6 +116,21 @@ export interface SubmitResult {
   mastered: boolean;
 }
 
+export type ReportReason = "wrong_answer" | "unclear" | "not_in_lesson";
+
+export interface ReportResult {
+  question_id: number;
+  topic_id: number;
+  mastery: number;
+  mastered: boolean;
+}
+
+export interface ReportedQuestion {
+  question_id: number;
+  text: string;
+  reason: ReportReason;
+}
+
 export interface Commitment {
   id: number;
   title: string;
