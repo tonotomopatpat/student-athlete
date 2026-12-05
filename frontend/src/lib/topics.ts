@@ -27,3 +27,12 @@ export function nextTopic(subject: SubjectDetail): Topic | undefined {
     open[0]
   );
 }
+
+/** A copy of the list with one item moved one place up (-1) or down (1); unchanged at either end. */
+export function moveItem<T>(items: T[], index: number, step: -1 | 1): T[] {
+  const target = index + step;
+  if (index < 0 || index >= items.length || target < 0 || target >= items.length) return items;
+  const moved = [...items];
+  [moved[index], moved[target]] = [moved[target], moved[index]];
+  return moved;
+}

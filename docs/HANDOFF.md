@@ -45,7 +45,8 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
 - **Pages** are listed once in `frontend/src/components/navigation.ts`; the top bar, phone tab bar and footer read it.
 - Run card 08 (database migration `0003_flashcards`) is done.
 - **Question reports** (feature 1 of `docs/plans/app-features.md`): a reported question is hidden for that student and their mastery is replayed from the stored answers without it. Deleting your own question replays too.
-- **Pending user step:** run card 09 (database migration `0004_question_reports`).
+- Run card 09 (database migration `0004_question_reports`) is done.
+- **Editing own subjects and topics** (feature 2): rename and describe a subject, rename, reorder and delete topics. Premade subjects stay read-only. No database change.
 
 ## Open issues
 

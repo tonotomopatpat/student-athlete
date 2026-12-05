@@ -3,9 +3,9 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.errors import conflict
+from app.core.errors import bad_request, conflict
 from app.models import Enrollment, Subject, Topic, TopicMastery, User
-from app.schemas import SubjectDetailOut, SubjectIn, SubjectOut, SubjectPatch, TopicIn, TopicOut
+from app.schemas import SubjectDetailOut, SubjectIn, SubjectOut, SubjectPatch, TopicIn, TopicOrderIn, TopicOut
 from app.services import content, ingestion
 from app.services.categories import known_categories, normalize_category
 from app.services.materials import delete_stored_files_for_subject
@@ -100,7 +100,33 @@ def list_categories(user: CurrentUser, db: DbSession) -> list[str]:
 @router.patch("/subjects/{subject_id}", response_model=SubjectDetailOut)
 def update_subject(subject_id: int, payload: SubjectPatch, user: CurrentUser, db: DbSession) -> SubjectDetailOut:
     subject = content.get_owned_subject(db, user, subject_id)
-    subject.category = normalize_category(db, user, payload.category)
+    if payload.name is not None:
+        duplicate = db.scalar(
+            select(Subject.id).where(
+                Subject.owner_id == user.id,
+                Subject.id != subject.id,
+                func.lower(Subject.name) == payload.name.lower(),
+            )
+        )
+        if duplicate:
+            raise conflict("subject_exists", "You already have a subject with this name.")
+        subject.name = payload.name
+    if payload.description is not None:
+        subject.description = payload.description
+    if payload.category is not None:
+        subject.category = normalize_category(db, user, payload.category)
+    db.commit()
+    return subject_detail(db, user, subject)
+
+
+@router.put("/subjects/{subject_id}/topics/order", response_model=SubjectDetailOut)
+def reorder_topics(subject_id: int, payload: TopicOrderIn, user: CurrentUser, db: DbSession) -> SubjectDetailOut:
+    subject = content.get_owned_subject(db, user, subject_id)
+    topics = {t.id: t for t in db.scalars(select(Topic).where(Topic.subject_id == subject.id)).all()}
+    if len(payload.topic_ids) != len(topics) or set(payload.topic_ids) != set(topics):
+        raise bad_request("invalid_order", "The order must list every topic of this subject once.")
+    for position, topic_id in enumerate(payload.topic_ids, start=1):
+        topics[topic_id].position = position
     db.commit()
     return subject_detail(db, user, subject)
 
@@ -166,6 +192,31 @@ def delete_topic(topic_id: int, user: CurrentUser, db: DbSession) -> None:
     db.flush()
     ingestion.reroute_subject(db, topic.subject_id)
     db.commit()
+
+
+@router.patch("/topics/{topic_id}", response_model=TopicOut)
+def rename_topic(topic_id: int, payload: TopicIn, user: CurrentUser, db: DbSession) -> TopicOut:
+    topic = content.get_visible_topic(db, user, topic_id)
+    content.get_owned_subject(db, user, topic.subject_id)
+    duplicate = db.scalar(
+        select(Topic.id).where(
+            Topic.subject_id == topic.subject_id,
+            Topic.id != topic.id,
+            func.lower(Topic.name) == payload.name.lower(),
+        )
+    )
+    if duplicate:
+        raise conflict("topic_exists", "This subject already has a topic with that name.")
+    topic.name = payload.name
+    try:
+        db.flush()
+        # Lesson sections are matched to topics by name, so sort the automatic ones again.
+        ingestion.reroute_subject(db, topic.subject_id)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise conflict("topic_exists", "This subject already has a topic with that name.")
+    return _topic_out(db, user, topic)
 
 
 @router.get("/topics/{topic_id}", response_model=TopicOut)

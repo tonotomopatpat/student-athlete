@@ -503,3 +503,53 @@ def test_progress_lists_assessed_topics_and_history(client, student, samples, db
 def test_unknown_topic_returns_not_found(client, student):
     assert client.get("/api/topics/424242").status_code == 404
     assert client.get("/api/subjects/424242").status_code == 404
+
+
+# ---------- editing own subjects and topics ----------
+
+def test_edit_own_subject_fields_separately(client, student):
+    subject_id, _ = make_personal_topic(client)
+    client.post("/api/subjects", json={"name": "Other Elective"})
+    edited = client.patch(f"/api/subjects/{subject_id}", json={"name": "Elective 2", "description": "Week 1 to 9"})
+    assert (edited.json()["name"], edited.json()["description"]) == ("Elective 2", "Week 1 to 9")
+    assert client.patch(f"/api/subjects/{subject_id}", json={"category": "Nursing"}).json()["name"] == "Elective 2"
+    assert client.patch(f"/api/subjects/{subject_id}", json={"name": "other elective"}).status_code == 409
+    assert client.patch(f"/api/subjects/{subject_id}", json={"name": "ELECTIVE 2"}).status_code == 200
+
+
+def test_rename_topic_keeps_mastery_and_refuses_duplicates(client, student, db):
+    subject_id, topic_id = make_personal_topic(client)
+    client.post(f"/api/topics/{topic_id}/questions/bulk", json={"text": BULK})
+    for i in range(3):
+        client.post(f"/api/topics/{topic_id}/questions", json={"text": f"Q{i}?", "choices": ["a", "b"], "correct_index": 0})
+    mastery = finish_diagnostic(client, db, topic_id)["mastery_after"]
+    client.post(f"/api/subjects/{subject_id}/topics", json={"name": "Chapter 2"})
+    renamed = client.patch(f"/api/topics/{topic_id}", json={"name": "Limits"}).json()
+    assert (renamed["name"], renamed["mastery"], renamed["diagnostic_done"]) == ("Limits", mastery, True)
+    assert client.patch(f"/api/topics/{topic_id}", json={"name": "chapter 2"}).status_code == 409
+    assert client.patch(f"/api/topics/{topic_id}", json={"name": "LIMITS"}).status_code == 200
+
+
+def test_reorder_topics(client, student):
+    subject_id, first = make_personal_topic(client)
+    second = client.post(f"/api/subjects/{subject_id}/topics", json={"name": "Chapter 2"}).json()["id"]
+    third = client.post(f"/api/subjects/{subject_id}/topics", json={"name": "Chapter 3"}).json()["id"]
+    order = client.put(f"/api/subjects/{subject_id}/topics/order", json={"topic_ids": [third, first, second]})
+    assert [t["id"] for t in order.json()["topics"]] == [third, first, second]
+    assert [t["id"] for t in client.get(f"/api/subjects/{subject_id}").json()["topics"]] == [third, first, second]
+    for bad in ([first, second], [first, first, second, third], [first, second, third, 424242]):
+        assert client.put(f"/api/subjects/{subject_id}/topics/order", json={"topic_ids": bad}).status_code == 400
+
+
+def test_others_and_builtin_cannot_be_edited(client, student, samples):
+    subject_id, topic_id = make_personal_topic(client)
+    other = make_client("cy@example.com")
+    assert other.patch(f"/api/subjects/{subject_id}", json={"name": "Mine"}).status_code == 404
+    assert other.patch(f"/api/topics/{topic_id}", json={"name": "Mine"}).status_code == 404
+    assert other.put(f"/api/subjects/{subject_id}/topics/order", json={"topic_ids": [topic_id]}).status_code == 404
+    builtin = client.get(f"/api/subjects/{client.get('/api/subjects').json()[0]['id']}").json()
+    assert builtin["is_builtin"]
+    assert client.patch(f"/api/subjects/{builtin['id']}", json={"name": "Renamed"}).status_code == 404
+    assert client.patch(f"/api/topics/{builtin['topics'][0]['id']}", json={"name": "Renamed"}).status_code == 404
+    ids = [t["id"] for t in builtin["topics"]]
+    assert client.put(f"/api/subjects/{builtin['id']}/topics/order", json={"topic_ids": ids[::-1]}).status_code == 404

@@ -1,5 +1,5 @@
 import type { SubjectDetail, Topic } from "./api";
-import { findSubjectId, splitTopics } from "./topics";
+import { findSubjectId, moveItem, splitTopics } from "./topics";
 
 const topic = (name: string, mastery: number | null, diagnostic_done: boolean, mastered = false) =>
   ({ name, mastery, diagnostic_done, mastered }) as Topic;
@@ -29,5 +29,18 @@ describe("findSubjectId", () => {
     expect(findSubjectId(subjects, { topicId: 20 })).toBe(2);
     expect(findSubjectId(subjects, { subjectName: "Math", topicName: "Sets" })).toBe(1);
     expect(findSubjectId(subjects, { topicId: 99 })).toBeUndefined();
+  });
+});
+
+describe("moveItem", () => {
+  it("swaps with the neighbor", () => {
+    expect(moveItem([1, 2, 3], 2, -1)).toEqual([1, 3, 2]);
+    expect(moveItem([1, 2, 3], 0, 1)).toEqual([2, 1, 3]);
+  });
+
+  it("leaves the list alone at either end", () => {
+    const items = [1, 2, 3];
+    expect(moveItem(items, 0, -1)).toBe(items);
+    expect(moveItem(items, 2, 1)).toBe(items);
   });
 });

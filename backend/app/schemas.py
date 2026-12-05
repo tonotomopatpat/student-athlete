@@ -75,11 +75,19 @@ class SubjectIn(BaseModel):
 
 
 class SubjectPatch(BaseModel):
-    category: Category
+    """Only the fields sent are changed."""
+
+    name: Title | None = None
+    description: LongText | None = None
+    category: Category | None = None
 
 
 class TopicIn(BaseModel):
     name: Title
+
+
+class TopicOrderIn(BaseModel):
+    topic_ids: list[int] = Field(min_length=1, max_length=500)
 
 
 class TopicOut(BaseModel):

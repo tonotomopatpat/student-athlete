@@ -5,6 +5,8 @@ import { CatalogCard, subjectKind } from "../components/CatalogCard";
 import { CategoryField } from "../components/CategoryField";
 import { averageMastery, shortCode, subjectColor } from "../components/CourseCard";
 import { topicAction } from "../components/CourseLayout";
+import { EditSubjectDialog } from "../components/EditSubjectDialog";
+import { EditTopics } from "../components/EditTopics";
 import { BookIcon, ChartIcon, CheckIcon, FileIcon, ListIcon, QuestionIcon, TargetIcon, UserIcon } from "../components/Icons";
 import { Surface } from "../components/Layout";
 import { onBand, PageBand } from "../components/PageBand";
@@ -237,6 +239,8 @@ export function SubjectPage() {
   const invalidate = useInvalidate();
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editingTopics, setEditingTopics] = useState(false);
   const subject = useQuery({
     queryKey: ["subject", subjectId],
     queryFn: () => request<SubjectDetail>(`/subjects/${subjectId}`),
@@ -290,9 +294,14 @@ export function SubjectPage() {
                     </Button>
                   )}
                   {own && (
-                    <Button variant="secondary" className={onBand} onClick={() => setConfirmDelete(true)}>
-                      Delete
-                    </Button>
+                    <>
+                      <Button variant="secondary" className={onBand} onClick={() => setEditing(true)}>
+                        Edit
+                      </Button>
+                      <Button variant="secondary" className={onBand} onClick={() => setConfirmDelete(true)}>
+                        Delete
+                      </Button>
+                    </>
                   )}
                 </div>
               </div>
@@ -305,10 +314,17 @@ export function SubjectPage() {
               <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1 lg:pt-6">
                 <QuickFacts subject={data} />
                 <section aria-labelledby="topics-heading">
-                  <h2 id="topics-heading" className="mb-4 font-serif text-2xl">
-                    What you'll learn
-                  </h2>
-                  <Topics subject={data} />
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 id="topics-heading" className="font-serif text-2xl">
+                      What you'll learn
+                    </h2>
+                    {own && data.topics.length > 0 && (
+                      <Button variant="secondary" onClick={() => setEditingTopics(!editingTopics)}>
+                        {editingTopics ? "Done" : "Edit topics"}
+                      </Button>
+                    )}
+                  </div>
+                  {own && editingTopics ? <EditTopics subject={data} /> : <Topics subject={data} />}
                   {own && <AddTopic subjectId={data.id} />}
                 </section>
                 {data.enrolled && <SubjectLessons subjectId={data.id} topics={data.topics} />}
@@ -316,6 +332,7 @@ export function SubjectPage() {
             </div>
 
             <OtherSubjects currentId={data.id} />
+            {own && <EditSubjectDialog subject={data} open={editing} onClose={() => setEditing(false)} />}
             <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this subject?">
               <p>This removes its topics, questions, materials and your progress in it. It cannot be undone.</p>
               <div className="flex justify-end gap-3">

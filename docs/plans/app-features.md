@@ -8,8 +8,8 @@ The question generator and its training are not covered here (see [learned-gener
 
 | Step | Feature | Size | Database change | Status |
 |---|---|---|---|---|
-| 1 | Report a wrong question | M | yes | built ([plan](feature-1-report-question.md)); needs [card 09](../runbook/09-app-database-0004.md) |
-| 2 | Edit subjects and topics | S | no | not started |
+| 1 | Report a wrong question | M | yes | done ([plan](feature-1-report-question.md)) |
+| 2 | Edit subjects and topics | S | no | done ([plan](feature-2-edit-subjects-topics.md)) |
 | 3 | Recommender check | M | only if the policy changes | not started |
 | 3b | Team role (needed by 4, 5, 6) | S | yes | not started |
 | 4 | Request a subject or topic | S | yes | not started |
