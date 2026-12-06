@@ -19,11 +19,3 @@ backend/runs/
 backend/models/
 backend/scripts/tools/out/
 backend/data/ocr/
-CLAUDE.md
-.claude/
-PRODUCT.md
-DESIGN.md
-.impeccable/
-.github/agents/
-.github/hooks/
-.github/skills/

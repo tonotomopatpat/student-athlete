@@ -2,7 +2,7 @@
 
 After the code changes (an edit by you, the group, or Claude, or a `git pull`), you may need to rebuild or restart something before the change shows in the browser. What you need depends on **how you started the app** and **what kind of file changed**.
 
-For first-time setup and starting the app, see [how-to-start.md](how-to-start.md).
+For first-time setup and starting the app, see [start-the-app.md](start-the-app.md).
 
 ---
 

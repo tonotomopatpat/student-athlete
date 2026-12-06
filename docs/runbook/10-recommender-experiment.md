@@ -1,8 +1,8 @@
-# 10. Recommender experiment
+# 10 Recommender experiment
 
 ## 1. What and why
 
-Tests whether any Q-learning variant picks better study activities than the simple mastery rule, using simulated students. This is Part B of the [recommender check](../plans/feature-3-recommender-check.md). The thesis uses its table.
+Tests whether any Q-learning variant picks better study activities than the simple mastery rule, using simulated students. This is Part B of the [recommender check](../features/03-recommender-check.md). The thesis uses its table.
 
 It only simulates. It does not touch the app or its database.
 

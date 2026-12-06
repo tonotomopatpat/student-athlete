@@ -1,6 +1,8 @@
-# Build plan: recommender check
+# 03. Recommender check
 
-Written Dec 5, 2026. Not built yet. This is step 3 of [app-features.md](app-features.md) and covers Phase 8 of the [roadmap](improvement-roadmap.md).
+Status: Parts A and B done (Dec 6, 2026); Part C on hold, needs your decision
+
+Written Dec 5, 2026. This is step 3 of the [feature list](README.md) and covers Phase 8 of the [roadmap](../plans/improvement-roadmap.md).
 
 ## The question
 

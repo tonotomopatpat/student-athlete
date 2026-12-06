@@ -1,6 +1,8 @@
-# Build plan: report a wrong question
+# 01. Report a wrong question
 
-Written and built Dec 5, 2026. This is step 1 of [app-features.md](app-features.md).
+Status: done (built Dec 5, 2026; run card 09 done)
+
+Written and built Dec 5, 2026. This is step 1 of the [feature list](README.md).
 
 It assumes mastery is recalculated as soon as a question is reported.
 
@@ -97,6 +99,7 @@ Then a browser check on a scratch database and its own port: take a quiz, report
 - Past recommendations, rewards and Q-values are not recalculated.
 - If a question was deleted earlier in a topic, the first replay also removes its old effect.
 - Undo deletes the report, so retracted reports are not kept.
+- The roadmap (Phase 6) put `status` and `report_count` on the question instead. That is only needed once the team can hide a question for everyone (after step 3b).
 
 ## Risk
 

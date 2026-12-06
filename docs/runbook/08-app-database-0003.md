@@ -1,4 +1,4 @@
-# 08. Update the app database (categories and flashcards)
+# 08 Update the app database (categories and flashcards)
 
 ## 1. What and why
 

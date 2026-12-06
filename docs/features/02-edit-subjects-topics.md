@@ -1,6 +1,8 @@
-# Build plan: edit subjects and topics
+# 02. Edit subjects and topics
 
-Written and built Dec 5, 2026. This is step 2 of [app-features.md](app-features.md).
+Status: done (built Dec 5, 2026)
+
+Written and built Dec 5, 2026. This is step 2 of the [feature list](README.md).
 
 ## What the student gets
 

@@ -1,4 +1,4 @@
-# 09. Update the app database (question reports)
+# 09 Update the app database (question reports)
 
 ## 1. What and why
 
