@@ -1,6 +1,6 @@
 # How to see code changes in the running app
 
-After the code changes (an edit by you, the group, or Claude, or a `git pull`), you may need to rebuild or restart something before the change shows in the browser. What you need depends on **how you started the app** and **what kind of file changed**.
+After the code changes (an edit by you or the group, or a `git pull`), you may need to rebuild or restart something before the change shows in the browser. What you need depends on **how you started the app** and **what kind of file changed**.
 
 For first-time setup and starting the app, see [start-the-app.md](start-the-app.md).
 
@@ -79,7 +79,7 @@ dist/assets/index-....js  ...
 
 Then reload the page in the browser (see "Reloading the page" below).
 
-If the build fails with a red TypeScript error, the change has a mistake in it. Copy the error and send it to Claude. The old copy in `dist/` keeps working until a build succeeds.
+If the build fails with a red TypeScript error, the change has a mistake in it. Copy the error and send it to whoever made the change. The old copy in `dist/` keeps working until a build succeeds.
 
 ### 3.2 Restart the backend
 

@@ -1,12 +1,12 @@
 # Handoff
 
-Last updated Dec 6, 2026 (started Nov 29, 2026). Moved from Cursor to Claude Code. This file summarizes decisions and next steps. The plans in `docs/plans/` hold the full detail; app features and their status are in [features/](features/README.md).
+Last updated Dec 6, 2026 (started Nov 29, 2026). This file summarizes decisions and next steps. The plans in `docs/plans/` hold the full detail; app features and their status are in [features/](features/README.md).
 
 ## Decisions (made by the user)
 
 - **The question generator must learn.** Design: our own small encoder-decoder transformer ("own_transformer"), pretrained from scratch on open text, then fine-tuned. Templates and an LSTM are baselines for comparison.
 - **Timeline:** 13 weeks, Nov 30 2026 to Feb 28 2027, ending with a 3-week pilot with students.
-- **The user starts every important run;** the agent writes code and run cards. See `CLAUDE.md`.
+- **The user starts every important run;** the agent writes code and run cards. See [the runbook](runbook/README.md).
 - **Datasets:**
   - Pretraining: English Wikipedia (first 8 of 41 shards of the `wikimedia/wikipedia` 20231101 dump), Simple Wikipedia, and OpenStax textbooks (repeated 3 times).
   - Fine-tuning stage 1: SQuAD, SciQ, RACE.
@@ -25,7 +25,7 @@ Last updated Dec 6, 2026 (started Nov 29, 2026). Moved from Cursor to Claude Cod
   - Run cards `docs/runbook/01` to `07`.
 - **Needs-assessment questionnaire:** `docs/instruments/needs-assessment-questionnaire.md` (printable) and `docs/instruments/create-needs-assessment-form.gs` (Apps Script that builds the Google Form). An "Invalid data updating form" error was fixed: choices with page navigation can't be mixed with plain choices.
 
-- **Docs (committed and pushed as `7fbde9d` on `roadmap-v2`):** `docs/plans/`, `documents/` (now `docs/instruments/`), `CLAUDE.md` and this file.
+- **Docs (committed and pushed as `7fbde9d` on `roadmap-v2`):** `docs/plans/`, `documents/` (now `docs/instruments/`) and this file.
 
 ## Next steps (in order)
 
