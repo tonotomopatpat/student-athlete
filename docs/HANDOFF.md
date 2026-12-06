@@ -46,6 +46,7 @@ Moved from Cursor to Claude Code. This file summarizes the conversation so far. 
 - Run card 08 (database migration `0003_flashcards`) is done.
 - **Question reports** (feature 1 of `docs/plans/app-features.md`): a reported question is hidden for that student and their mastery is replayed from the stored answers without it. Deleting your own question replays too.
 - Run card 09 (database migration `0004_question_reports`) is done.
+- **Recommender check** (feature 3): Part A tests pass; Part B run on Dec 6 (`backend/results/experiments/main/`): the variant chosen on development data (learning rate 0.05 + shrinking exploration) beats the mastery rule on held-out populations by +0.042 [+0.038, +0.045] topics per study hour, mostly where learning differs from the rule's assumptions; it ties the rule where they match. **Pending:** Part C decision (which policy the pilot uses).
 - **Editing own subjects and topics** (feature 2): rename and describe a subject, rename, reorder and delete topics. Premade subjects stay read-only. No database change.
 
 ## Open issues

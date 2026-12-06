@@ -1,0 +1,1949 @@
+{
+  "disclaimer": "Simulation only. Activity effects and student behavior are assumed; results do not describe real learners.",
+  "protocol": [
+    "Options are chosen on development populations only; held-out populations are used only for scoring.",
+    "Development and held-out populations use different settings and different random seeds.",
+    "Main measure: topics truly learned per study hour.",
+    "Every policy meets the same simulated students (common random numbers).",
+    "Results are paired differences with a 95% range; every variant tried is reported."
+  ],
+  "settings": {
+    "students_per_population": 2000,
+    "repeats": 3,
+    "pretrain_students_override": null,
+    "seed_bases": {
+      "dev": 1000000,
+      "held_out": 2000000,
+      "pretrain": 10000000
+    }
+  },
+  "populations": {
+    "dev": [
+      {
+        "name": "train_env",
+        "learn_prob": {
+          "review_material": 0.12,
+          "practice": 0.1,
+          "quiz": 0.06,
+          "revisit": 0.25
+        },
+        "speed_spread": 0.0,
+        "daily_forgetting": 0.01,
+        "forgetting_growth": 0.0,
+        "skip_rate": 0.0,
+        "game_weeks": false,
+        "deadlines": false
+      },
+      {
+        "name": "dev_population",
+        "learn_prob": {
+          "review_material": 0.12,
+          "practice": 0.1,
+          "quiz": 0.06,
+          "revisit": 0.25
+        },
+        "speed_spread": 0.5,
+        "daily_forgetting": 0.005,
+        "forgetting_growth": 0.002,
+        "skip_rate": 0.15,
+        "game_weeks": true,
+        "deadlines": true
+      }
+    ],
+    "held_out": [
+      {
+        "name": "shifted_env",
+        "learn_prob": {
+          "review_material": 0.08,
+          "practice": 0.14,
+          "quiz": 0.08,
+          "revisit": 0.2
+        },
+        "speed_spread": 0.0,
+        "daily_forgetting": 0.01,
+        "forgetting_growth": 0.0,
+        "skip_rate": 0.0,
+        "game_weeks": false,
+        "deadlines": false
+      },
+      {
+        "name": "practice_heavy_env",
+        "learn_prob": {
+          "review_material": 0.05,
+          "practice": 0.2,
+          "quiz": 0.1,
+          "revisit": 0.15
+        },
+        "speed_spread": 0.0,
+        "daily_forgetting": 0.01,
+        "forgetting_growth": 0.0,
+        "skip_rate": 0.0,
+        "game_weeks": false,
+        "deadlines": false
+      },
+      {
+        "name": "held_out_population",
+        "learn_prob": {
+          "review_material": 0.08,
+          "practice": 0.14,
+          "quiz": 0.08,
+          "revisit": 0.2
+        },
+        "speed_spread": 0.6,
+        "daily_forgetting": 0.005,
+        "forgetting_growth": 0.003,
+        "skip_rate": 0.2,
+        "game_weeks": true,
+        "deadlines": true
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "baseline",
+      "group": "baseline",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {}
+    },
+    {
+      "name": "reward_per_minute",
+      "group": "reward",
+      "reward": "per_minute",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "reward": "per_minute"
+      }
+    },
+    {
+      "name": "reward_reading_credit",
+      "group": "reward",
+      "reward": "reading_credit",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "reward": "reading_credit"
+      }
+    },
+    {
+      "name": "reward_per_minute_reading_credit",
+      "group": "reward",
+      "reward": "per_minute_reading_credit",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "reward": "per_minute_reading_credit"
+      }
+    },
+    {
+      "name": "discount_0",
+      "group": "discount",
+      "reward": "estimate",
+      "gamma": 0.0,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "gamma": 0.0
+      }
+    },
+    {
+      "name": "discount_0.5",
+      "group": "discount",
+      "reward": "estimate",
+      "gamma": 0.5,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "gamma": 0.5
+      }
+    },
+    {
+      "name": "learning_rate_0.05",
+      "group": "learning_rate",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.05,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "alpha": 0.05
+      }
+    },
+    {
+      "name": "learning_rate_0.3",
+      "group": "learning_rate",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.3,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "alpha": 0.3
+      }
+    },
+    {
+      "name": "shrinking_exploration",
+      "group": "exploration",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": true,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "shrinking_exploration": true
+      }
+    },
+    {
+      "name": "no_starting_values",
+      "group": "starting_values",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": false,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "prior": false
+      }
+    },
+    {
+      "name": "practice_count_in_state",
+      "group": "state",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": true,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "practice_count": true
+      }
+    },
+    {
+      "name": "pretrain_1000",
+      "group": "pretrain_size",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 1000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "pretrain_students": 1000
+      }
+    },
+    {
+      "name": "pretrain_20000",
+      "group": "pretrain_size",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 20000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "pretrain_students": 20000
+      }
+    },
+    {
+      "name": "pretrain_with_deadlines",
+      "group": "pretrain_deadlines",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": true,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "pretrain_deadlines": true
+      }
+    },
+    {
+      "name": "rule_until_20_visits",
+      "group": "visit_gate",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 20,
+      "next_time": "before",
+      "changes": {
+        "visit_gate": 20
+      }
+    },
+    {
+      "name": "next_state_after_activity",
+      "group": "next_state_time",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.15,
+      "shrinking_exploration": false,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "after",
+      "changes": {
+        "next_time": "after"
+      }
+    },
+    {
+      "name": "combined",
+      "group": "combined",
+      "reward": "estimate",
+      "gamma": 0.8,
+      "alpha": 0.05,
+      "shrinking_exploration": true,
+      "prior": true,
+      "practice_count": false,
+      "pretrain_students": 5000,
+      "pretrain_deadlines": false,
+      "visit_gate": 0,
+      "next_time": "before",
+      "changes": {
+        "alpha": 0.05,
+        "shrinking_exploration": true
+      }
+    }
+  ],
+  "results": {
+    "mastery_rule": {
+      "train_env": {
+        "per_hour": 0.2889,
+        "gained": 2.9455,
+        "minutes": 658.225,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.2061,
+        "gained": 1.924,
+        "minutes": 578.0325,
+        "skipped": 4.1255
+      },
+      "shifted_env": {
+        "per_hour": 0.2424,
+        "gained": 2.705,
+        "minutes": 718.0725,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.1991,
+        "gained": 2.3895,
+        "minutes": 768.5575,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1325,
+        "gained": 1.2405,
+        "minutes": 575.5525,
+        "skipped": 5.8185
+      }
+    },
+    "random": {
+      "train_env": {
+        "per_hour": 0.2479,
+        "gained": 2.512,
+        "minutes": 667.035,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1705,
+        "gained": 1.503,
+        "minutes": 542.3375,
+        "skipped": 3.7865
+      },
+      "shifted_env": {
+        "per_hour": 0.2505,
+        "gained": 2.514,
+        "minutes": 661.415,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2655,
+        "gained": 2.576,
+        "minutes": 645.105,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1266,
+        "gained": 1.11,
+        "minutes": 527.935,
+        "skipped": 5.141
+      }
+    },
+    "fixed_sequence": {
+      "train_env": {
+        "per_hour": 0.2517,
+        "gained": 2.569,
+        "minutes": 666.8125,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1751,
+        "gained": 1.5415,
+        "minutes": 546.17,
+        "skipped": 3.772
+      },
+      "shifted_env": {
+        "per_hour": 0.2466,
+        "gained": 2.5115,
+        "minutes": 669.6925,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2593,
+        "gained": 2.564,
+        "minutes": 653.7075,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1292,
+        "gained": 1.1375,
+        "minutes": 530.77,
+        "skipped": 5.129
+      }
+    },
+    "baseline:online": {
+      "train_env": {
+        "per_hour": 0.2674,
+        "gained": 2.6815,
+        "minutes": 661.5975,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1737,
+        "gained": 1.5292,
+        "minutes": 550.0608,
+        "skipped": 3.8962
+      },
+      "shifted_env": {
+        "per_hour": 0.2635,
+        "gained": 2.5837,
+        "minutes": 651.0242,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3305,
+        "gained": 2.7677,
+        "minutes": 567.8425,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1359,
+        "gained": 1.1868,
+        "minutes": 521.8142,
+        "skipped": 5.1313
+      }
+    },
+    "baseline:frozen": {
+      "train_env": {
+        "per_hour": 0.2736,
+        "gained": 2.6972,
+        "minutes": 651.7058,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1954,
+        "gained": 1.775,
+        "minutes": 564.225,
+        "skipped": 4.053
+      },
+      "shifted_env": {
+        "per_hour": 0.2651,
+        "gained": 2.6178,
+        "minutes": 658.1692,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2744,
+        "gained": 2.6158,
+        "minutes": 649.31,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1363,
+        "gained": 1.2578,
+        "minutes": 559.4733,
+        "skipped": 5.6937
+      }
+    },
+    "reward_per_minute:online": {
+      "train_env": {
+        "per_hour": 0.2484,
+        "gained": 2.5022,
+        "minutes": 661.5042,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1701,
+        "gained": 1.5043,
+        "minutes": 544.3367,
+        "skipped": 3.7827
+      },
+      "shifted_env": {
+        "per_hour": 0.2729,
+        "gained": 2.5533,
+        "minutes": 627.2525,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3517,
+        "gained": 2.7643,
+        "minutes": 533.3292,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1389,
+        "gained": 1.181,
+        "minutes": 512.9408,
+        "skipped": 4.9865
+      }
+    },
+    "reward_per_minute:frozen": {
+      "train_env": {
+        "per_hour": 0.2479,
+        "gained": 2.4532,
+        "minutes": 653.9,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1881,
+        "gained": 1.7028,
+        "minutes": 557.8808,
+        "skipped": 3.9627
+      },
+      "shifted_env": {
+        "per_hour": 0.2783,
+        "gained": 2.5925,
+        "minutes": 616.275,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3314,
+        "gained": 2.7447,
+        "minutes": 556.5558,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1352,
+        "gained": 1.2253,
+        "minutes": 547.7267,
+        "skipped": 5.4727
+      }
+    },
+    "reward_reading_credit:online": {
+      "train_env": {
+        "per_hour": 0.2671,
+        "gained": 2.6695,
+        "minutes": 661.4425,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1705,
+        "gained": 1.5098,
+        "minutes": 553.6208,
+        "skipped": 3.9087
+      },
+      "shifted_env": {
+        "per_hour": 0.276,
+        "gained": 2.6035,
+        "minutes": 636.215,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3424,
+        "gained": 2.781,
+        "minutes": 551.42,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1428,
+        "gained": 1.2063,
+        "minutes": 516.15,
+        "skipped": 5.0927
+      }
+    },
+    "reward_reading_credit:frozen": {
+      "train_env": {
+        "per_hour": 0.2499,
+        "gained": 2.545,
+        "minutes": 678.4075,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1892,
+        "gained": 1.7272,
+        "minutes": 567.08,
+        "skipped": 4.049
+      },
+      "shifted_env": {
+        "per_hour": 0.2507,
+        "gained": 2.539,
+        "minutes": 673.415,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2662,
+        "gained": 2.5603,
+        "minutes": 654.88,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1316,
+        "gained": 1.2362,
+        "minutes": 560.5058,
+        "skipped": 5.6608
+      }
+    },
+    "reward_per_minute_reading_credit:online": {
+      "train_env": {
+        "per_hour": 0.2519,
+        "gained": 2.468,
+        "minutes": 651.7842,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1639,
+        "gained": 1.4152,
+        "minutes": 540.7883,
+        "skipped": 3.7705
+      },
+      "shifted_env": {
+        "per_hour": 0.2884,
+        "gained": 2.5808,
+        "minutes": 603.6458,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3755,
+        "gained": 2.8193,
+        "minutes": 512.1675,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1461,
+        "gained": 1.213,
+        "minutes": 502.655,
+        "skipped": 4.913
+      }
+    },
+    "reward_per_minute_reading_credit:frozen": {
+      "train_env": {
+        "per_hour": 0.2355,
+        "gained": 2.3758,
+        "minutes": 676.9083,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1843,
+        "gained": 1.6695,
+        "minutes": 562.0892,
+        "skipped": 4.0005
+      },
+      "shifted_env": {
+        "per_hour": 0.2722,
+        "gained": 2.5317,
+        "minutes": 631.3108,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.336,
+        "gained": 2.7272,
+        "minutes": 558.5242,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1393,
+        "gained": 1.2698,
+        "minutes": 548.6567,
+        "skipped": 5.5177
+      }
+    },
+    "discount_0:online": {
+      "train_env": {
+        "per_hour": 0.2358,
+        "gained": 2.5573,
+        "minutes": 694.2767,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1693,
+        "gained": 1.549,
+        "minutes": 555.1508,
+        "skipped": 3.8587
+      },
+      "shifted_env": {
+        "per_hour": 0.219,
+        "gained": 2.3513,
+        "minutes": 693.475,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2449,
+        "gained": 2.3847,
+        "minutes": 651.4367,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.122,
+        "gained": 1.0833,
+        "minutes": 529.2583,
+        "skipped": 5.1193
+      }
+    },
+    "discount_0:frozen": {
+      "train_env": {
+        "per_hour": 0.2177,
+        "gained": 2.4472,
+        "minutes": 721.5667,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1845,
+        "gained": 1.7327,
+        "minutes": 574.6575,
+        "skipped": 4.0815
+      },
+      "shifted_env": {
+        "per_hour": 0.2213,
+        "gained": 2.4532,
+        "minutes": 715.8533,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2358,
+        "gained": 2.5148,
+        "minutes": 700.8758,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1326,
+        "gained": 1.24,
+        "minutes": 562.655,
+        "skipped": 5.6743
+      }
+    },
+    "discount_0.5:online": {
+      "train_env": {
+        "per_hour": 0.2571,
+        "gained": 2.6768,
+        "minutes": 676.6892,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1728,
+        "gained": 1.5662,
+        "minutes": 555.4983,
+        "skipped": 3.888
+      },
+      "shifted_env": {
+        "per_hour": 0.2436,
+        "gained": 2.4983,
+        "minutes": 673.9733,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2794,
+        "gained": 2.5813,
+        "minutes": 621.6817,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1301,
+        "gained": 1.144,
+        "minutes": 527.5275,
+        "skipped": 5.1292
+      }
+    },
+    "discount_0.5:frozen": {
+      "train_env": {
+        "per_hour": 0.2462,
+        "gained": 2.6043,
+        "minutes": 688.0683,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1911,
+        "gained": 1.768,
+        "minutes": 570.035,
+        "skipped": 4.069
+      },
+      "shifted_env": {
+        "per_hour": 0.2399,
+        "gained": 2.5142,
+        "minutes": 685.1325,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.252,
+        "gained": 2.5243,
+        "minutes": 668.18,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1353,
+        "gained": 1.2673,
+        "minutes": 564.7775,
+        "skipped": 5.7043
+      }
+    },
+    "learning_rate_0.05:online": {
+      "train_env": {
+        "per_hour": 0.2771,
+        "gained": 2.7223,
+        "minutes": 651.8,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1846,
+        "gained": 1.6245,
+        "minutes": 550.0342,
+        "skipped": 3.9223
+      },
+      "shifted_env": {
+        "per_hour": 0.2796,
+        "gained": 2.6433,
+        "minutes": 634.6133,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.354,
+        "gained": 2.8073,
+        "minutes": 535.375,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1393,
+        "gained": 1.2147,
+        "minutes": 523.7758,
+        "skipped": 5.1858
+      }
+    },
+    "learning_rate_0.05:frozen": {
+      "train_env": {
+        "per_hour": 0.2704,
+        "gained": 2.6502,
+        "minutes": 648.045,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1932,
+        "gained": 1.7465,
+        "minutes": 560.8542,
+        "skipped": 4.015
+      },
+      "shifted_env": {
+        "per_hour": 0.2749,
+        "gained": 2.6478,
+        "minutes": 638.4542,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2955,
+        "gained": 2.7177,
+        "minutes": 616.8183,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1381,
+        "gained": 1.2755,
+        "minutes": 556.395,
+        "skipped": 5.6508
+      }
+    },
+    "learning_rate_0.3:online": {
+      "train_env": {
+        "per_hour": 0.2593,
+        "gained": 2.632,
+        "minutes": 665.7825,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1716,
+        "gained": 1.527,
+        "minutes": 552.145,
+        "skipped": 3.8553
+      },
+      "shifted_env": {
+        "per_hour": 0.2613,
+        "gained": 2.5755,
+        "minutes": 656.26,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3133,
+        "gained": 2.716,
+        "minutes": 586.345,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.135,
+        "gained": 1.1668,
+        "minutes": 522.835,
+        "skipped": 5.117
+      }
+    },
+    "learning_rate_0.3:frozen": {
+      "train_env": {
+        "per_hour": 0.2423,
+        "gained": 2.4683,
+        "minutes": 669.225,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1933,
+        "gained": 1.7733,
+        "minutes": 565.4775,
+        "skipped": 4.044
+      },
+      "shifted_env": {
+        "per_hour": 0.2533,
+        "gained": 2.4873,
+        "minutes": 654.595,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2793,
+        "gained": 2.5265,
+        "minutes": 626.2067,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1315,
+        "gained": 1.2165,
+        "minutes": 559.3492,
+        "skipped": 5.6378
+      }
+    },
+    "shrinking_exploration:online": {
+      "train_env": {
+        "per_hour": 0.2924,
+        "gained": 2.8448,
+        "minutes": 640.5983,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1897,
+        "gained": 1.6642,
+        "minutes": 546.9892,
+        "skipped": 3.8993
+      },
+      "shifted_env": {
+        "per_hour": 0.2691,
+        "gained": 2.6442,
+        "minutes": 645.2975,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3164,
+        "gained": 2.7438,
+        "minutes": 587.0883,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1423,
+        "gained": 1.2348,
+        "minutes": 525.7917,
+        "skipped": 5.2452
+      }
+    },
+    "shrinking_exploration:frozen": {
+      "train_env": {
+        "per_hour": 0.2937,
+        "gained": 2.8338,
+        "minutes": 640.26,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.2019,
+        "gained": 1.8267,
+        "minutes": 562.4567,
+        "skipped": 4.0473
+      },
+      "shifted_env": {
+        "per_hour": 0.2656,
+        "gained": 2.6938,
+        "minutes": 671.0433,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2563,
+        "gained": 2.6313,
+        "minutes": 685.5258,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1393,
+        "gained": 1.2875,
+        "minutes": 561.1442,
+        "skipped": 5.7453
+      }
+    },
+    "no_starting_values:online": {
+      "train_env": {
+        "per_hour": 0.2678,
+        "gained": 2.654,
+        "minutes": 658.6333,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1707,
+        "gained": 1.5203,
+        "minutes": 551.5133,
+        "skipped": 3.8655
+      },
+      "shifted_env": {
+        "per_hour": 0.2668,
+        "gained": 2.588,
+        "minutes": 646.945,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.334,
+        "gained": 2.7527,
+        "minutes": 564.155,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1357,
+        "gained": 1.1798,
+        "minutes": 522.7567,
+        "skipped": 5.1157
+      }
+    },
+    "no_starting_values:frozen": {
+      "train_env": {
+        "per_hour": 0.2643,
+        "gained": 2.587,
+        "minutes": 648.0308,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1742,
+        "gained": 1.5327,
+        "minutes": 542.7567,
+        "skipped": 3.8387
+      },
+      "shifted_env": {
+        "per_hour": 0.2752,
+        "gained": 2.621,
+        "minutes": 637.205,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3065,
+        "gained": 2.6857,
+        "minutes": 602.2933,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.135,
+        "gained": 1.1892,
+        "minutes": 525.7483,
+        "skipped": 5.1823
+      }
+    },
+    "practice_count_in_state:online": {
+      "train_env": {
+        "per_hour": 0.2663,
+        "gained": 2.6823,
+        "minutes": 664.8142,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1784,
+        "gained": 1.577,
+        "minutes": 551.7483,
+        "skipped": 3.9162
+      },
+      "shifted_env": {
+        "per_hour": 0.2645,
+        "gained": 2.5982,
+        "minutes": 650.0992,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3191,
+        "gained": 2.7465,
+        "minutes": 580.9142,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1397,
+        "gained": 1.209,
+        "minutes": 524.4408,
+        "skipped": 5.1893
+      }
+    },
+    "practice_count_in_state:frozen": {
+      "train_env": {
+        "per_hour": 0.261,
+        "gained": 2.649,
+        "minutes": 671.3358,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1928,
+        "gained": 1.7698,
+        "minutes": 567.6633,
+        "skipped": 4.0565
+      },
+      "shifted_env": {
+        "per_hour": 0.2556,
+        "gained": 2.58,
+        "minutes": 671.4733,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2702,
+        "gained": 2.6327,
+        "minutes": 652.6133,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1336,
+        "gained": 1.2423,
+        "minutes": 561.2825,
+        "skipped": 5.6522
+      }
+    },
+    "pretrain_1000:online": {
+      "train_env": {
+        "per_hour": 0.2667,
+        "gained": 2.6785,
+        "minutes": 662.6367,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1759,
+        "gained": 1.5557,
+        "minutes": 550.6233,
+        "skipped": 3.895
+      },
+      "shifted_env": {
+        "per_hour": 0.2681,
+        "gained": 2.5987,
+        "minutes": 643.9042,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3322,
+        "gained": 2.7532,
+        "minutes": 563.8975,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1381,
+        "gained": 1.1828,
+        "minutes": 522.1042,
+        "skipped": 5.1183
+      }
+    },
+    "pretrain_1000:frozen": {
+      "train_env": {
+        "per_hour": 0.246,
+        "gained": 2.5098,
+        "minutes": 679.6958,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1898,
+        "gained": 1.7233,
+        "minutes": 565.3383,
+        "skipped": 4.0552
+      },
+      "shifted_env": {
+        "per_hour": 0.2586,
+        "gained": 2.5603,
+        "minutes": 663.4958,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2866,
+        "gained": 2.6775,
+        "minutes": 630.5392,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1335,
+        "gained": 1.234,
+        "minutes": 557.4425,
+        "skipped": 5.6365
+      }
+    },
+    "pretrain_20000:online": {
+      "train_env": {
+        "per_hour": 0.2698,
+        "gained": 2.6915,
+        "minutes": 661.0892,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1745,
+        "gained": 1.5492,
+        "minutes": 552.1867,
+        "skipped": 3.9247
+      },
+      "shifted_env": {
+        "per_hour": 0.271,
+        "gained": 2.6135,
+        "minutes": 646.3742,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3283,
+        "gained": 2.7357,
+        "minutes": 568.4175,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1419,
+        "gained": 1.2038,
+        "minutes": 519.0308,
+        "skipped": 5.0952
+      }
+    },
+    "pretrain_20000:frozen": {
+      "train_env": {
+        "per_hour": 0.2743,
+        "gained": 2.6973,
+        "minutes": 647.7033,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1943,
+        "gained": 1.7573,
+        "minutes": 562.5017,
+        "skipped": 4.0252
+      },
+      "shifted_env": {
+        "per_hour": 0.2681,
+        "gained": 2.6428,
+        "minutes": 650.0967,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2767,
+        "gained": 2.6422,
+        "minutes": 639.7817,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1326,
+        "gained": 1.2272,
+        "minutes": 560.1992,
+        "skipped": 5.706
+      }
+    },
+    "pretrain_with_deadlines:online": {
+      "train_env": {
+        "per_hour": 0.2704,
+        "gained": 2.6813,
+        "minutes": 657.8192,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.169,
+        "gained": 1.4968,
+        "minutes": 552.325,
+        "skipped": 3.8937
+      },
+      "shifted_env": {
+        "per_hour": 0.268,
+        "gained": 2.605,
+        "minutes": 649.1233,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3342,
+        "gained": 2.7395,
+        "minutes": 559.7483,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.137,
+        "gained": 1.18,
+        "minutes": 518.8242,
+        "skipped": 5.0738
+      }
+    },
+    "pretrain_with_deadlines:frozen": {
+      "train_env": {
+        "per_hour": 0.2634,
+        "gained": 2.6077,
+        "minutes": 658.7075,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1779,
+        "gained": 1.565,
+        "minutes": 551.1817,
+        "skipped": 3.9355
+      },
+      "shifted_env": {
+        "per_hour": 0.2728,
+        "gained": 2.6247,
+        "minutes": 644.495,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3014,
+        "gained": 2.7118,
+        "minutes": 611.9217,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.138,
+        "gained": 1.2125,
+        "minutes": 531.9317,
+        "skipped": 5.3245
+      }
+    },
+    "rule_until_20_visits:online": {
+      "train_env": {
+        "per_hour": 0.2698,
+        "gained": 2.693,
+        "minutes": 658.9133,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1715,
+        "gained": 1.5138,
+        "minutes": 551.2058,
+        "skipped": 3.8937
+      },
+      "shifted_env": {
+        "per_hour": 0.2674,
+        "gained": 2.6018,
+        "minutes": 648.2542,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3333,
+        "gained": 2.7525,
+        "minutes": 560.0708,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1412,
+        "gained": 1.2132,
+        "minutes": 518.5142,
+        "skipped": 5.1102
+      }
+    },
+    "rule_until_20_visits:frozen": {
+      "train_env": {
+        "per_hour": 0.2362,
+        "gained": 2.4353,
+        "minutes": 687.4892,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1821,
+        "gained": 1.6648,
+        "minutes": 565.5925,
+        "skipped": 4.0288
+      },
+      "shifted_env": {
+        "per_hour": 0.257,
+        "gained": 2.532,
+        "minutes": 660.6117,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.3004,
+        "gained": 2.6747,
+        "minutes": 609.6992,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1362,
+        "gained": 1.2533,
+        "minutes": 553.8992,
+        "skipped": 5.5432
+      }
+    },
+    "next_state_after_activity:online": {
+      "train_env": {
+        "per_hour": 0.2311,
+        "gained": 2.4592,
+        "minutes": 685.8875,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.164,
+        "gained": 1.4785,
+        "minutes": 549.1817,
+        "skipped": 3.7838
+      },
+      "shifted_env": {
+        "per_hour": 0.235,
+        "gained": 2.4252,
+        "minutes": 671.3533,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2857,
+        "gained": 2.5737,
+        "minutes": 609.6975,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1287,
+        "gained": 1.1297,
+        "minutes": 522.6775,
+        "skipped": 5.0302
+      }
+    },
+    "next_state_after_activity:frozen": {
+      "train_env": {
+        "per_hour": 0.2195,
+        "gained": 2.4725,
+        "minutes": 716.5058,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.1876,
+        "gained": 1.7498,
+        "minutes": 571.855,
+        "skipped": 4.0482
+      },
+      "shifted_env": {
+        "per_hour": 0.2142,
+        "gained": 2.397,
+        "minutes": 715.4633,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2258,
+        "gained": 2.3988,
+        "minutes": 697.1908,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1322,
+        "gained": 1.2368,
+        "minutes": 561.9792,
+        "skipped": 5.628
+      }
+    },
+    "combined:online": {
+      "train_env": {
+        "per_hour": 0.2947,
+        "gained": 2.8268,
+        "minutes": 633.6825,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.204,
+        "gained": 1.7922,
+        "minutes": 550.345,
+        "skipped": 3.9657
+      },
+      "shifted_env": {
+        "per_hour": 0.2743,
+        "gained": 2.7608,
+        "minutes": 657.2467,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2743,
+        "gained": 2.7718,
+        "minutes": 657.7558,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1508,
+        "gained": 1.321,
+        "minutes": 537.0875,
+        "skipped": 5.4535
+      }
+    },
+    "combined:frozen": {
+      "train_env": {
+        "per_hour": 0.2942,
+        "gained": 2.8183,
+        "minutes": 633.6167,
+        "skipped": 0.0
+      },
+      "dev_population": {
+        "per_hour": 0.2086,
+        "gained": 1.8822,
+        "minutes": 562.1992,
+        "skipped": 4.055
+      },
+      "shifted_env": {
+        "per_hour": 0.2739,
+        "gained": 2.7587,
+        "minutes": 657.8217,
+        "skipped": 0.0
+      },
+      "practice_heavy_env": {
+        "per_hour": 0.2693,
+        "gained": 2.7617,
+        "minutes": 667.6858,
+        "skipped": 0.0
+      },
+      "held_out_population": {
+        "per_hour": 0.1376,
+        "gained": 1.28,
+        "minutes": 565.9625,
+        "skipped": 5.7443
+      }
+    }
+  },
+  "dev_vs_baseline": {
+    "reward_per_minute": {
+      "mean": -0.0113,
+      "low": -0.0146,
+      "high": -0.008
+    },
+    "reward_reading_credit": {
+      "mean": -0.0017,
+      "low": -0.0049,
+      "high": 0.0014
+    },
+    "reward_per_minute_reading_credit": {
+      "mean": -0.0127,
+      "low": -0.0161,
+      "high": -0.0092
+    },
+    "discount_0": {
+      "mean": -0.018,
+      "low": -0.0212,
+      "high": -0.0148
+    },
+    "discount_0.5": {
+      "mean": -0.0056,
+      "low": -0.0087,
+      "high": -0.0025
+    },
+    "learning_rate_0.05": {
+      "mean": 0.0103,
+      "low": 0.0071,
+      "high": 0.0135
+    },
+    "learning_rate_0.3": {
+      "mean": -0.0051,
+      "low": -0.0082,
+      "high": -0.002
+    },
+    "shrinking_exploration": {
+      "mean": 0.0205,
+      "low": 0.017,
+      "high": 0.024
+    },
+    "no_starting_values": {
+      "mean": -0.0013,
+      "low": -0.0045,
+      "high": 0.0019
+    },
+    "practice_count_in_state": {
+      "mean": 0.0018,
+      "low": -0.0014,
+      "high": 0.005
+    },
+    "pretrain_1000": {
+      "mean": 0.0008,
+      "low": -0.0024,
+      "high": 0.0039
+    },
+    "pretrain_20000": {
+      "mean": 0.0016,
+      "low": -0.0016,
+      "high": 0.0048
+    },
+    "pretrain_with_deadlines": {
+      "mean": -0.0008,
+      "low": -0.004,
+      "high": 0.0024
+    },
+    "rule_until_20_visits": {
+      "mean": 0.0001,
+      "low": -0.003,
+      "high": 0.0033
+    },
+    "next_state_after_activity": {
+      "mean": -0.023,
+      "low": -0.0263,
+      "high": -0.0197
+    },
+    "combined": {
+      "mean": 0.0288,
+      "low": 0.0246,
+      "high": 0.0331
+    }
+  },
+  "held_out_vs_rule": {
+    "random": {
+      "mean": 0.0228,
+      "low": 0.0184,
+      "high": 0.0273
+    },
+    "fixed_sequence": {
+      "mean": 0.0204,
+      "low": 0.016,
+      "high": 0.0247
+    },
+    "baseline:online": {
+      "mean": 0.0519,
+      "low": 0.0479,
+      "high": 0.0559
+    },
+    "baseline:frozen": {
+      "mean": 0.0339,
+      "low": 0.0304,
+      "high": 0.0374
+    },
+    "reward_per_minute:online": {
+      "mean": 0.0631,
+      "low": 0.0588,
+      "high": 0.0675
+    },
+    "reward_per_minute:frozen": {
+      "mean": 0.0569,
+      "low": 0.0528,
+      "high": 0.0611
+    },
+    "reward_reading_credit:online": {
+      "mean": 0.0624,
+      "low": 0.0582,
+      "high": 0.0666
+    },
+    "reward_reading_credit:frozen": {
+      "mean": 0.0248,
+      "low": 0.0212,
+      "high": 0.0284
+    },
+    "reward_per_minute_reading_credit:online": {
+      "mean": 0.0786,
+      "low": 0.074,
+      "high": 0.0832
+    },
+    "reward_per_minute_reading_credit:frozen": {
+      "mean": 0.0578,
+      "low": 0.0539,
+      "high": 0.0617
+    },
+    "discount_0:online": {
+      "mean": 0.0039,
+      "low": 0.0002,
+      "high": 0.0077
+    },
+    "discount_0:frozen": {
+      "mean": 0.0052,
+      "low": 0.0019,
+      "high": 0.0085
+    },
+    "discount_0.5:online": {
+      "mean": 0.0264,
+      "low": 0.0226,
+      "high": 0.0302
+    },
+    "discount_0.5:frozen": {
+      "mean": 0.0177,
+      "low": 0.0143,
+      "high": 0.0212
+    },
+    "learning_rate_0.05:online": {
+      "mean": 0.0663,
+      "low": 0.062,
+      "high": 0.0706
+    },
+    "learning_rate_0.05:frozen": {
+      "mean": 0.0448,
+      "low": 0.0413,
+      "high": 0.0484
+    },
+    "learning_rate_0.3:online": {
+      "mean": 0.0452,
+      "low": 0.0412,
+      "high": 0.0491
+    },
+    "learning_rate_0.3:frozen": {
+      "mean": 0.03,
+      "low": 0.0265,
+      "high": 0.0335
+    },
+    "shrinking_exploration:online": {
+      "mean": 0.0513,
+      "low": 0.0473,
+      "high": 0.0552
+    },
+    "shrinking_exploration:frozen": {
+      "mean": 0.029,
+      "low": 0.0254,
+      "high": 0.0327
+    },
+    "no_starting_values:online": {
+      "mean": 0.0541,
+      "low": 0.05,
+      "high": 0.0582
+    },
+    "no_starting_values:frozen": {
+      "mean": 0.0475,
+      "low": 0.0435,
+      "high": 0.0515
+    },
+    "practice_count_in_state:online": {
+      "mean": 0.0497,
+      "low": 0.0458,
+      "high": 0.0537
+    },
+    "practice_count_in_state:frozen": {
+      "mean": 0.0284,
+      "low": 0.025,
+      "high": 0.0318
+    },
+    "pretrain_1000:online": {
+      "mean": 0.0548,
+      "low": 0.0507,
+      "high": 0.0589
+    },
+    "pretrain_1000:frozen": {
+      "mean": 0.0349,
+      "low": 0.0314,
+      "high": 0.0384
+    },
+    "pretrain_20000:online": {
+      "mean": 0.0557,
+      "low": 0.0516,
+      "high": 0.0597
+    },
+    "pretrain_20000:frozen": {
+      "mean": 0.0344,
+      "low": 0.031,
+      "high": 0.0378
+    },
+    "pretrain_with_deadlines:online": {
+      "mean": 0.055,
+      "low": 0.0509,
+      "high": 0.0592
+    },
+    "pretrain_with_deadlines:frozen": {
+      "mean": 0.046,
+      "low": 0.0423,
+      "high": 0.0497
+    },
+    "rule_until_20_visits:online": {
+      "mean": 0.056,
+      "low": 0.0519,
+      "high": 0.0601
+    },
+    "rule_until_20_visits:frozen": {
+      "mean": 0.0398,
+      "low": 0.036,
+      "high": 0.0436
+    },
+    "next_state_after_activity:online": {
+      "mean": 0.0251,
+      "low": 0.0211,
+      "high": 0.0291
+    },
+    "next_state_after_activity:frozen": {
+      "mean": -0.0007,
+      "low": -0.0041,
+      "high": 0.0028
+    },
+    "combined:online": {
+      "mean": 0.0418,
+      "low": 0.0381,
+      "high": 0.0454
+    },
+    "combined:frozen": {
+      "mean": 0.0356,
+      "low": 0.0323,
+      "high": 0.0389
+    }
+  },
+  "held_out_per_repeat": {
+    "baseline": [
+      0.2449,
+      0.2388,
+      0.2461
+    ],
+    "reward_per_minute": [
+      0.2527,
+      0.2571,
+      0.2536
+    ],
+    "reward_reading_credit": [
+      0.2549,
+      0.2532,
+      0.2532
+    ],
+    "reward_per_minute_reading_credit": [
+      0.2696,
+      0.2693,
+      0.2709
+    ],
+    "discount_0": [
+      0.1963,
+      0.1939,
+      0.1958
+    ],
+    "discount_0.5": [
+      0.2196,
+      0.2151,
+      0.2185
+    ],
+    "learning_rate_0.05": [
+      0.255,
+      0.2597,
+      0.2583
+    ],
+    "learning_rate_0.3": [
+      0.2357,
+      0.239,
+      0.2349
+    ],
+    "shrinking_exploration": [
+      0.2399,
+      0.2315,
+      0.2564
+    ],
+    "no_starting_values": [
+      0.2445,
+      0.2453,
+      0.2466
+    ],
+    "practice_count_in_state": [
+      0.2423,
+      0.2403,
+      0.2407
+    ],
+    "pretrain_1000": [
+      0.2463,
+      0.2501,
+      0.2421
+    ],
+    "pretrain_20000": [
+      0.2462,
+      0.2472,
+      0.2477
+    ],
+    "pretrain_with_deadlines": [
+      0.2483,
+      0.2453,
+      0.2457
+    ],
+    "rule_until_20_visits": [
+      0.2479,
+      0.2498,
+      0.2443
+    ],
+    "next_state_after_activity": [
+      0.2157,
+      0.2153,
+      0.2183
+    ],
+    "combined": [
+      0.2325,
+      0.234,
+      0.233
+    ]
+  },
+  "adopted": {
+    "learning_rate": "learning_rate_0.05",
+    "exploration": "shrinking_exploration"
+  },
+  "chosen": "combined",
+  "verdict": {
+    "chosen": "combined",
+    "vs_mastery_rule": {
+      "mean": 0.0418,
+      "low": 0.0381,
+      "high": 0.0454
+    },
+    "result": "better"
+  },
+  "population_names": [
+    "train_env",
+    "dev_population",
+    "shifted_env",
+    "practice_heavy_env",
+    "held_out_population"
+  ]
+}

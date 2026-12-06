@@ -8,6 +8,7 @@ import hashlib
 import hmac
 import re
 import sys
+import time
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -19,6 +20,7 @@ from app.core.db import SessionLocal
 from app.core.migrations import upgrade_to_head
 from app.datasets import corpus, openstax, sources, treebank, wikipedia
 from app.evaluation import gold, outline
+from app.ml import experiment
 from app.ml.simulator import pretrain, run_and_save
 from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response
 from app.services.ingestion import extract_material, extractable
@@ -82,6 +84,22 @@ def cmd_simulate(args: argparse.Namespace) -> None:
         for policy, metrics in policies.items():
             gained = metrics["topics_gained_per_study_hour"]
             print(f"  {policy:20s} {gained['mean']:.3f} +/- {gained['ci95']:.3f}")
+
+
+def cmd_experiment(args: argparse.Namespace) -> None:
+    """Compare Q-learning variants with the mastery rule in simulation. Does not touch the app database."""
+    settings = experiment.Settings(students=args.students, repeats=args.repeats)
+    if args.quick:
+        settings = experiment.Settings(students=50, repeats=1, pretrain_students=200)
+    started = time.monotonic()
+    payload = experiment.run_experiment(settings, progress=lambda text: print(f"  {text}...", file=sys.stderr))
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps(payload, indent=2))
+    (out / "results.md").write_text(experiment.markdown(payload))
+    for line in experiment.summary_lines(payload):
+        print(line)
+    print(f"Saved {out / 'results.json'} and results.md in {time.monotonic() - started:.0f} s")
 
 
 def _pseudonym(user_id: int) -> str:
@@ -247,6 +265,12 @@ def main() -> None:
     sim.add_argument("--pretrain-students", type=int, default=5000)
     sim.add_argument("--out", default=str(DEFAULT_SIMULATION_PATH))
     sim.set_defaults(func=cmd_simulate)
+    run_exp = sub.add_parser("experiment", help="compare Q-learning variants with the mastery rule (simulation)")
+    run_exp.add_argument("--students", type=int, default=2000, help="simulated students per population")
+    run_exp.add_argument("--repeats", type=int, default=3, help="pretrained tables per variant")
+    run_exp.add_argument("--out", default=str(BACKEND_DIR / "results" / "experiments" / "main"))
+    run_exp.add_argument("--quick", action="store_true", help="tiny run to check that everything works")
+    run_exp.set_defaults(func=cmd_experiment)
     exp = sub.add_parser("export-logs")
     exp.add_argument("--out", default=str(BACKEND_DIR / "data" / "exports"))
     exp.set_defaults(func=cmd_export_logs)

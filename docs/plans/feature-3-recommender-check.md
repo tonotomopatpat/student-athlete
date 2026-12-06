@@ -45,7 +45,17 @@ Missing, to add:
 
 If a test fails, it is fixed before Part B, because Part B measures this same code.
 
-## Part B: is it better? (agent writes, you run)
+## Part B: is it better? (agent writes, you run) — built Dec 6
+
+Code: `backend/app/ml/experiment.py`, tests in `backend/tests/test_experiment.py`. Run with [card 10](../runbook/10-recommender-experiment.md).
+
+Built as planned, with these details:
+
+- Problem 5 is not a simulator-only bug: the app also builds the next state from the time available when the activity was suggested. It is tested as the variant `next_state_after_activity` instead of being changed.
+- "Reading credit": an activity without questions is rewarded later, when the next questions on that topic show whether the student answered better than BKT predicted before the reading. The app has this data, so it could adopt it.
+- Longer activities are skipped more often in the realistic populations; a skip uses no time and costs the usual penalty.
+- Each variant is pretrained 3 times with different seeds; results average them and the JSON lists each repeat.
+- The final choice is made automatically from development results: each option is adopted only if it beats the baseline with its whole 95% range above zero; adopted options are then combined and the best on development is chosen.
 
 ### Rules fixed before any tuning
 
@@ -74,6 +84,14 @@ Written into the code and the results, so the panel can see nothing was tuned on
 ### Run card 10 (you)
 
 `python -m app.cli experiment` on the Mac. No GPU needed. I will time a small run first and put the real duration on the card; expect minutes to about half an hour.
+
+### Results (run Dec 6, `backend/results/experiments/main/results.md`)
+
+- Chosen on development data: **combined** = learning rate 0.05 + shrinking exploration. The other options did not beat the baseline on development data.
+- Held-out, against the mastery rule: **+0.042 [+0.038, +0.045]** topics per study hour (rule: 0.191).
+- Per population (topics per study hour, rule vs combined): train 0.289 vs 0.295, dev 0.206 vs 0.204, shifted 0.242 vs 0.274, practice-heavy 0.199 vs 0.274, held-out realistic 0.133 vs 0.151.
+- Reading: where students learn the way the rule assumes, Q-learning ties it; where they learn differently (practice-heavy), it adapts and wins. Even random beats the rule there, so the rule's fixed assumptions are the weak point.
+- `reward_per_minute_reading_credit` looks best on held-out (+0.079) but was worse on development data. Picking it now would mean choosing on the test data, so it stays a reported result, not the choice.
 
 ## Part C: decide what runs in the pilot
 
