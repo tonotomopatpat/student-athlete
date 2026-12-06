@@ -9,6 +9,15 @@
     <link rel="icon" type="image/png" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>Thesis</title>
+    <script>
+      // Same rule as src/lib/theme.ts, run before the first paint so the page never flashes the wrong theme.
+      (function () {
+        var saved = localStorage.getItem("theme");
+        var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1e2024");
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

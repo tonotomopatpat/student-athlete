@@ -58,7 +58,7 @@ function StudyNext({ recommendation }: { recommendation: Recommendation | null }
 
   return (
     <div className="overflow-hidden rounded-md border border-line bg-surface">
-      <div className="px-4 py-3 text-white" style={{ backgroundColor: colorOf({ topicId: recommendation.topic_id }) ?? "var(--color-ink)" }}>
+      <div className="px-4 py-3 text-white" style={{ backgroundColor: colorOf({ topicId: recommendation.topic_id }) ?? "#3b4252" }}>
         <p className="text-xl font-semibold leading-snug">{recommendation.topic_name}</p>
         <p className="text-sm">{recommendation.subject_name}</p>
       </div>
@@ -211,8 +211,8 @@ export function TodayPage() {
   return (
     <div>
       <PageBand compact>
-        <h1 className="font-serif text-2xl lg:text-4xl">{formatDay(now, "long")}</h1>
-        <p className="num mt-1 min-h-6 text-white/80">{todayItems && summarizeDay(todayItems)}</p>
+        <h1 className="font-display text-2xl lg:text-4xl">{formatDay(now, "long")}</h1>
+        <p className="num mt-1 min-h-6 text-ink-soft">{todayItems && summarizeDay(todayItems)}</p>
       </PageBand>
 
       <Surface>

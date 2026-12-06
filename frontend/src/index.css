@@ -1,29 +1,91 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("./assets/fonts/archivo-latin.woff2") format("woff2");
+}
+
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-page: #f6f3ee;
   --color-surface: #ffffff;
-  --color-band: #1e2a44;
-  --color-muted: #f3f4f6;
-  --color-ink: #1f2430;
-  --color-ink-soft: #5c6370;
-  --color-line: #dcdfe4;
+  --color-muted: #f1ede6;
+  --color-ink: #1f2328;
+  --color-ink-soft: #5d5a55;
+  --color-line: #e2ddd4;
   --color-accent: #a51c30;
-  --color-accent-soft: #f6e3e6;
+  --color-accent-hover: #8d1729;
+  --color-accent-soft: #f7e4e7;
+  --color-on-accent: #ffffff;
   --color-ok: #1a7f4b;
   --color-ok-soft: #e3f3ea;
   --color-danger: #b42318;
   --color-danger-soft: #fde8e6;
   --color-deadline: #ffdf70;
   --color-deadline-ink: #6b4a00;
+  /* Calendar kinds: always shown with a text label too. */
+  --color-k-class: #2b4c7e;
+  --color-k-class-soft: #e7edf6;
+  --color-k-training: #2f7d5b;
+  --color-k-training-soft: #e3f1ea;
+  --color-k-game: #8a5a00;
+  --color-k-game-soft: #fbefd2;
+  --color-k-exam: #5b3f8f;
+  --color-k-exam-soft: #eee8f7;
+  --color-k-travel: #55595f;
+  --color-k-travel-soft: #eceae6;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+}
+
+/* Dark theme: same names, so every utility follows. Set by lib/theme.ts (and index.html before first paint). */
+:root[data-theme="dark"] {
+  --color-page: #151619;
+  --color-surface: #1e2024;
+  --color-muted: #2a2d32;
+  --color-ink: #ece8e1;
+  --color-ink-soft: #a9a49c;
+  --color-line: #34373d;
+  --color-accent: #e8667a;
+  --color-accent-hover: #f08a9a;
+  --color-accent-soft: #3a1f25;
+  --color-on-accent: #1b0d10;
+  --color-ok: #6fcf9b;
+  --color-ok-soft: #183126;
+  --color-danger: #f28b82;
+  --color-danger-soft: #3b1d1b;
+  --color-deadline: #4a3b10;
+  --color-deadline-ink: #f5d77a;
+  --color-k-class: #9db8e6;
+  --color-k-class-soft: #1f2a3c;
+  --color-k-training: #7fcaa4;
+  --color-k-training-soft: #1b3027;
+  --color-k-game: #e9c071;
+  --color-k-game-soft: #362b14;
+  --color-k-exam: #c3aef0;
+  --color-k-exam-soft: #2b2440;
+  --color-k-travel: #b9bcc1;
+  --color-k-travel-soft: #2a2c30;
+  color-scheme: dark;
+}
+
+/* Headings, day numbers and times: the narrower cut of the same face. */
+@utility font-display {
+  font-stretch: 82%;
+  letter-spacing: -0.015em;
 }
 
 @layer base {
   html {
     font-size: 106.25%;
-    background: var(--color-surface);
+    background: var(--color-page);
     color: var(--color-ink);
+    color-scheme: light;
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
   }
@@ -32,6 +94,13 @@
     min-height: 100dvh;
     font-size: 1rem;
     line-height: 1.5;
+  }
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+  * {
+    scrollbar-color: var(--color-line) transparent;
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -53,7 +122,9 @@
   h1,
   h2,
   h3 {
-    font-weight: 600;
+    font-stretch: 82%;
+    letter-spacing: -0.01em;
+    font-weight: 650;
     line-height: 1.25;
     margin: 0;
   }

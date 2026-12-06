@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { StudyDeck } from "../components/flashcards/StudyDeck";
 import { Panel, Surface } from "../components/Layout";
-import { onBand, PageBand } from "../components/PageBand";
+import { PageBand } from "../components/PageBand";
 import { Button, Dialog, LinkButton, QueryBoundary, errorMessage, useToast } from "../components/ui";
 import { del, request } from "../lib/api";
 import type { FlashcardSet } from "../lib/flashcards";
@@ -35,24 +35,24 @@ export function FlashcardSetPage() {
       {(set) => (
         <div>
           <PageBand compact>
-            <nav aria-label="Breadcrumb" className="text-sm text-white/80">
+            <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
               <Link to="/flashcards" className="inline-flex min-h-9 items-center hover:underline">
                 Flashcards
               </Link>
             </nav>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="break-words font-serif text-3xl lg:text-4xl">{set.title}</h1>
-                {set.description && <p className="mt-2 max-w-prose text-white/90">{set.description}</p>}
-                <p className="num mt-1 text-sm text-white/80">
+                <h1 className="break-words font-display text-3xl lg:text-4xl">{set.title}</h1>
+                {set.description && <p className="mt-2 max-w-prose text-ink-soft">{set.description}</p>}
+                <p className="num mt-1 text-sm text-ink-soft">
                   {set.card_count} cards{set.subject_name && ` · ${set.subject_name}`}
                 </p>
               </div>
               <div className="flex gap-2">
-                <LinkButton to={`/flashcards/${set.id}/edit`} variant="secondary" className={onBand}>
+                <LinkButton to={`/flashcards/${set.id}/edit`} variant="secondary">
                   Edit
                 </LinkButton>
-                <Button variant="secondary" className={onBand} onClick={() => setConfirmDelete(true)}>
+                <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
                   Delete
                 </Button>
               </div>

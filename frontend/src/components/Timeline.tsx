@@ -19,7 +19,7 @@ type Marker = "past" | "now" | "next" | "later";
 
 function Badge({ marker, inverted = false }: { marker: Marker; inverted?: boolean }) {
   if (marker !== "now" && marker !== "next") return null;
-  const tone = inverted ? "bg-white text-ink" : "bg-ink text-white";
+  const tone = inverted ? "bg-white text-[#1f2328]" : "bg-ink text-surface";
   return <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${tone}`}>{marker === "now" ? "Now" : "Next"}</span>;
 }
 
@@ -30,7 +30,7 @@ function ItemBlock({ item, marker, color }: { item: AgendaItem; marker: Marker; 
   const base = "rounded-md border px-3 py-2";
   const ended = "border-line bg-surface text-ink-soft";
   if (item.kind === "session") {
-    const background = color ?? "var(--color-ink)";
+    const background = color ?? "#3b4252";
     return (
       <Link
         to={item.link ?? "/today"}

@@ -65,13 +65,13 @@ export function CatalogCard({
         to={to}
         aria-hidden
         tabIndex={-1}
-        className="flex h-12 items-end px-4 pb-2 font-serif text-xl font-semibold text-white sm:h-20 sm:pb-3 sm:text-3xl"
+        className="flex h-12 items-end px-4 pb-2 font-display text-xl font-semibold text-white sm:h-20 sm:pb-3 sm:text-3xl"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <Heading id={describedBy} className="font-serif text-xl leading-snug">
+        <Heading id={describedBy} className="font-display text-xl leading-snug">
           <Link to={to} className="text-accent hover:underline">
             {subject.name}
           </Link>

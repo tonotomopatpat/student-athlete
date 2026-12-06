@@ -44,7 +44,7 @@ export function StudyDeck({ cards }: { cards: Flashcard[] }) {
     const knew = deck.length - missed.length;
     return (
       <div className="rounded-md border border-line bg-surface p-6 text-center" role="status">
-        <p className="num font-serif text-2xl">
+        <p className="num font-display text-2xl">
           You knew {knew} of {deck.length}
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">

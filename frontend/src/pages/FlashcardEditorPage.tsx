@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { ImportDialog } from "../components/flashcards/ImportDialog";
 import { ArrowDownIcon, ArrowUpIcon, TrashIcon } from "../components/Icons";
 import { Panel, Surface } from "../components/Layout";
-import { onBand, PageBand } from "../components/PageBand";
+import { PageBand } from "../components/PageBand";
 import { Button, FormError, LinkButton, QueryBoundary, SelectInput, TextArea, TextInput, errorMessage, useInvalidate, useToast } from "../components/ui";
 import { post, put, request, type Subject } from "../lib/api";
 import { cardsProblem, MAX_CARDS, type Flashcard, type FlashcardSet } from "../lib/flashcards";
@@ -105,9 +105,9 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
     <div>
       <PageBand compact>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-2xl lg:text-4xl">{existing ? "Edit set" : "New flashcard set"}</h1>
+          <h1 className="font-display text-2xl lg:text-4xl">{existing ? "Edit set" : "New flashcard set"}</h1>
           <div className="flex gap-2">
-            <Button variant="secondary" className={onBand} onClick={() => setImporting(true)}>
+            <Button variant="secondary" onClick={() => setImporting(true)}>
               Import
             </Button>
             <Button type="submit" form="set-form" loading={save.isPending}>

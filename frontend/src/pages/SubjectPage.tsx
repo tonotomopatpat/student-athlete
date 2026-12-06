@@ -9,7 +9,7 @@ import { EditSubjectDialog } from "../components/EditSubjectDialog";
 import { EditTopics } from "../components/EditTopics";
 import { BookIcon, ChartIcon, CheckIcon, FileIcon, ListIcon, QuestionIcon, TargetIcon, UserIcon } from "../components/Icons";
 import { Surface } from "../components/Layout";
-import { onBand, PageBand } from "../components/PageBand";
+import { PageBand } from "../components/PageBand";
 import { SubjectLessons } from "../components/SubjectLessons";
 import {
   Button,
@@ -113,7 +113,7 @@ function SubjectFacts({ subject }: { subject: SubjectDetail }) {
   return (
     <div className="border border-line bg-surface">
       <div
-        className="flex h-24 items-end px-5 pb-4 font-serif text-4xl font-semibold text-white lg:h-48"
+        className="flex h-24 items-end px-5 pb-4 font-display text-4xl font-semibold text-white lg:h-48"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
@@ -220,7 +220,7 @@ function OtherSubjects({ currentId }: { currentId: number }) {
   return (
     <Surface className="mt-12">
       <section aria-labelledby="others-heading">
-        <h2 id="others-heading" className="mb-5 font-serif text-2xl">
+        <h2 id="others-heading" className="mb-5 font-display text-2xl">
           Other subjects
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -273,20 +273,20 @@ export function SubjectPage() {
           <div>
             <PageBand>
               <div className="lg:mr-[27rem]">
-                <nav aria-label="Breadcrumb" className="text-sm text-white/80">
+                <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
                   <Link to="/learn" className="inline-flex min-h-11 items-center hover:underline">
                     Subjects
                   </Link>
                 </nav>
-                <h1 className="font-serif text-3xl leading-tight lg:text-5xl">{data.name}</h1>
-                {data.description && <p className="mt-4 max-w-prose text-white/90 lg:text-lg">{data.description}</p>}
+                <h1 className="font-display text-3xl leading-tight lg:text-5xl">{data.name}</h1>
+                {data.description && <p className="mt-4 max-w-prose text-ink-soft lg:text-lg">{data.description}</p>}
                 <div className="mt-6 flex flex-wrap gap-3">
                   {next && <LinkButton to={topicAction(next).to}>Continue studying</LinkButton>}
                   {!own && (
                     // One button for both states, so keyboard focus stays put after enrolling.
                     <Button
                       variant={data.enrolled ? "secondary" : "primary"}
-                      className={data.enrolled ? onBand : ""}
+
                       loading={toggleEnroll.isPending}
                       onClick={() => toggleEnroll.mutate(data.enrolled)}
                     >
@@ -295,10 +295,10 @@ export function SubjectPage() {
                   )}
                   {own && (
                     <>
-                      <Button variant="secondary" className={onBand} onClick={() => setEditing(true)}>
+                      <Button variant="secondary" onClick={() => setEditing(true)}>
                         Edit
                       </Button>
-                      <Button variant="secondary" className={onBand} onClick={() => setConfirmDelete(true)}>
+                      <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
                         Delete
                       </Button>
                     </>
@@ -315,7 +315,7 @@ export function SubjectPage() {
                 <QuickFacts subject={data} />
                 <section aria-labelledby="topics-heading">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <h2 id="topics-heading" className="font-serif text-2xl">
+                    <h2 id="topics-heading" className="font-display text-2xl">
                       What you'll learn
                     </h2>
                     {own && data.topics.length > 0 && (

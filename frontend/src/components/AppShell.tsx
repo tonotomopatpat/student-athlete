@@ -30,13 +30,13 @@ export function AppShell() {
     if (navigationType !== "POP") window.scrollTo(0, 0);
   }, [pathname, navigationType]);
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-white">
+    <div className="flex min-h-dvh flex-col bg-page">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-on-accent">
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-surface">
         <div className="flex h-14 w-full items-center gap-6 px-4 lg:px-12">
-          <Link to="/today" className="font-semibold">
+          <Link to="/today" className="font-display text-lg font-semibold">
             Thesis
           </Link>
           <nav aria-label="Main" className="hidden h-full flex-1 items-center lg:flex">

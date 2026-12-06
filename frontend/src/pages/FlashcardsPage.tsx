@@ -14,7 +14,7 @@ export function FlashcardsPage() {
     <div>
       <PageBand compact>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-serif text-3xl lg:text-4xl">Flashcards</h1>
+          <h1 className="font-display text-3xl lg:text-4xl">Flashcards</h1>
           <LinkButton to="/flashcards/new">Create set</LinkButton>
         </div>
       </PageBand>

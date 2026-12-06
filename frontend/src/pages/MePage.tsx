@@ -8,6 +8,7 @@ import { patch, type User } from "../lib/api";
 import { useMe, useSignOut } from "../lib/auth";
 import { clockToMinutes, minutesToClock } from "../lib/time";
 import { currentPushState, disablePush, enablePush, type PushState } from "../lib/push";
+import { useTheme, type ThemeChoice } from "../lib/theme";
 
 const REMINDER_OPTIONS = [5, 10, 15, 30, 60];
 
@@ -113,6 +114,42 @@ function PushControl() {
   );
 }
 
+const THEME_OPTIONS: { value: ThemeChoice; label: string }[] = [
+  { value: "system", label: "Match device" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+
+/** Saved in this browser only. */
+function AppearanceControl() {
+  const [choice, setChoice] = useTheme();
+  return (
+    <fieldset>
+      <legend className="sr-only">Theme</legend>
+      <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-muted p-1">
+        {THEME_OPTIONS.map((option) => (
+          <label
+            key={option.value}
+            className={`flex min-h-10 cursor-pointer items-center justify-center rounded-full px-2 text-center text-sm font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+              choice === option.value ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            <input
+              type="radio"
+              name="theme"
+              value={option.value}
+              checked={choice === option.value}
+              onChange={() => setChoice(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function MePage() {
   const me = useMe();
   const signOut = useSignOut();
@@ -139,12 +176,12 @@ export function MePage() {
     <div>
       <PageBand compact>
         <div className="flex items-center gap-4">
-          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/15 text-lg font-semibold">
+          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg font-semibold text-accent">
             {initials}
           </span>
           <div className="min-w-0">
-            <h1 className="font-serif text-2xl lg:text-4xl">{user.name}</h1>
-            <p className="truncate text-white/80">
+            <h1 className="font-display text-2xl lg:text-4xl">{user.name}</h1>
+            <p className="truncate text-ink-soft">
               {user.email}
               {user.sport && ` · ${user.sport}`}
             </p>
@@ -157,6 +194,9 @@ export function MePage() {
             <SettingsForm user={user} />
           </Panel>
           <div className="space-y-6">
+            <Panel id="appearance-heading" title="Appearance">
+              <AppearanceControl />
+            </Panel>
             <Panel id="push-heading" title="Reminders on this device">
               <PushControl />
             </Panel>
