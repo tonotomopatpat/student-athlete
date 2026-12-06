@@ -1,6 +1,6 @@
 # App features
 
-Seven app features, planned Dec 5, 2026 and built one at a time in this order. One file per feature; each file's `Status:` line is the only place its status is written.
+App features, planned Dec 5, 2026 (steps 8 and 9 added Dec 6) and built one at a time in this order. One file per feature; each file's `Status:` line is the only place its status is written.
 
 The question generator and its training are not covered here (see [learned-generator.md](../plans/learned-generator.md)).
 
@@ -14,6 +14,8 @@ The question generator and its training are not covered here (see [learned-gener
 | 5 | [Announcements and news](05-announcements-news.md) | M | yes |
 | 6 | [Study guides](06-study-guides.md) | M | yes |
 | 7 | [Study groups](07-study-groups.md) | L | yes |
+| 8 | [Guess rate by number of choices](08-guess-rate-by-choices.md) | S | no |
+| 9 | [Flashcard review schedule](09-flashcard-review-schedule.md) | M | yes |
 
 Size: S is small, M is medium, L is large.
 
