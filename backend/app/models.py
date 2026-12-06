@@ -248,6 +248,8 @@ class Recommendation(Base):
     q_value: Mapped[float] = mapped_column(Double)
     explored: Mapped[bool] = mapped_column(Boolean, default=False)
     epsilon: Mapped[float] = mapped_column(Double)
+    # Which policy and version chose it, e.g. q_learning:v1 or rule:v1. Rows made before 0005 are q_learning:v0.
+    policy: Mapped[str] = mapped_column(String(20))
     available_minutes: Mapped[float] = mapped_column(Double)
     status: Mapped[str] = mapped_column(String(20), default="pending")
     mastery_before: Mapped[float | None] = mapped_column(Double, nullable=True)

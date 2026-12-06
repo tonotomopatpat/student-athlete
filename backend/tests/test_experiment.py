@@ -3,7 +3,7 @@ import random
 import pytest
 
 from app.ml import experiment as e
-from app.ml.qlearning import QLearner, compute_reward
+from app.ml.qlearning import APP_ALPHA, QLearner, compute_reward
 from app.services.recommender import URGENCY_WEIGHT
 
 PLAIN = e.Population("plain", e.ENV_TRAIN.learn_prob)
@@ -113,3 +113,16 @@ def test_tiny_experiment_reports_every_variant():
     assert set(payload["adopted"].values()) <= {"reward_per_minute", "discount_0"}
     assert len(e.summary_lines(payload)) <= 30
     assert "| baseline |" in e.markdown(payload)
+
+
+def test_app_learner_matches_the_chosen_variant():
+    from_experiment = e.new_learner(e.Variant("combined", alpha=APP_ALPHA, shrinking_exploration=True), e.EPSILON)
+    app = QLearner(alpha=APP_ALPHA, shrink_visits=e.SHRINK_VISITS)
+    eligible = ["review_material", "practice", "quiz"]
+    for i in range(120):
+        state = f"m{i % 3}-u0-t2-r0"
+        a, b = from_experiment.select(state, eligible, random.Random(i)), app.select(state, eligible, random.Random(i))
+        assert a == b
+        from_experiment.update(state, a[0], 0.1 * (i % 5), "m1-u0-t2-r0", eligible)
+        app.update(state, b[0], 0.1 * (i % 5), "m1-u0-t2-r0", eligible)
+    assert app.q == from_experiment.q

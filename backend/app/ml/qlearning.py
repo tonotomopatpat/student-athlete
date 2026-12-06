@@ -10,6 +10,11 @@ ALPHA = 0.15
 GAMMA = 0.8
 EPSILON = 0.10
 
+# What the app runs, chosen by the recommender experiment on development populations
+# (run card 10, Dec 6, 2026): a lower learning rate and exploration that shrinks per state.
+APP_ALPHA = 0.05
+SHRINK_VISITS = 50  # the exploration chance in a state halves after this many updates there
+
 # Mastery-learning prior (Guskey, 2010): low mastery -> instruction first,
 # middle -> practice, high -> verification quiz. These are design assumptions,
 # not learned values; they only set where learning starts.
@@ -64,6 +69,11 @@ def prior_q(state: str, action: str) -> float:
     return _PRIOR[int(state[1])][action]
 
 
+def rule_choice(state: str, eligible: list[str]) -> str:
+    """The mastery rule: the eligible action with the highest hand-set starting value."""
+    return max(eligible, key=lambda a: prior_q(state, a))
+
+
 def eligible_actions(available_minutes: float, has_material: bool, question_count: int) -> list[str]:
     """Actions whose content exists and whose duration fits the available time."""
     eligible = []
@@ -101,6 +111,7 @@ class QLearner:
     alpha: float = ALPHA
     gamma: float = GAMMA
     epsilon: float = EPSILON
+    shrink_visits: int = 0  # 0 keeps exploration fixed
 
     def value(self, state: str, action: str) -> float:
         return self.q.get((state, action), prior_q(state, action))
@@ -109,11 +120,18 @@ class QLearner:
         values = [self.value(state, a) for a in actions]
         return max(values) if values else 0.0
 
+    def exploration(self, state: str) -> float:
+        """Chance of a random action in this state. With shrink_visits it falls as the state gets updates."""
+        if not self.shrink_visits:
+            return self.epsilon
+        updates = sum(count for (s, _), count in self.visits.items() if s == state)
+        return self.epsilon * self.shrink_visits / (self.shrink_visits + updates)
+
     def select(self, state: str, eligible: list[str], rng: random.Random, explore: bool = True) -> tuple[str, bool]:
         """Epsilon-greedy over eligible actions. Returns (action, explored)."""
         if not eligible:
             raise ValueError("no eligible actions")
-        if explore and rng.random() < self.epsilon:
+        if explore and rng.random() < self.exploration(state):
             return rng.choice(eligible), True
         best = max(self.value(state, a) for a in eligible)
         return rng.choice([a for a in eligible if self.value(state, a) == best]), False

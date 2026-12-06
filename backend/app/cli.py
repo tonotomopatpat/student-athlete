@@ -13,7 +13,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.config import BACKEND_DIR, get_settings
 from app.core.db import SessionLocal
@@ -21,6 +21,7 @@ from app.core.migrations import upgrade_to_head
 from app.datasets import corpus, openstax, sources, treebank, wikipedia
 from app.evaluation import gold, outline
 from app.ml import experiment
+from app.ml.qlearning import APP_ALPHA
 from app.ml.simulator import pretrain, run_and_save
 from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response
 from app.services.ingestion import extract_material, extractable
@@ -76,6 +77,25 @@ def cmd_pretrain(args: argparse.Namespace) -> None:
     print(f"Pretrained {len(learner.q)} state-action values from {args.students} simulated students.")
 
 
+def cmd_reset_q(args: argparse.Namespace) -> None:
+    """Replace the shared Q-table with one pretrained with the settings the app runs (simulated students only)."""
+    upgrade_to_head()
+    with SessionLocal() as db:
+        existing = len(db.scalars(select(QCell)).all())
+        if not args.yes:
+            print(f"This deletes all {existing} Q-table entries and pretrains a new table from {args.students} "
+                  "simulated students. Back up the database first, then run again with --yes.")
+            return
+        variant = experiment.Variant("app", alpha=APP_ALPHA, shrinking_exploration=True)
+        learner = experiment.pretrain(variant, repeat=0, students=args.students)
+        db.execute(delete(QCell))
+        for (state, action), q_value in learner.q.items():
+            db.add(QCell(state=state, action=action, q_value=q_value, visits=learner.visits.get((state, action), 0)))
+        db.commit()
+    print(f"Deleted {existing} Q-table entries. Pretrained {len(learner.q)} new ones from {args.students} "
+          f"simulated students (learning rate {APP_ALPHA}, shrinking exploration).")
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     payload = run_and_save(Path(args.out), students=args.students, pretrain_students=args.pretrain_students)
     print(f"Saved {args.out}")
@@ -115,11 +135,11 @@ def cmd_export_logs(args: argparse.Namespace) -> None:
         with (out / "recommendations.csv").open("w", newline="") as handle:
             writer = csv.writer(handle)
             writer.writerow(["id", "user", "topic_id", "activity", "state", "q_value", "explored", "epsilon",
-                             "available_minutes", "status", "mastery_before", "mastery_after", "reward",
+                             "available_minutes", "policy", "status", "mastery_before", "mastery_after", "reward",
                              "next_state", "q_value_after", "created_at", "completed_at"])
             for r in db.scalars(select(Recommendation).order_by(Recommendation.id)):
                 writer.writerow([r.id, _pseudonym(r.user_id), r.topic_id, r.activity_type, r.state_key, r.q_value,
-                                 r.explored, r.epsilon, r.available_minutes, r.status, r.mastery_before,
+                                 r.explored, r.epsilon, r.available_minutes, r.policy, r.status, r.mastery_before,
                                  r.mastery_after, r.reward, r.next_state_key, r.q_value_after, r.created_at,
                                  r.completed_at])
         reported = {(r.user_id, r.question_id) for r in db.scalars(select(QuestionReport))}
@@ -260,6 +280,10 @@ def main() -> None:
     pre = sub.add_parser("pretrain")
     pre.add_argument("--students", type=int, default=5000)
     pre.set_defaults(func=cmd_pretrain)
+    reset_q = sub.add_parser("reset-q", help="replace the Q-table with one pretrained with the app's current settings")
+    reset_q.add_argument("--students", type=int, default=experiment.PRETRAIN_STUDENTS)
+    reset_q.add_argument("--yes", action="store_true", help="really delete the current table")
+    reset_q.set_defaults(func=cmd_reset_q)
     sim = sub.add_parser("simulate")
     sim.add_argument("--students", type=int, default=2000)
     sim.add_argument("--pretrain-students", type=int, default=5000)

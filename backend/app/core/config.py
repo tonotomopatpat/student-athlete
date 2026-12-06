@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 15 * 1024 * 1024
     scheduler_enabled: bool = True
     auto_migrate: bool = True
+    recommender_policy: Literal["q_learning", "rule"] = "q_learning"
     vapid_public_key: str = ""
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:admin@example.com"

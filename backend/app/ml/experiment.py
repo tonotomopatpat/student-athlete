@@ -29,11 +29,13 @@ from app.ml.qlearning import (
     ALPHA,
     EPSILON,
     GAMMA,
+    SHRINK_VISITS,
     QLearner,
     compute_reward,
     eligible_actions,
     make_state,
     prior_q,
+    rule_choice,
     urgency_bucket,
 )
 from app.ml.simulator import (
@@ -51,7 +53,6 @@ ACTIVITIES_PER_DAY = 2
 QUESTION_POOL = 20  # every simulated topic has enough questions for every activity
 REFERENCE_MINUTES = 25  # a 25-minute activity keeps its reward unchanged under the per-minute reward
 READING_CREDIT_SCALE = 2.0  # reward per point of accuracy above what BKT predicted before the reading
-SHRINK_VISITS = 50  # shrinking exploration: the chance halves after this many updates in a state
 GATE_VISITS = 20
 PRETRAIN_STUDENTS = 5000  # what `python -m app.cli pretrain` uses for the app's table
 PRETRAIN_EPSILON = 0.2
@@ -109,7 +110,7 @@ PRETRAIN_POPULATION = Population("pretrain", ENV_TRAIN.learn_prob)
 
 @dataclass(frozen=True)
 class Variant:
-    """One way of running Q-learning. The baseline matches the app today."""
+    """One way of running Q-learning. The baseline is the app before Part C (Dec 6, 2026); the app now runs "combined"."""
 
     name: str
     group: str = "baseline"
@@ -306,11 +307,6 @@ def run_episode(population: Population, seed: int, policy: Policy) -> dict[str, 
 
 
 # ---------- policies ----------
-
-def rule_choice(state: str, eligible: list[str]) -> str:
-    """The mastery rule: the action with the highest hand-set starting value."""
-    return max(eligible, key=lambda a: prior_q(state, a))
-
 
 class RulePolicy:
     def choose(self, state, eligible, student, topic, rng):

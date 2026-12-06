@@ -1,6 +1,6 @@
 # 03. Recommender check
 
-Status: Parts A and B done (Dec 6, 2026); Part C on hold, needs your decision
+Status: Parts A and B done; Part C built Dec 6, 2026, waiting for run card 11
 
 Written Dec 5, 2026. This is step 3 of the [feature list](README.md) and covers Phase 8 of the [roadmap](../plans/improvement-roadmap.md).
 
@@ -107,6 +107,15 @@ Either way:
 - A setting `RECOMMENDER_POLICY` (`q_learning` or `rule`) in `.env.example`, so you can switch without a code change.
 - Each recommendation records which policy and version made it (migration `0005`, run card 11), so pilot data can be split by it.
 - The policy is frozen for the pilot: no tuning while students use it.
+
+### Built Dec 6 (run with [card 11](../runbook/11-recommender-policy.md))
+
+- Decision: the first row applies. **Q-learning with the "combined" settings runs in the pilot** (learning rate 0.05, exploration that shrinks per state), with the mastery rule as the reported baseline.
+- `app/ml/qlearning.py`: `APP_ALPHA`, `SHRINK_VISITS`, `QLearner.exploration()` and `rule_choice()`. The experiment imports the same rule and shrink setting, and a test checks that the app's learner makes the same choices and updates as the experiment's "combined".
+- `RECOMMENDER_POLICY` setting (`q_learning` default, or `rule`). Under `rule` the table is not updated.
+- `recommendations.policy` (migration `0005_recommendation_policy`): `q_learning:v1` or `rule:v1`; older rows `q_learning:v0`. Included in `export-logs`. Bump the version in `POLICY_VERSIONS` (`services/recommender.py`) whenever settings change.
+- `python -m app.cli reset-q --yes`: deletes the table and pretrains a new one with the app's settings (`experiment.pretrain`, 5000 simulated students, about 1 second).
+- Effect to know: after pretraining most states have many updates, so exploration is almost off and the "Why" text rarely says "exploration step". The experiment measured exactly this setup.
 
 ## You decide
 

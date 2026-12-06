@@ -7,15 +7,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.clock import now_local
+from app.core.config import get_settings
 from app.core.errors import ApiError, conflict
 from app.ml import bkt
 from app.ml.qlearning import (
     ACTIVITY_MINUTES,
     ACTIVITY_QUESTIONS,
+    APP_ALPHA,
+    SHRINK_VISITS,
     QLearner,
     compute_reward,
     eligible_actions,
     make_state,
+    rule_choice,
     urgency_bucket,
 )
 from app.models import (
@@ -37,6 +41,8 @@ from app.services import assessment, content, notify, schedule
 URGENCY_WEIGHT = {0: 0.0, 1: 0.3, 2: 0.6}
 OPEN_STATUSES = ("pending", "started")
 MASTERY_LABEL = {"0": "low", "1": "developing", "2": "fairly strong", "3": "strong"}
+# Bump a version whenever its settings change, so logged recommendations can be split by it.
+POLICY_VERSIONS = {"q_learning": "q_learning:v1", "rule": "rule:v1"}
 URGENCY_LABEL = {"0": "", "1": " A related deadline is within a week.", "2": " A related deadline is very close."}
 
 
@@ -50,7 +56,7 @@ class Candidate:
 
 def load_learner(db: Session) -> QLearner:
     rows = {(c.state, c.action): (c.q_value, c.visits) for c in db.scalars(select(QCell)).all()}
-    return QLearner.from_rows(rows)
+    return QLearner.from_rows(rows, alpha=APP_ALPHA, shrink_visits=SHRINK_VISITS)
 
 
 def _locked_cell(db: Session, state: str, action: str) -> QCell | None:
@@ -187,6 +193,7 @@ def next_recommendation(
         db.commit()
         raise conflict(empty_reason, _EMPTY_MESSAGES[empty_reason])
 
+    policy = get_settings().recommender_policy
     learner = load_learner(db)
     for candidate in candidates:
         topic = candidate.topic
@@ -196,7 +203,11 @@ def next_recommendation(
         if not eligible:
             continue
         state = make_state(candidate.mastery.p_mastery, candidate.days_to_due, free_minutes, _hours_since(candidate.mastery, now))
-        action, explored = learner.select(state, eligible, rng)
+        if policy == "rule":
+            action, explored, epsilon = rule_choice(state, eligible), False, 0.0
+        else:
+            epsilon = learner.exploration(state)
+            action, explored = learner.select(state, eligible, rng)
         recommendation = Recommendation(
             user_id=user.id,
             topic_id=topic.id,
@@ -204,7 +215,8 @@ def next_recommendation(
             state_key=state,
             q_value=learner.value(state, action),
             explored=explored,
-            epsilon=learner.epsilon,
+            epsilon=epsilon,
+            policy=POLICY_VERSIONS[policy],
             available_minutes=free_minutes,
             created_at=now,
         )
@@ -286,7 +298,10 @@ def _finish(
     next_eligible = eligible_actions(
         recommendation.available_minutes, _material_count(db, user, topic) > 0, content.question_count(db, user, topic.id)
     )
-    new_q = _update_q(db, recommendation.state_key, recommendation.activity_type, reward, next_state, next_eligible)
+    # The rule does not learn: its recommendations leave the shared table as it is.
+    new_q = None
+    if not recommendation.policy.startswith("rule"):
+        new_q = _update_q(db, recommendation.state_key, recommendation.activity_type, reward, next_state, next_eligible)
 
     recommendation.status = "skipped" if skipped else "completed"
     recommendation.mastery_before, recommendation.mastery_after = before, after
