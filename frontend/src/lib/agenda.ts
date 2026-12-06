@@ -11,6 +11,8 @@ export interface AgendaItem {
   title: string;
   detail: string;
   commitmentKind?: CommitmentKind;
+  /** Commitments only: the commitment this occurrence comes from. */
+  commitmentId?: number;
   /** Study sessions only. */
   topicName?: string;
   link?: string;
@@ -49,6 +51,7 @@ export function buildAgenda(schedule: Schedule, from: Date, days: number): Agend
       title: c.title,
       detail: c.kind,
       commitmentKind: c.kind,
+      commitmentId: c.commitment_id,
     });
   }
   for (const s of schedule.sessions) {

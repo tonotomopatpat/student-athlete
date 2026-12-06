@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { post, put, type Commitment, type CommitmentKind, type Requirement } from "../lib/api";
+import { del, post, put, type Commitment, type CommitmentKind, type Requirement } from "../lib/api";
 import { toDateInput } from "../lib/time";
 import { Button, Dialog, FormError, SelectInput, TextInput, errorMessage, useInvalidate, useToast } from "./ui";
 
@@ -20,16 +20,18 @@ interface CommitmentDialogProps {
   open: boolean;
   onClose: () => void;
   initial?: Commitment;
+  /** Day and times filled in when adding from an empty hour on the calendar. */
+  preset?: { date: string; start: string; end: string };
 }
 
-export function CommitmentDialog({ open, onClose, initial }: CommitmentDialogProps) {
+export function CommitmentDialog({ open, onClose, initial, preset }: CommitmentDialogProps) {
   const invalidate = useInvalidate();
   const toast = useToast();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [kind, setKind] = useState<CommitmentKind>(initial?.kind ?? "training");
-  const [date, setDate] = useState(initial ? datePart(initial.start_at) : toDateInput(new Date()));
-  const [start, setStart] = useState(initial ? timePart(initial.start_at) : "16:00");
-  const [end, setEnd] = useState(initial ? timePart(initial.end_at) : "18:00");
+  const [date, setDate] = useState(initial ? datePart(initial.start_at) : (preset?.date ?? toDateInput(new Date())));
+  const [start, setStart] = useState(initial ? timePart(initial.start_at) : (preset?.start ?? "16:00"));
+  const [end, setEnd] = useState(initial ? timePart(initial.end_at) : (preset?.end ?? "18:00"));
   const [weekly, setWeekly] = useState(initial?.repeat_weekly ?? false);
   const [until, setUntil] = useState(initial?.repeat_until ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -53,6 +55,19 @@ export function CommitmentDialog({ open, onClose, initial }: CommitmentDialogPro
     },
     onError: (caught) => setError(errorMessage(caught)),
   });
+  const remove = useMutation({
+    mutationFn: (id: number) => del(`/commitments/${id}`),
+    onSuccess: async () => {
+      toast("Commitment deleted");
+      await invalidate("schedule", "commitments", "recommendation");
+      onClose();
+    },
+    onError: (caught) => setError(errorMessage(caught)),
+  });
+  const confirmDelete = (target: Commitment) => {
+    const every = target.repeat_weekly ? " and every week it repeats" : "";
+    if (window.confirm(`Delete "${target.title}"${every}?`)) remove.mutate(target.id);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -94,7 +109,12 @@ export function CommitmentDialog({ open, onClose, initial }: CommitmentDialogPro
           />
         )}
         <FormError message={error} />
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-3">
+          {initial && (
+            <Button variant="danger" className="mr-auto" loading={remove.isPending} onClick={() => confirmDelete(initial)}>
+              Delete
+            </Button>
+          )}
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>

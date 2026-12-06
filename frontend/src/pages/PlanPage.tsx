@@ -1,12 +1,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../components/Icons";
+import { PageBand } from "../components/PageBand";
+import { DayStrip, LEGEND, MonthGrid, WeekGrid, useMediaQuery } from "../components/PlanCalendar";
 import { CommitmentDialog, KIND_OPTIONS, RequirementDialog } from "../components/PlanDialogs";
-import { subjectColor } from "../components/CourseCard";
-import { Timeline } from "../components/Timeline";
 import {
   Button,
   EmptyState,
-  PageHeader,
   QueryBoundary,
   SectionTitle,
   errorMessage,
@@ -15,7 +15,9 @@ import {
 } from "../components/ui";
 import { buildAgenda } from "../lib/agenda";
 import { del, patch, post, request, type Commitment, type Requirement, type Schedule } from "../lib/api";
-import { addDays, formatDateTime, formatDay, startOfDay, toNaiveIso } from "../lib/time";
+import { useMe } from "../lib/auth";
+import { DAY_END, DAY_START, monthRange, startOfWeek } from "../lib/calendar";
+import { addDays, formatDateTime, formatDay, minutesToClock, startOfDay, toDateInput, toNaiveIso } from "../lib/time";
 
 const kindLabel = (kind: string) => KIND_OPTIONS.find((o) => o.value === kind)?.label ?? kind;
 
@@ -23,7 +25,6 @@ function Commitments() {
   const invalidate = useInvalidate();
   const toast = useToast();
   const [editing, setEditing] = useState<Commitment | null>(null);
-  const [adding, setAdding] = useState(false);
   const commitments = useQuery({ queryKey: ["commitments"], queryFn: () => request<Commitment[]>("/commitments") });
   const remove = useMutation({
     mutationFn: (id: number) => del(`/commitments/${id}`),
@@ -32,7 +33,7 @@ function Commitments() {
   });
   return (
     <section aria-labelledby="commitments-heading">
-      <SectionTitle action={<Button variant="secondary" onClick={() => setAdding(true)}>Add commitment</Button>}>
+      <SectionTitle>
         <span id="commitments-heading">Classes, training and games</span>
       </SectionTitle>
       <QueryBoundary query={commitments}>
@@ -70,7 +71,6 @@ function Commitments() {
           )
         }
       </QueryBoundary>
-      {adding && <CommitmentDialog open onClose={() => setAdding(false)} />}
       {editing && <CommitmentDialog key={editing.id} open initial={editing} onClose={() => setEditing(null)} />}
     </section>
   );
@@ -131,17 +131,35 @@ function Deadlines() {
   );
 }
 
+type View = "week" | "month";
+type Adding = { date: string; start: string; end: string } | "blank" | null;
+
+const shortDate = (date: Date) => date.toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+
+/** "Dec 6 – 12, 2026", or "Dec 27 – Jan 2, 2027" across months. */
+function weekLabel(from: Date): string {
+  const to = addDays(from, 6);
+  const end = to.getMonth() === from.getMonth() ? String(to.getDate()) : shortDate(to);
+  return `${shortDate(from)} – ${end}, ${to.getFullYear()}`;
+}
+
 export function PlanPage() {
   const invalidate = useInvalidate();
   const toast = useToast();
+  const me = useMe();
+  const wide = useMediaQuery("(min-width: 768px)");
   const today = useMemo(() => startOfDay(new Date()), []);
-  const [weekOffset, setWeekOffset] = useState(0);
-  const from = addDays(today, weekOffset * 7);
-  const to = addDays(from, 7);
+  const [view, setView] = useState<View>("week");
+  const [anchor, setAnchor] = useState(today);
+  const [adding, setAdding] = useState<Adding>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
+
+  const { from, days } = view === "month" ? monthRange(anchor) : { from: startOfWeek(anchor), days: 7 };
   const schedule = useQuery({
-    queryKey: ["schedule", "plan", toNaiveIso(from)],
-    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(to)}`),
+    queryKey: ["schedule", "plan", toNaiveIso(from), days],
+    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(addDays(from, days))}`),
   });
+  const commitments = useQuery({ queryKey: ["commitments"], queryFn: () => request<Commitment[]>("/commitments") });
   const replan = useMutation({
     mutationFn: () => post<{ placed: number }>("/schedule/replan"),
     onSuccess: async (result) => {
@@ -151,53 +169,116 @@ export function PlanPage() {
     onError: (caught) => toast(errorMessage(caught), "error"),
   });
   const unplaced = schedule.data?.sessions.filter((s) => s.status === "needs_reschedule") ?? [];
+  const opened = commitments.data?.find((c) => c.id === openId);
+  const studyWindow = { start: me.data?.study_window_start ?? DAY_START, end: me.data?.study_window_end ?? DAY_END };
+
+  // Month moves a month; week moves a week on laptops and a day on phones.
+  const step = view === "month" ? "month" : wide ? "week" : "day";
+  const move = (direction: 1 | -1) => {
+    if (step === "month") setAnchor(new Date(anchor.getFullYear(), anchor.getMonth() + direction, 1));
+    else setAnchor(addDays(anchor, direction * (step === "week" ? 7 : 1)));
+  };
+  const title =
+    view === "month"
+      ? anchor.toLocaleDateString("en-PH", { month: "long", year: "numeric" })
+      : wide
+        ? weekLabel(from)
+        : formatDay(anchor, "long");
+  const addAt = (date: string, minute: number) =>
+    setAdding({ date, start: minutesToClock(minute), end: minutesToClock(Math.min(minute + 60, 23 * 60 + 59)) });
+  const pick = (date: Date) => {
+    setAnchor(date);
+    setView("week");
+  };
 
   return (
-    <div className="space-y-8">
-      <PageHeader title="Plan" action={<Button variant="secondary" loading={replan.isPending} onClick={() => replan.mutate()}>Re-plan</Button>} />
-      {unplaced.length > 0 && (
-        <p role="status" className="rounded-md bg-danger-soft text-danger px-3 py-2 font-semibold">
-          {unplaced.length} study session{unplaced.length === 1 ? " needs" : "s need"} a new time. Press Re-plan to place {unplaced.length === 1 ? "it" : "them"}.
-          {unplaced.map((s) => ` ${s.topic_name}`).join(",")}
-        </p>
-      )}
-      <section aria-labelledby="week-heading">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 id="week-heading" className="label !text-base">
-            {formatDay(from, "short")} – {formatDay(addDays(from, 6), "short")}
-          </h2>
-          <div className="flex gap-2">
-            <Button variant="secondary" disabled={weekOffset === 0} onClick={() => setWeekOffset(weekOffset - 1)} aria-label="Previous week">
-              ←
+    <div>
+      <PageBand compact>
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h1 className="font-display text-3xl lg:text-4xl">Plan</h1>
+          <p aria-live="polite" className="num font-display text-lg font-semibold text-ink-soft">
+            {title}
+          </p>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Calendar view" className="inline-flex rounded-full border border-line bg-muted p-1">
+            {(["week", "month"] as const).map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={view === option}
+                onClick={() => setView(option)}
+                className={`min-h-9 rounded-full px-3 text-sm font-medium sm:px-4 ${
+                  view === option ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
+                }`}
+              >
+                {option === "week" ? "Week" : "Month"}
+              </button>
+            ))}
+          </div>
+          <Button variant="secondary" className="max-sm:px-3" onClick={() => setAnchor(today)}>
+            Today
+          </Button>
+          <Button variant="secondary" className="!px-3" aria-label={`Previous ${step}`} onClick={() => move(-1)}>
+            <ChevronLeftIcon className="h-5 w-5" />
+          </Button>
+          <Button variant="secondary" className="!px-3" aria-label={`Next ${step}`} onClick={() => move(1)}>
+            <ChevronRightIcon className="h-5 w-5" />
+          </Button>
+          <div className="flex w-full gap-2 sm:ml-auto sm:w-auto">
+            <Button variant="secondary" loading={replan.isPending} onClick={() => replan.mutate()}>
+              Re-plan
             </Button>
-            <Button variant="secondary" onClick={() => setWeekOffset(weekOffset + 1)} aria-label="Next week">
-              →
+            <Button className="max-sm:flex-1" onClick={() => setAdding("blank")}>
+              <PlusIcon className="h-5 w-5" />
+              Add commitment
             </Button>
           </div>
         </div>
-        <QueryBoundary query={schedule}>{(data) => <Timeline days={buildAgenda(data, from, 7)} />}</QueryBoundary>
-        <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-soft">
-          <li className="flex items-center gap-2">
-            <span aria-hidden className="flex gap-0.5">
-              {[1, 2, 3].map((id) => (
-                <span key={id} className="h-3 w-3 rounded-sm" style={{ backgroundColor: subjectColor(id) }} />
-              ))}
-            </span>
-            Study, in the subject's color
-          </li>
-          <li className="flex items-center gap-2">
-            <span aria-hidden className="h-3 w-3 rounded-sm border border-line bg-muted" />
-            Classes, training and games
-          </li>
-          <li className="flex items-center gap-2">
-            <span aria-hidden className="h-3 w-3 rounded-sm border border-dashed border-deadline-ink bg-deadline" />
-            Deadlines
-          </li>
-          <li>White blocks have ended.</li>
-        </ul>
-      </section>
-      <Commitments />
-      <Deadlines />
+      </PageBand>
+
+      <div className="space-y-10">
+        <section aria-label="Calendar">
+          {unplaced.length > 0 && (
+            <p role="status" className="mb-3 rounded-md bg-danger-soft px-3 py-2 font-semibold text-danger">
+              {unplaced.length} study session{unplaced.length === 1 ? " needs" : "s need"} a new time. Press Re-plan to place{" "}
+              {unplaced.length === 1 ? "it" : "them"}.{unplaced.map((s) => ` ${s.topic_name}`).join(",")}
+            </p>
+          )}
+          {view === "week" && !wide && (
+            <DayStrip
+              days={Array.from({ length: 7 }, (_, i) => addDays(startOfWeek(anchor), i))}
+              selected={toDateInput(anchor)}
+              onSelect={setAnchor}
+            />
+          )}
+          <QueryBoundary query={schedule}>
+            {(data) => {
+              const agenda = buildAgenda(data, from, days);
+              if (view === "month") return <MonthGrid days={agenda} month={anchor.getMonth()} compact={!wide} onPick={pick} />;
+              const shown = wide ? agenda : agenda.filter((day) => day.key === toDateInput(anchor));
+              return <WeekGrid days={shown} studyWindow={studyWindow} showHead={wide} onAdd={addAt} onOpen={setOpenId} />;
+            }}
+          </QueryBoundary>
+          <ul className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-ink-soft">
+            {LEGEND.map(({ label, tone }) => (
+              <li key={label} className="flex items-center gap-1.5">
+                <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${tone.dot}`} />
+                {label}
+              </li>
+            ))}
+            {view === "week" && <li>Tap an empty hour to add a commitment there.</li>}
+          </ul>
+        </section>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <Commitments />
+          <Deadlines />
+        </div>
+      </div>
+      {adding && (
+        <CommitmentDialog open preset={adding === "blank" ? undefined : adding} onClose={() => setAdding(null)} />
+      )}
+      {opened && <CommitmentDialog key={opened.id} open initial={opened} onClose={() => setOpenId(null)} />}
     </div>
   );
 }
