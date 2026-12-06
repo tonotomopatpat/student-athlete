@@ -9,6 +9,7 @@ import { FlashcardSetPage } from "./pages/FlashcardSetPage";
 import { FlashcardsPage } from "./pages/FlashcardsPage";
 import { LearnPage } from "./pages/LearnPage";
 import { MePage } from "./pages/MePage";
+import { NewSubjectPage } from "./pages/NewSubjectPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { PlanPage } from "./pages/PlanPage";
 import { ProgressPage } from "./pages/ProgressPage";
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="/flashcards/:setId" element={<FlashcardSetPage />} />
           <Route path="/flashcards/:setId/edit" element={<FlashcardEditorPage />} />
           <Route path="/learn" element={<LearnPage />} />
+          <Route path="/learn/subjects/new" element={<NewSubjectPage />} />
           <Route path="/learn/subjects/:subjectId" element={<SubjectPage />} />
           <Route path="/learn/topics/:topicId" element={<TopicPage />} />
           <Route path="/assessment/:topicId/:mode" element={<AssessmentPage />} />

@@ -35,19 +35,19 @@ test("student starts a subject from a syllabus and sorts a lesson", async ({ pag
   await page.getByRole("button", { name: "Start from your syllabus" }).first().click();
   await page.getByLabel("Choose your syllabus file").setInputFiles({ name: "syllabus.txt", mimeType: "text/plain", buffer: Buffer.from(SYLLABUS) });
 
-  const dialog = page.getByRole("dialog", { name: "Check your subject" });
-  await expect(dialog.getByLabel("Subject name")).toHaveValue("General Biology");
-  await expect(dialog.getByLabel("Topic 1", { exact: true })).toHaveValue("Cell Structure and Function");
-  await expect(dialog.getByLabel("Topic 3", { exact: true })).toHaveValue("Genetics");
+  await expect(page.getByLabel("Topic 1", { exact: true })).toHaveValue("Cell Structure and Function");
+  await expect(page.getByLabel("Topic 3", { exact: true })).toHaveValue("Genetics");
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
-  await dialog.getByRole("button", { name: "Move topic 3 up" }).click();
-  await expect(dialog.getByLabel("Topic 2", { exact: true })).toHaveValue("Genetics");
-  await dialog.getByRole("button", { name: "Create subject" }).click();
+  await page.getByRole("button", { name: "Move topic 3 up" }).click();
+  await expect(page.getByLabel("Topic 2", { exact: true })).toHaveValue("Genetics");
 
-  await expect(page.getByRole("heading", { level: 1, name: "General Biology" })).toBeVisible();
-  const topicNames = page.getByRole("region", { name: "Topics" }).locator("li a span.text-2xl");
-  await expect(topicNames).toHaveText(["Cell Structure and Function", "Genetics", "Photosynthesis"]);
+  // Back keeps what was read and typed.
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("Subject name")).toHaveValue("General Biology");
+  await page.getByRole("button", { name: "Next: topics" }).click();
+  await expect(page.getByLabel("Topic 2", { exact: true })).toHaveValue("Genetics");
+  await page.getByRole("button", { name: "Create subject" }).click();
 
   await page.getByLabel("Choose a lesson file").setInputFiles({ name: "week1.txt", mimeType: "text/plain", buffer: Buffer.from(LESSON) });
   await expect(page.getByText("Lesson read and sorted into topics")).toBeVisible();
@@ -56,4 +56,9 @@ test("student starts a subject from a syllabus and sorts a lesson", async ({ pag
   expect(axe.violations.map((v) => v.id)).toEqual([]);
   await page.getByLabel("Topic for Basketball Drills").selectOption({ label: "Genetics" });
   await expect(page.getByRole("heading", { name: /Needs a topic/ })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Open subject" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "General Biology" })).toBeVisible();
+  const topicNames = page.getByRole("region", { name: "Topics" }).locator("li a span.text-2xl");
+  await expect(topicNames).toHaveText(["Cell Structure and Function", "Genetics", "Photosynthesis"]);
 });

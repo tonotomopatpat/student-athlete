@@ -72,9 +72,12 @@ test("student sets up, assesses, gets a plan, and manages own content", async ({
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Subjects" }).click();
   await page.getByRole("button", { name: "New subject" }).click();
   await page.getByLabel("Subject name").fill("Biology Basics");
+  await page.getByRole("button", { name: "Next: topics" }).click();
+  await page.getByLabel("Topic 1", { exact: true }).fill("Cells");
   await page.getByRole("button", { name: "Create subject" }).click();
+  await page.getByRole("button", { name: "Open subject" }).click();
   await expect(page.getByRole("heading", { name: "Biology Basics", level: 1 })).toBeVisible();
-  await page.getByLabel("Add a topic").fill("Cells");
+  await page.getByLabel("Add a topic").fill("Tissues");
   await page.getByRole("button", { name: "Add topic" }).click();
   await page.getByRole("link", { name: /^Cells/ }).click();
   await expect(page.getByRole("heading", { name: "Cells", level: 1 })).toBeVisible();
