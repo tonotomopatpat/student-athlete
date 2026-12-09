@@ -2,7 +2,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../components/Icons";
 import { PageBand } from "../components/PageBand";
-import { DayStrip, LEGEND, MonthGrid, WeekGrid, useMediaQuery } from "../components/PlanCalendar";
+import { DayStrip, MonthGrid, WeekGrid, useMediaQuery } from "../components/PlanCalendar";
+import { LEGEND } from "../components/tones";
 import { CommitmentDialog, KIND_OPTIONS, RequirementDialog } from "../components/PlanDialogs";
 import {
   Button,

@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
@@ -310,10 +311,10 @@ export function QueryBoundary<T>({
 
 export function PageHeader({ title, kicker, action }: { title: string; kicker?: string; action?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
+    <header className="flex flex-wrap items-end justify-between gap-3 pb-2">
       <div>
-        <h1 className="text-2xl">{title}</h1>
-        {kicker && <p className="text-sm text-ink-soft">{kicker}</p>}
+        <h1 className="font-display text-3xl lg:text-4xl">{title}</h1>
+        {kicker && <p className="mt-1 text-ink-soft">{kicker}</p>}
       </div>
       {action}
     </header>
@@ -327,6 +328,11 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
       {action}
     </div>
   );
+}
+
+/** Passes a subject color to the `subject-fill` and `subject-ink` classes, which lighten it in dark mode. */
+export function subjectVar(color: string | undefined): CSSProperties | undefined {
+  return color ? ({ "--subject": color } as CSSProperties) : undefined;
 }
 
 export function Mastery({ value, label, color }: { value: number | null; label?: string; color?: string }) {
@@ -345,8 +351,8 @@ export function Mastery({ value, label, color }: { value: number | null; label?:
         className="relative h-2 min-w-24 flex-1 rounded-full bg-muted"
       >
         <div
-          className={`h-full rounded-full ${mastered ? "bg-ok" : "bg-ink"}`}
-          style={{ width: `${percent}%`, backgroundColor: mastered ? undefined : color }}
+          className={`h-full rounded-full ${mastered ? "bg-ok" : color ? "subject-fill" : "bg-ink"}`}
+          style={{ width: `${percent}%`, ...(mastered ? undefined : subjectVar(color)) }}
         />
         <div className="absolute inset-y-[-3px] left-[95%] w-px bg-ink-soft" title="Mastery threshold (95%)" />
       </div>

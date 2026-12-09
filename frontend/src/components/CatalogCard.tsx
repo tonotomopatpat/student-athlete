@@ -60,7 +60,7 @@ export function CatalogCard({
   const describedBy = `catalog-${subject.id}`;
   const needsTopics = subject.topic_count === 0 && !subject.is_builtin;
   return (
-    <li className="flex flex-col border border-line bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <Link
         to={to}
         aria-hidden

@@ -164,7 +164,7 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
 
           <ol className="space-y-4">
             {rows.map((row, index) => (
-              <li key={row.key} className="rounded-md border border-line bg-surface">
+              <li key={row.key} className="rounded-lg border border-line bg-surface">
                 <div className="flex items-center justify-between border-b border-line pl-4 pr-1">
                   <span className="num font-semibold text-ink-soft">{index + 1}</span>
                   <div className="flex">

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { SubjectDetail, Topic } from "../lib/api";
 import { shortCode, subjectColor } from "./CourseCard";
+import { subjectVar } from "./ui";
 
 export function topicAction(topic: Topic): { to: string; label: string } {
   if (!topic.ready) return { to: `/learn/topics/${topic.id}`, label: "Add questions" };
@@ -29,12 +30,12 @@ function StateMark({ state, color }: { state: TopicState; color: string }) {
       return (
         <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ok" role="img" aria-label={STATE_LABEL[state]}>
           <circle cx="8" cy="8" r="8" fill="currentColor" />
-          <path d="m4.5 8.2 2.3 2.3 4.7-4.9" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="m4.5 8.2 2.3 2.3 4.7-4.9" fill="none" stroke="var(--color-surface)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
     case "started":
       return (
-        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" style={{ color }} role="img" aria-label={STATE_LABEL[state]}>
+        <svg viewBox="0 0 16 16" className="subject-ink h-4 w-4 shrink-0" style={subjectVar(color)} role="img" aria-label={STATE_LABEL[state]}>
           <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
           <path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor" />
         </svg>
@@ -121,7 +122,7 @@ export function CoursePage({
       </nav>
 
       <header
-        className="flex flex-wrap items-end justify-between gap-4 rounded-md px-6 py-6 text-white"
+        className="flex flex-wrap items-end justify-between gap-4 rounded-lg px-6 py-6 text-white"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <div className="min-w-0">

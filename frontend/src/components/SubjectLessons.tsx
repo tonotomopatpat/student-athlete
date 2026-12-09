@@ -93,7 +93,7 @@ export function SubjectLessons({ subjectId, topics }: { subjectId: number; topic
       <QueryBoundary query={unsorted}>
         {(sections) =>
           sections.length === 0 ? null : (
-            <div className="border-l-2 border-line pl-4">
+            <div className="rounded-md bg-muted p-4">
               <h3 className="text-lg">Needs a topic ({sections.length})</h3>
               <p className="text-sm text-ink-soft">These parts did not clearly match a topic. Pick one for each.</p>
               {topics.length === 0 ? (

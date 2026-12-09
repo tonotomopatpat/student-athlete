@@ -8,6 +8,7 @@ import {
   PageHeader,
   QueryBoundary,
   SectionTitle,
+  subjectVar,
 } from "../components/ui";
 import { request, type ProgressHistory, type ProgressTopic, type Recommendation } from "../lib/api";
 import { formatDateTime } from "../lib/time";
@@ -64,8 +65,8 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
           <h2 className="mb-2 flex items-center gap-3 text-lg">
             <span
               aria-hidden
-              className="h-4 w-4 shrink-0 rounded-sm"
-              style={{ backgroundColor: colorOf({ topicId: topics.find((t) => t.subject_name === subject)!.topic_id }) ?? "var(--color-ink)" }}
+              className="subject-fill h-4 w-4 shrink-0 rounded-sm"
+              style={subjectVar(colorOf({ topicId: topics.find((t) => t.subject_name === subject)!.topic_id }) ?? "var(--color-ink)")}
             />
             {subject}
           </h2>

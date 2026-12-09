@@ -137,6 +137,19 @@
   .num {
     font-variant-numeric: tabular-nums;
   }
+  /* Subject colors are dark so white text on subject headers reads; as fills and marks on the dark theme they are mixed lighter. */
+  .subject-fill {
+    background-color: var(--subject);
+  }
+  .subject-ink {
+    color: var(--subject);
+  }
+  :root[data-theme="dark"] .subject-fill {
+    background-color: color-mix(in oklab, var(--subject) 45%, white);
+  }
+  :root[data-theme="dark"] .subject-ink {
+    color: color-mix(in oklab, var(--subject) 45%, white);
+  }
   .label {
     font-size: 0.875rem;
     font-weight: 500;

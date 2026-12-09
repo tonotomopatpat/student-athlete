@@ -7,7 +7,7 @@ import { Panel, Surface } from "../components/Layout";
 import { PageBand } from "../components/PageBand";
 import { Timeline } from "../components/Timeline";
 import { useSubjectColor } from "../components/useSubjectColor";
-import { ACTIVITY_LABEL, Button, FormError, LinkButton, Mastery, QueryBoundary, errorMessage, useInvalidate } from "../components/ui";
+import { ACTIVITY_LABEL, Button, FormError, LinkButton, Mastery, QueryBoundary, errorMessage, subjectVar, useInvalidate } from "../components/ui";
 import { buildAgenda, summarizeDay } from "../lib/agenda";
 import { post, request, type Recommendation, type Schedule, type SubjectDetail, type Topic } from "../lib/api";
 import { splitTopics } from "../lib/topics";
@@ -40,7 +40,7 @@ function StudyNext({ recommendation }: { recommendation: Recommendation | null }
 
   if (!recommendation) {
     return (
-      <div className="space-y-3 rounded-md border border-line bg-surface p-4">
+      <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
         {skipped ? (
           <p ref={skippedMessage} tabIndex={-1} role="status">
             {skipped}
@@ -57,7 +57,7 @@ function StudyNext({ recommendation }: { recommendation: Recommendation | null }
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-line bg-surface">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface">
       <div className="px-4 py-3 text-white" style={{ backgroundColor: colorOf({ topicId: recommendation.topic_id }) ?? "#3b4252" }}>
         <p className="text-xl font-semibold leading-snug">{recommendation.topic_name}</p>
         <p className="text-sm">{recommendation.subject_name}</p>
@@ -98,7 +98,7 @@ function TopicRows({ topics, showMastery }: { topics: Topic[]; showMastery: bool
           <li key={topic.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-1 sm:grid-cols-[minmax(0,1fr)_14rem_6rem]">
             <div className="min-w-0">
               <Link to={`/learn/topics/${topic.id}`} className={`${rowLink} gap-3 font-medium`}>
-                <span aria-hidden className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: subjectColor(topic.subject_id) }} />
+                <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(topic.subject_id))} />
                 {topic.name}
               </Link>
               <p className="truncate text-sm text-ink-soft">{topic.subject_name}</p>
@@ -169,7 +169,7 @@ function SubjectRows({ subjects }: { subjects: SubjectDetail[] }) {
         {subjects.map((subject) => (
           <li key={subject.id} className="grid items-center gap-x-4 py-1 pb-2 sm:grid-cols-[minmax(0,1fr)_9rem_14rem] sm:pb-1">
             <Link to={`/learn/subjects/${subject.id}`} className={`${rowLink} gap-3 font-medium`}>
-              <span aria-hidden className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: subjectColor(subject.id) }} />
+              <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(subject.id))} />
               {subject.name}
             </Link>
             {subject.topics.length === 0 ? (
@@ -224,7 +224,7 @@ export function TodayPage() {
             <QueryBoundary query={overview}>
               {(subjects) =>
                 subjects.length === 0 ? (
-                  <div className="space-y-3 rounded-md border border-line bg-surface p-4">
+                  <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
                     <p className="text-ink-soft">You are not enrolled in any subject.</p>
                     <LinkButton to="/learn">Choose subjects</LinkButton>
                   </div>

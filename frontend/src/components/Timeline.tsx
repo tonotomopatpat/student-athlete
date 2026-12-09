@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { timeState, type AgendaDay, type AgendaItem } from "../lib/agenda";
 import { formatDay, formatTime, relativeDay, toNaiveIso } from "../lib/time";
+import { toneOf } from "./tones";
+import { subjectVar } from "./ui";
 import { useSubjectColor } from "./useSubjectColor";
 
 const KIND_LABEL: Record<string, string> = {
@@ -17,41 +19,38 @@ const dayTitle = (date: Date) => (isRelative(date) ? relativeDay(toNaiveIso(date
 
 type Marker = "past" | "now" | "next" | "later";
 
-function Badge({ marker, inverted = false }: { marker: Marker; inverted?: boolean }) {
+function Badge({ marker }: { marker: Marker }) {
   if (marker !== "now" && marker !== "next") return null;
-  const tone = inverted ? "bg-white text-[#1f2328]" : "bg-ink text-surface";
-  return <span className={`mr-2 rounded px-1.5 py-0.5 text-xs font-semibold ${tone}`}>{marker === "now" ? "Now" : "Next"}</span>;
+  return <span className="mr-2 rounded bg-ink px-1.5 py-0.5 text-xs font-semibold text-surface">{marker === "now" ? "Now" : "Next"}</span>;
 }
 
-// Study blocks take the subject's color, commitments are grey, deadlines yellow and dashed; anything over turns white.
+// Same kind colors as the Plan calendar: study blocks dashed crimson, deadlines yellow and dashed; anything over turns plain.
 function ItemBlock({ item, marker, color }: { item: AgendaItem; marker: Marker; color?: string }) {
   const time = item.end ? `${formatTime(item.start)} – ${formatTime(item.end)}` : formatTime(item.start);
   const past = marker === "past";
+  const tone = toneOf(item);
   const base = "rounded-md border px-3 py-2";
   const ended = "border-line bg-surface text-ink-soft";
   if (item.kind === "session") {
-    const background = color ?? "#3b4252";
     return (
-      <Link
-        to={item.link ?? "/today"}
-        className={`${base} block ${past ? `${ended} hover:bg-muted` : "border-transparent text-white hover:brightness-110"}`}
-        style={past ? undefined : { backgroundColor: background }}
-      >
-        <span className={`label block ${past ? "" : "!text-white"}`}>
-          <Badge marker={marker} inverted />
-          {past && <span aria-hidden className="mr-2 inline-block h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: background }} />}
+      <Link to={item.link ?? "/today"} className={`${base} block hover:brightness-95 ${past ? `${ended} hover:bg-muted` : `${tone.block} text-ink`}`}>
+        <span className={`label block ${past ? "" : tone.label}`}>
+          <Badge marker={marker} />
           Study · {time}
           {past && " · Ended"}
         </span>
         <span className="block font-semibold leading-tight">{item.title}</span>
-        <span className="text-sm">{item.detail}</span>
+        <span className="flex items-center gap-2 text-sm">
+          {color && <span aria-hidden className="subject-fill h-2.5 w-2.5 shrink-0 rounded-sm" style={subjectVar(color)} />}
+          {item.detail}
+        </span>
       </Link>
     );
   }
   if (item.kind === "due") {
     return (
-      <div className={`${base} border-dashed border-deadline-ink bg-deadline`}>
-        <span className={`label block ${past ? "!text-danger" : "!text-deadline-ink"}`}>
+      <div className={`${base} ${tone.block}`}>
+        <span className={`label block ${past ? "!text-danger" : tone.label}`}>
           <Badge marker={marker} />
           {past ? "Overdue" : "Deadline"} · {time}
         </span>
@@ -60,8 +59,8 @@ function ItemBlock({ item, marker, color }: { item: AgendaItem; marker: Marker; 
     );
   }
   return (
-    <div className={`${base} ${past ? ended : "border-transparent bg-muted"}`}>
-      <span className="label block">
+    <div className={`${base} ${past ? ended : tone.block}`}>
+      <span className={`label block ${past ? "" : tone.label}`}>
         <Badge marker={marker} />
         {KIND_LABEL[item.commitmentKind ?? "other"]} · {time}
         {past && " · Ended"}

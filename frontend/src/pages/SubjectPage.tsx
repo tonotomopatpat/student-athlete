@@ -113,7 +113,7 @@ function SubjectFacts({ subject }: { subject: SubjectDetail }) {
   return (
     <div className="border border-line bg-surface">
       <div
-        className="flex h-24 items-end px-5 pb-4 font-display text-4xl font-semibold text-white lg:h-48"
+        className="flex h-24 items-end px-5 pb-4 font-display text-4xl font-semibold text-white xl:h-48"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
@@ -271,47 +271,45 @@ export function SubjectPage() {
         const next = data.enrolled ? nextTopic(data) : undefined;
         return (
           <div>
-            <PageBand>
-              <div className="lg:mr-[27rem]">
-                <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
-                  <Link to="/learn" className="inline-flex min-h-11 items-center hover:underline">
-                    Subjects
-                  </Link>
-                </nav>
-                <h1 className="font-display text-3xl leading-tight lg:text-5xl">{data.name}</h1>
-                {data.description && <p className="mt-4 max-w-prose text-ink-soft lg:text-lg">{data.description}</p>}
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {next && <LinkButton to={topicAction(next).to}>Continue studying</LinkButton>}
-                  {!own && (
-                    // One button for both states, so keyboard focus stays put after enrolling.
-                    <Button
-                      variant={data.enrolled ? "secondary" : "primary"}
-
-                      loading={toggleEnroll.isPending}
-                      onClick={() => toggleEnroll.mutate(data.enrolled)}
-                    >
-                      {data.enrolled ? "Leave" : "Enroll"}
-                    </Button>
-                  )}
-                  {own && (
-                    <>
-                      <Button variant="secondary" onClick={() => setEditing(true)}>
-                        Edit
+            <div className="grid items-start gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+              <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+                <PageBand>
+                  <nav aria-label="Breadcrumb" className="text-sm text-ink-soft">
+                    <Link to="/learn" className="inline-flex min-h-11 items-center hover:underline">
+                      Subjects
+                    </Link>
+                  </nav>
+                  <h1 className="font-display text-3xl leading-tight lg:text-5xl">{data.name}</h1>
+                  {data.description && <p className="mt-4 max-w-prose text-ink-soft lg:text-lg">{data.description}</p>}
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {next && <LinkButton to={topicAction(next).to}>Continue studying</LinkButton>}
+                    {!own && (
+                      // One button for both states, so keyboard focus stays put after enrolling.
+                      <Button
+                        variant={data.enrolled ? "secondary" : "primary"}
+                        loading={toggleEnroll.isPending}
+                        onClick={() => toggleEnroll.mutate(data.enrolled)}
+                      >
+                        {data.enrolled ? "Leave" : "Enroll"}
                       </Button>
-                      <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
-                        Delete
-                      </Button>
-                    </>
-                  )}
-                </div>
+                    )}
+                    {own && (
+                      <>
+                        <Button variant="secondary" onClick={() => setEditing(true)}>
+                          Edit
+                        </Button>
+                        <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
+                          Delete
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                </PageBand>
               </div>
-            </PageBand>
-
-            <div className="grid items-start gap-x-12 gap-y-8 pt-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:pt-0">
-              <aside aria-label="About this subject" className="relative lg:col-start-2 lg:row-start-1 lg:-mt-52">
+              <aside aria-label="About this subject" className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
                 <SubjectFacts subject={data} />
               </aside>
-              <div className="min-w-0 space-y-10 lg:col-start-1 lg:row-start-1 lg:pt-6">
+              <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">
                 <QuickFacts subject={data} />
                 <section aria-labelledby="topics-heading">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">

@@ -39,7 +39,7 @@ export function CourseCard({
 }) {
   const mastered = detail ? detail.topics.filter((topic) => topic.mastered).length : null;
   return (
-    <li className="flex flex-col overflow-hidden rounded-md border border-line bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
       <Link
         to={`/learn/subjects/${subject.id}`}
         aria-hidden

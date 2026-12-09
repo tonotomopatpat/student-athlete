@@ -1,6 +1,6 @@
 # 10. Warmer look, real calendar, add-a-subject steps
 
-Status: steps 1 to 3 built Dec 6, 2026 (colors, dark mode, page shell; Plan calendar; add-subject steps); step 4 next
+Status: steps 1 to 4 built Dec 9, 2026 (colors, dark mode, page shell; Plan calendar; add-subject steps; pass over the other pages)
 
 Step 10 of the [feature list](README.md). Size L; database change: no. Frontend only.
 

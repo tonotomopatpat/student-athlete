@@ -3,7 +3,7 @@ import { shuffle, type Flashcard } from "../../lib/flashcards";
 import { Button } from "../ui";
 
 const face =
-  "absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-md border border-line bg-surface p-6 text-center [backface-visibility:hidden]";
+  "absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-lg border border-line bg-surface p-6 text-center [backface-visibility:hidden]";
 
 /**
  * Flip-through practice. Marks last only for this visit and never change mastery: a student's own
@@ -43,7 +43,7 @@ export function StudyDeck({ cards }: { cards: Flashcard[] }) {
   if (done) {
     const knew = deck.length - missed.length;
     return (
-      <div className="rounded-md border border-line bg-surface p-6 text-center" role="status">
+      <div className="rounded-lg border border-line bg-surface p-6 text-center" role="status">
         <p className="num font-display text-2xl">
           You knew {knew} of {deck.length}
         </p>
