@@ -111,7 +111,7 @@ jobs:
       - working-directory: frontend
         run: npm ci
       - working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps firefox
       - working-directory: frontend
         run: npx playwright test
       - if: failure()

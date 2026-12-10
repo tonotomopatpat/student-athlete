@@ -11,7 +11,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "retain-on-failure", screenshot: "only-on-failure" },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [{ name: "firefox", use: { ...devices["Desktop Firefox"] } }],
   webServer: {
     command: `rm -rf ${DB} ${UPLOADS} && .venv/bin/python -m app.cli seed-samples && .venv/bin/python -m app.cli pretrain --students 300 && .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port ${PORT}`,
     cwd: "../backend",
