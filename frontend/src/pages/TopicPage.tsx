@@ -11,7 +11,7 @@ function Action({ topic, enrolled }: { topic: Topic; enrolled: boolean }) {
   if (!enrolled) {
     return (
       <p className="rounded-md bg-muted px-3 py-2">
-        Enroll in <Link className="font-medium text-accent hover:underline" to={`/learn/subjects/${topic.subject_id}`}>{topic.subject_name}</Link> to take quizzes here.
+        Enroll in <Link className="font-medium text-accent underline underline-offset-2" to={`/learn/subjects/${topic.subject_id}`}>{topic.subject_name}</Link> to take quizzes here.
       </p>
     );
   }

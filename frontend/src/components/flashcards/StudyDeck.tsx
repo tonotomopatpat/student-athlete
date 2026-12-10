@@ -6,10 +6,23 @@ const face =
   "absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-lg border border-line bg-surface p-6 text-center [backface-visibility:hidden]";
 
 /**
- * Flip-through practice. Marks last only for this visit and never change mastery: a student's own
- * "I knew it" is not reliable evidence.
+ * Flip-through study. Answers never change mastery: a student's own "I knew it" is not reliable evidence.
+ * With onMark, each answer is also passed on (the set page uses it to schedule the card's next review).
  */
-export function StudyDeck({ cards }: { cards: Flashcard[] }) {
+export function StudyDeck({
+  cards,
+  note,
+  doneNote,
+  onMark,
+  canRestart = true,
+}: {
+  cards: Flashcard[];
+  note: string;
+  doneNote?: string;
+  onMark?: (card: Flashcard, knew: boolean) => void;
+  /** Off for scheduled study, so a student cannot push cards up several boxes in one sitting. */
+  canRestart?: boolean;
+}) {
   const [deck, setDeck] = useState(cards);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -31,6 +44,7 @@ export function StudyDeck({ cards }: { cards: Flashcard[] }) {
   };
   const mark = (knew: boolean) => {
     const current = deck[index];
+    onMark?.(current, knew);
     setMissed((list) => (knew ? list.filter((card) => card !== current) : list.includes(current) ? list : [...list, current]));
     if (index === deck.length - 1) setDone(true);
     else go(1);
@@ -47,11 +61,14 @@ export function StudyDeck({ cards }: { cards: Flashcard[] }) {
         <p className="num font-display text-2xl">
           You knew {knew} of {deck.length}
         </p>
+        {doneNote && <p className="mt-2 text-ink-soft">{doneNote}</p>}
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           {missed.length > 0 && <Button onClick={() => start(missed)}>Study the {missed.length} again</Button>}
-          <Button variant="secondary" onClick={() => start(cards)}>
-            Start over
-          </Button>
+          {canRestart && (
+            <Button variant="secondary" onClick={() => start(cards)}>
+              Start over
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -103,10 +120,12 @@ export function StudyDeck({ cards }: { cards: Flashcard[] }) {
         </Button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-soft">
-        <p>Practice only. This does not change your mastery.</p>
-        <Button variant="ghost" className="text-sm" onClick={() => start(shuffle(cards))}>
-          Shuffle
-        </Button>
+        <p>{note}</p>
+        {canRestart && (
+          <Button variant="ghost" className="text-sm" onClick={() => start(shuffle(cards))}>
+            Shuffle
+          </Button>
+        )}
       </div>
     </div>
   );

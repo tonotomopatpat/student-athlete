@@ -100,14 +100,14 @@ Then open `backend/.env` and replace the `SECRET_KEY` value with any long random
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Paste the output after `SECRET_KEY=`. Never commit `.env` (it's already git-ignored).
+Paste the output after `SECRET_KEY=`. The app refuses to start without it, or with the placeholder from `.env.example`. Never commit `.env` (it's already git-ignored).
 
 What the settings mean:
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./data/sideline.db` | Where the data lives. SQLite file, path relative to `backend/`. |
-| `SECRET_KEY` | (dev value) | Signs login sessions. Any long random string. |
+| `SECRET_KEY` | none (required) | Signs login sessions and pseudonymizes exported logs. At least 32 random characters; the app will not start without one. Keep it the same for the whole pilot. |
 | `TIMEZONE` | `Asia/Manila` | Used for the schedule and reminders. |
 | `COOKIE_SECURE` | `false` | Keep `false` on your Mac (plain `http`). `true` only on a real server with `https`. |
 | `UPLOAD_DIR` | `./data/uploads` | Where uploaded lesson files are saved. |

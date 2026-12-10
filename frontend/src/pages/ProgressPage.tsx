@@ -142,7 +142,7 @@ export function ProgressPage() {
           topics.length === 0 ? (
             <p className="text-ink-soft">
               No answers yet. Take a starting quiz from{" "}
-              <Link to="/today" className="text-accent hover:underline">
+              <Link to="/today" className="text-accent underline underline-offset-2">
                 Today
               </Link>
               .

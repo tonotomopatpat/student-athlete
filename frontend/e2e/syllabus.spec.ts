@@ -59,6 +59,6 @@ test("student starts a subject from a syllabus and sorts a lesson", async ({ pag
 
   await page.getByRole("button", { name: "Open subject" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "General Biology" })).toBeVisible();
-  const topicNames = page.getByRole("region", { name: "Topics" }).locator("li a span.text-2xl");
+  const topicNames = page.getByRole("region", { name: "What you'll learn" }).locator("ol > li > a:first-of-type");
   await expect(topicNames).toHaveText(["Cell Structure and Function", "Genetics", "Photosynthesis"]);
 });

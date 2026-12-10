@@ -36,7 +36,10 @@ export function FlashcardsPage() {
                         {set.title}
                       </Link>
                     </h2>
-                    <p className="num text-sm font-medium">{set.card_count} cards</p>
+                    <p className="num text-sm font-medium">
+                      {set.card_count} cards
+                      {set.due_count > 0 && <span className="text-accent"> · {set.due_count} due today</span>}
+                    </p>
                     {set.subject_id !== null && (
                       <p className="flex items-center gap-2 text-sm text-ink-soft">
                         <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(set.subject_id))} />

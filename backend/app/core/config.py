@@ -6,12 +6,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
+# The key signs login tokens and pseudonymizes students in research exports, so a known or short key would let
+# anyone forge a login or reverse the pseudonyms. These are the values that were ever written in this repo.
+KNOWN_SECRET_KEYS = frozenset({"dev-only-secret-change-me-dev-only-secret", "change-me-to-a-long-random-string"})
+MIN_SECRET_KEY_LENGTH = 32
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
 
     database_url: str = f"sqlite:///{BACKEND_DIR / 'data' / 'sideline.db'}"
-    secret_key: str = "dev-only-secret-change-me-dev-only-secret"
+    secret_key: str = ""
     timezone: str = "Asia/Manila"
     cookie_secure: bool = False
     token_minutes: int = 60 * 12
@@ -29,3 +34,15 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def require_secret_key(settings: Settings) -> None:
+    """Stop with instructions when SECRET_KEY is missing, a placeholder from this repo, or too short."""
+    key = settings.secret_key
+    if key in KNOWN_SECRET_KEYS or len(key) < MIN_SECRET_KEY_LENGTH:
+        raise RuntimeError(
+            f"SECRET_KEY in backend/.env is missing, a placeholder, or shorter than {MIN_SECRET_KEY_LENGTH} characters. "
+            'Make one with: python -c "import secrets; print(secrets.token_urlsafe(48))" and put it after SECRET_KEY= '
+            "in backend/.env. Keep the same key for the whole pilot: changing it signs everyone out and changes the "
+            "pseudonyms in exported logs."
+        )

@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api import assessments, auth, catalog, flashcards, materials, notifications, progress, questions, recommendations, syllabus
 from app.api import schedule as schedule_api
-from app.core.config import get_settings
+from app.core.config import get_settings, require_secret_key
 from app.core.migrations import upgrade_to_head
 from app.services.jobs import start_scheduler
 
@@ -30,6 +30,7 @@ async def lifespan(_app: FastAPI):
 
 
 def create_app() -> FastAPI:
+    require_secret_key(get_settings())
     app = FastAPI(title="Thesis", docs_url="/api/docs", openapi_url="/api/openapi.json", lifespan=lifespan)
 
     @app.exception_handler(RequestValidationError)

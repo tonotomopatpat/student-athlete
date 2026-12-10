@@ -464,6 +464,8 @@ class ProgressHistoryOut(BaseModel):
 
 
 class FlashcardIn(BaseModel):
+    # Sent for cards that already exist, so editing a set keeps their review schedule.
+    id: int | None = None
     term: CardText
     definition: CardText
 
@@ -488,8 +490,21 @@ class FlashcardSetSummaryOut(BaseModel):
     subject_id: int | None
     subject_name: str | None
     card_count: int
+    due_count: int
     updated_at: datetime
 
 
 class FlashcardSetOut(FlashcardSetSummaryOut):
     cards: list[FlashcardOut]
+    due_card_ids: list[int]
+    next_due_on: date | None
+
+
+class FlashcardReviewIn(BaseModel):
+    knew: bool
+
+
+class FlashcardReviewOut(BaseModel):
+    card_id: int
+    box: int
+    due_on: date

@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from sqlalchemy import delete, select
 
-from app.core.config import BACKEND_DIR, get_settings
+from app.core.config import BACKEND_DIR, get_settings, require_secret_key
 from app.core.db import SessionLocal
 from app.core.migrations import upgrade_to_head
 from app.datasets import corpus, openstax, sources, treebank, wikipedia
@@ -24,6 +24,7 @@ from app.ml import experiment
 from app.ml.qlearning import APP_ALPHA
 from app.ml.simulator import pretrain, run_and_save
 from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response
+from app.services.assessment import recalc_all_mastery
 from app.services.ingestion import extract_material, extractable
 from app.services.seed import import_questions_csv, seed_samples
 
@@ -96,6 +97,26 @@ def cmd_reset_q(args: argparse.Namespace) -> None:
           f"simulated students (learning rate {APP_ALPHA}, shrinking exploration).")
 
 
+def cmd_recalc_mastery(args: argparse.Namespace) -> None:
+    """Recalculate stored mastery with the current BKT rules (guess rate = 1 / number of choices)."""
+    upgrade_to_head()
+    with SessionLocal() as db:
+        changes = recalc_all_mastery(db)
+        moved = [(before, after) for before, after in changes if abs(after - before) > 1e-9]
+        if args.yes:
+            db.commit()
+        else:
+            db.rollback()
+    print(f"{len(changes)} student-topic mastery values checked, {len(moved)} change.")
+    if moved:
+        biggest = max(moved, key=lambda pair: abs(pair[1] - pair[0]))
+        print(f"Largest change: {biggest[0]:.1%} -> {biggest[1]:.1%}.")
+    if not args.yes:
+        print("Nothing was saved. Back up the database first, then run again with --yes.")
+    else:
+        print("Saved.")
+
+
 def cmd_simulate(args: argparse.Namespace) -> None:
     payload = run_and_save(Path(args.out), students=args.students, pretrain_students=args.pretrain_students)
     print(f"Saved {args.out}")
@@ -129,6 +150,7 @@ def _pseudonym(user_id: int) -> str:
 
 def cmd_export_logs(args: argparse.Namespace) -> None:
     """Export pseudonymized research logs (no emails or names)."""
+    require_secret_key(get_settings())
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     with SessionLocal() as db:
@@ -284,6 +306,9 @@ def main() -> None:
     reset_q.add_argument("--students", type=int, default=experiment.PRETRAIN_STUDENTS)
     reset_q.add_argument("--yes", action="store_true", help="really delete the current table")
     reset_q.set_defaults(func=cmd_reset_q)
+    recalc = sub.add_parser("recalc-mastery", help="recalculate stored mastery with the current BKT rules")
+    recalc.add_argument("--yes", action="store_true", help="save the recalculated values")
+    recalc.set_defaults(func=cmd_recalc_mastery)
     sim = sub.add_parser("simulate")
     sim.add_argument("--students", type=int, default=2000)
     sim.add_argument("--pretrain-students", type=int, default=5000)

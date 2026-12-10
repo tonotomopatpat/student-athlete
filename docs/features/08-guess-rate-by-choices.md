@@ -1,6 +1,6 @@
 # 08. Guess rate by number of choices
 
-Status: not started
+Status: built Dec 10, 2026. `bkt.guess_rate` (1 / number of choices) is used when answering, in `replay_mastery` and in the progress history; tests in `tests/test_bkt.py` and `tests/test_guess_rate.py`. `python -m app.cli recalc-mastery` (dry run; `--yes` saves) recalculates stored mastery: on Dec 10 every question in the app database had 4 choices, so it found nothing to change and was not run. The answer log keeps the values shown at the time
 
 Step 8 of the [feature list](README.md). Size S; database change: no. Written Dec 6, 2026 as a short plan, after comparing with OpenTutor (which sets its BKT guess rate by question type).
 

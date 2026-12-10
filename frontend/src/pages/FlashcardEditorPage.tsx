@@ -21,6 +21,7 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
   const toast = useToast();
   const nextKey = useRef(0);
   const makeRow = (card: Flashcard = { term: "", definition: "" }): Row => ({
+    id: card.id,
     term: card.term,
     definition: card.definition,
     key: nextKey.current++,
@@ -71,7 +72,7 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
         title,
         description,
         subject_id: subjectId ? Number(subjectId) : null,
-        cards: rows.filter((row) => row.term.trim() && row.definition.trim()).map(({ term, definition }) => ({ term, definition })),
+        cards: rows.filter((row) => row.term.trim() && row.definition.trim()).map(({ id, term, definition }) => ({ id, term, definition })),
       };
       return existing ? put<FlashcardSet>(`/flashcard-sets/${existing.id}`, body) : post<FlashcardSet>("/flashcard-sets", body);
     },

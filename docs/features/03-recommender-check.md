@@ -1,6 +1,6 @@
 # 03. Recommender check
 
-Status: Parts A and B done; Part C built Dec 6, 2026, waiting for run card 11
+Status: done. Parts A and B done; Part C built Dec 6, 2026 and run Dec 10, 2026 (card 11: migration 0005, Q-table rebuilt, 71 entries). Policy frozen for the pilot.
 
 Written Dec 5, 2026. This is step 3 of the [feature list](README.md) and covers Phase 8 of the [roadmap](../plans/improvement-roadmap.md).
 

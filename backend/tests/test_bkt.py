@@ -45,3 +45,35 @@ def test_predict_correct_blends_slip_and_guess():
 def test_invalid_parameters_are_rejected(kwargs):
     with pytest.raises(ValueError):
         BKTParams(**kwargs)
+
+
+def test_guess_rate_is_one_over_the_number_of_choices():
+    assert bkt.guess_rate(2) == 0.5
+    assert bkt.guess_rate(4) == 0.25
+    with pytest.raises(ValueError):
+        bkt.guess_rate(1)
+
+
+def test_four_choices_give_exactly_the_topic_default():
+    sequence = [True, False, True, True]
+    assert bkt.trace(sequence, PARAMS, guesses=[bkt.guess_rate(4)] * 4) == bkt.trace(sequence, PARAMS)
+
+
+def test_correct_true_false_answer_is_weaker_evidence_than_four_or_five_choices():
+    true_false, four, five = (bkt.update(0.3, True, PARAMS, bkt.guess_rate(n)) for n in (2, 4, 5))
+    assert true_false < four < five
+
+
+def test_wrong_true_false_answer_lowers_mastery_less():
+    # A wrong answer is likelier from a non-knower on 4 choices (75%) than on 2 (50%), so it says more.
+    assert bkt.update(0.7, False, PARAMS, 0.5) > bkt.update(0.7, False, PARAMS, 0.25)
+
+
+def test_guess_rate_must_leave_room_for_slips():
+    with pytest.raises(ValueError):
+        bkt.update(0.5, True, BKTParams(p_s=0.5), 0.5)
+
+
+def test_trace_needs_one_guess_rate_per_response():
+    with pytest.raises(ValueError):
+        bkt.trace([True, False], PARAMS, guesses=[0.5])

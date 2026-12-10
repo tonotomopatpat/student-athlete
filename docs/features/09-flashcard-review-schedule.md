@@ -1,6 +1,6 @@
 # 09. Flashcard review schedule
 
-Status: not started
+Status: built Dec 10, 2026 with Leitner boxes (chosen over FSRS: no outside fitted numbers). [Run card 12](../runbook/12-app-database-0006.md) (migration `0006_flashcard_reviews`) done Dec 10, 2026
 
 Step 9 of the [feature list](README.md). Size M; database change: yes. Written Dec 6, 2026 as a short plan, after comparing with OpenTutor (which schedules flashcards with FSRS).
 
@@ -30,3 +30,12 @@ Step 9 of the [feature list](README.md). Size M; database change: yes. Written D
 **Done when:** a student studies due cards, and tomorrow the set shows only the cards that are due again.
 
 **Risk:** MEDIUM (new table; mastery is not affected).
+
+## As built (Dec 10, 2026)
+
+- **Leitner boxes** (`app/ml/leitner.py`): 5 boxes that wait 1, 2, 4, 8 and 16 days. "I knew it" moves a card up one box (a new card counts as box 1, so its first "I knew it" puts it in box 2); "Still learning" sends it to box 1. Days are whole days, so a card due tomorrow is due all of tomorrow.
+- **Table** `flashcard_reviews`: one row per student and card with its box, due day, review count and last review time. Cards never reviewed are due.
+- **Endpoints:** sets list `due_count`; a set also gives `due_card_ids` and `next_due_on`; `POST /flashcard-sets/{set}/cards/{card}/review` with `{"knew": true|false}` records an answer.
+- **Editing a set keeps schedules:** saved cards are sent with their id and updated in place; removed cards are deleted with their reviews. Before this, every save recreated all cards.
+- **Study screen:** "Due today (N)" and "All cards (N)". Due mode saves each answer, shuffles once, and has no Start over or Shuffle, so a student cannot push cards up several boxes in one sitting. All cards is practice and saves nothing.
+- **Tests:** `tests/test_leitner.py`, new cases in `tests/test_flashcards.py`.

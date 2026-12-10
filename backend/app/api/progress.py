@@ -2,8 +2,8 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession
-from app.ml.bkt import is_mastered, trace
-from app.models import Response, Subject, Topic, TopicMastery
+from app.ml.bkt import guess_rate, is_mastered, trace
+from app.models import Question, Response, Subject, Topic, TopicMastery
 from app.schemas import MasteryPoint, ProgressHistoryOut, ProgressTopicOut
 from app.services import content
 
@@ -47,8 +47,9 @@ def progress(user: CurrentUser, db: DbSession) -> list[ProgressTopicOut]:
 @router.get("/topics/{topic_id}", response_model=ProgressHistoryOut)
 def history(topic_id: int, user: CurrentUser, db: DbSession, limit: int = Query(default=200, ge=1, le=1000)) -> ProgressHistoryOut:
     topic = content.get_visible_topic(db, user, topic_id)
-    responses = db.scalars(
-        select(Response)
+    rows = db.execute(
+        select(Response, Question.choices)
+        .join(Question, Question.id == Response.question_id)
         .where(
             Response.user_id == user.id,
             Response.topic_id == topic.id,
@@ -56,7 +57,12 @@ def history(topic_id: int, user: CurrentUser, db: DbSession, limit: int = Query(
         )
         .order_by(Response.id)
     ).all()
+    responses = [r for r, _ in rows]
     # Recalculated, not read from the stored rows, so the line ends at the current estimate after a report.
-    estimates = trace([r.correct for r in responses], content.topic_params(topic))
+    estimates = trace(
+        [r.correct for r in responses],
+        content.topic_params(topic),
+        guesses=[guess_rate(len(choices)) for _, choices in rows],
+    )
     points = [MasteryPoint(at=r.created_at, mastery=p, correct=r.correct) for r, p in zip(responses, estimates)]
     return ProgressHistoryOut(topic_id=topic.id, points=points[-limit:])

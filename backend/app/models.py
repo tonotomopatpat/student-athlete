@@ -324,3 +324,18 @@ class Flashcard(Base):
     position: Mapped[int] = mapped_column(Integer)
     term: Mapped[str] = mapped_column(Text)
     definition: Mapped[str] = mapped_column(Text)
+
+
+class FlashcardReview(Base):
+    """One student's Leitner box for one flashcard (see app/ml/leitner.py). Reviews do not change mastery."""
+
+    __tablename__ = "flashcard_reviews"
+    __table_args__ = (UniqueConstraint("user_id", "card_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    card_id: Mapped[int] = mapped_column(ForeignKey("flashcards.id", ondelete="CASCADE"), index=True)
+    box: Mapped[int] = mapped_column(Integer)
+    due_on: Mapped[date] = mapped_column(Date)
+    review_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_reviewed_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)

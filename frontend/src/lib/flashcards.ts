@@ -1,4 +1,6 @@
 export interface Flashcard {
+  /** Set on saved cards, so editing a set keeps each card's review schedule. */
+  id?: number;
   term: string;
   definition: string;
 }
@@ -10,11 +12,14 @@ export interface FlashcardSetSummary {
   subject_id: number | null;
   subject_name: string | null;
   card_count: number;
+  due_count: number;
   updated_at: string;
 }
 
 export interface FlashcardSet extends FlashcardSetSummary {
   cards: (Flashcard & { id: number })[];
+  due_card_ids: number[];
+  next_due_on: string | null;
 }
 
 export const MIN_CARDS = 2;

@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from app.cli import cmd_export_logs
 from app.ml import bkt
-from app.models import Topic, User
+from app.models import Question, Topic, User
 from app.services import assessment, content
 from tests.conftest import make_client
 from tests.test_api_flow import answer_payload, finish_diagnostic, first_topic, make_personal_topic
@@ -21,8 +21,12 @@ def mixed_quiz(client, db, topic_id: int) -> dict:
 
 
 def mastery_without(db, topic_id: int, result: dict, question_id: int) -> float:
-    outcomes = [r["correct"] for r in result["results"] if r["question_id"] != question_id]
-    return bkt.trace(outcomes, content.topic_params(db.get(Topic, topic_id)))[-1]
+    kept = [r for r in result["results"] if r["question_id"] != question_id]
+    return bkt.trace(
+        [r["correct"] for r in kept],
+        content.topic_params(db.get(Topic, topic_id)),
+        guesses=[bkt.guess_rate(len(db.get(Question, r["question_id"]).choices)) for r in kept],
+    )[-1]
 
 
 def report(client, question_id: int, reason: str = "wrong_answer") -> dict:

@@ -92,7 +92,7 @@ def submit_answers(
             raise bad_request("invalid_choice", "Selected choice does not exist.")
         correct = answer.chosen_index == question.correct_index
         p_before = p
-        p = bkt.update(p, correct, params)
+        p = bkt.update(p, correct, params, bkt.guess_rate(len(question.choices)))
         db.add(
             Response(
                 user_id=user.id,
@@ -124,17 +124,36 @@ def replay_mastery(db: Session, user: User, topic: Topic) -> TopicMastery:
     db.flush()  # Sessions do not autoflush, and a new or removed report must count.
     mastery = content.get_mastery(db, user, topic)
     mine = (Response.user_id == user.id, Response.topic_id == topic.id)
-    outcomes = db.scalars(
-        select(Response.correct)
+    answered = db.execute(
+        select(Response.correct, Question.choices)
+        .join(Question, Question.id == Response.question_id)
         .where(*mine, Response.question_id.not_in(content.reported_ids(user)))
         .order_by(Response.id)
     ).all()
     took_diagnostic = mastery.diagnostic_done or db.scalar(
         select(Response.id).where(*mine, Response.context == "diagnostic").limit(1)
     ) is not None
-    estimates = bkt.trace(outcomes, content.topic_params(topic))
+    estimates = bkt.trace(
+        [correct for correct, _ in answered],
+        content.topic_params(topic),
+        guesses=[bkt.guess_rate(len(choices)) for _, choices in answered],
+    )
     mastery.p_mastery = estimates[-1] if estimates else topic.p_l0
     mastery.response_count = len(estimates)
     # With no answers left, the starting quiz opens again.
     mastery.diagnostic_done = bool(estimates) and took_diagnostic
     return mastery
+
+
+def recalc_all_mastery(db: Session) -> list[tuple[float, float]]:
+    """Replay every student's mastery from their stored answers with the current BKT rules.
+
+    Returns (before, after) per student and topic. The answer log (mastery_before/after on each response)
+    keeps the values shown at the time. The caller commits or rolls back.
+    """
+    changes: list[tuple[float, float]] = []
+    for row in db.scalars(select(TopicMastery).order_by(TopicMastery.id)).all():
+        before = row.p_mastery
+        replay_mastery(db, db.get(User, row.user_id), db.get(Topic, row.topic_id))
+        changes.append((before, row.p_mastery))
+    return changes

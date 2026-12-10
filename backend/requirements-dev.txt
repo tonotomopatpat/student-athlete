@@ -1,5 +1,6 @@
+# Exact versions the app and its tests run with. To upgrade: change a version, reinstall, run the tests.
 -r requirements.txt
-pytest
-httpx
-ruff
-pip-audit
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.6
+pip-audit==2.10.1

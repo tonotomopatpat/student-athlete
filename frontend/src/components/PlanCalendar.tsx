@@ -85,7 +85,7 @@ export function WeekGrid({ days, studyWindow, showHead = true, onAdd, onOpen }: 
 
   return (
     <div className="overflow-hidden rounded-lg border border-line bg-surface">
-      <div ref={scroller} className="max-h-[70dvh] overflow-y-auto overscroll-contain">
+      <div ref={scroller} tabIndex={0} role="region" aria-label="Week calendar" className="max-h-[70dvh] overflow-y-auto overscroll-contain">
         <div className="sticky top-0 z-20 bg-surface">
           {showHead && (
             <div className="grid border-b border-line" style={columns}>

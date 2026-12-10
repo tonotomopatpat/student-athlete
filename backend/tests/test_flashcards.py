@@ -1,3 +1,5 @@
+from datetime import date, datetime, time
+
 from fastapi.testclient import TestClient
 
 from tests.conftest import make_client
@@ -78,3 +80,73 @@ def test_categories_are_open_and_reuse_existing_spelling(client, student):
 
 def test_sample_subjects_have_a_category(client, student, samples):
     assert {subject["category"] for subject in client.get("/api/subjects").json()} == {"General Education"}
+
+
+def _at(monkeypatch, day: date | int) -> None:
+    """Pretend it is noon on that day (a plain number means that day of December 2026)."""
+    when = date(2026, 12, day) if isinstance(day, int) else day
+    monkeypatch.setattr("app.api.flashcards.now_local", lambda: datetime.combine(when, time(12)))
+
+
+def _review(client: TestClient, set_id: int, card_id: int, knew: bool) -> dict:
+    response = client.post(f"/api/flashcard-sets/{set_id}/cards/{card_id}/review", json={"knew": knew})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_new_cards_are_due_and_a_known_card_waits(client, student, monkeypatch):
+    _at(monkeypatch, 10)
+    created = _create(client, cards=_cards(3))
+    first, second, _ = (card["id"] for card in created["cards"])
+    assert created["due_count"] == 3 and created["next_due_on"] is None
+
+    assert _review(client, created["id"], first, knew=True) == {"card_id": first, "box": 2, "due_on": "2026-12-12"}
+    assert _review(client, created["id"], second, knew=False)["due_on"] == "2026-12-11"
+    detail = client.get(f"/api/flashcard-sets/{created['id']}").json()
+    assert detail["due_count"] == 1 and detail["next_due_on"] == "2026-12-11"
+    assert client.get("/api/flashcard-sets").json()[0]["due_count"] == 1
+
+    _at(monkeypatch, 11)
+    assert client.get(f"/api/flashcard-sets/{created['id']}").json()["due_card_ids"] == [second, created["cards"][2]["id"]]
+    _at(monkeypatch, 12)
+    assert client.get(f"/api/flashcard-sets/{created['id']}").json()["due_count"] == 3
+
+
+def test_a_card_known_each_time_comes_back_later_each_time(client, student, monkeypatch):
+    created = _create(client)
+    card = created["cards"][0]["id"]
+    waits = []
+    day = date(2026, 12, 1)
+    for _ in range(5):
+        _at(monkeypatch, day)
+        due = date.fromisoformat(_review(client, created["id"], card, knew=True)["due_on"])
+        waits.append((due - day).days)
+        day = due
+    assert waits == [2, 4, 8, 16, 16]
+
+
+def test_editing_a_set_keeps_the_schedule_of_cards_it_keeps(client, student, monkeypatch):
+    _at(monkeypatch, 10)
+    created = _create(client, cards=_cards(3))
+    kept, removed, _ = (card["id"] for card in created["cards"])
+    _review(client, created["id"], kept, knew=True)
+    _review(client, created["id"], removed, knew=True)
+
+    updated = client.put(
+        f"/api/flashcard-sets/{created['id']}",
+        json={"title": "Anatomy", "cards": [
+            {"id": kept, "term": "Term 1 (edited)", "definition": "Definition 1"},
+            {"term": "New", "definition": "Card"},
+        ]},
+    ).json()
+    assert updated["cards"][0]["id"] == kept
+    assert updated["due_card_ids"] == [updated["cards"][1]["id"]]
+
+
+def test_reviews_are_limited_to_your_own_cards(client, student):
+    created = _create(client)
+    card = created["cards"][0]["id"]
+    other = make_client("other@example.com")
+    assert other.post(f"/api/flashcard-sets/{created['id']}/cards/{card}/review", json={"knew": True}).status_code == 404
+    second = _create(client, title="Other set")
+    assert client.post(f"/api/flashcard-sets/{second['id']}/cards/{card}/review", json={"knew": True}).status_code == 404

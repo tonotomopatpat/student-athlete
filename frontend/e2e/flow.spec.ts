@@ -113,7 +113,7 @@ test.describe("mobile", () => {
     await register(page, "Pedro Reyes");
     const nav = page.getByRole("navigation", { name: "Main" });
     await expect(nav.getByRole("link")).toHaveCount(5);
-    for (const label of ["Learn", "Plan", "Progress", "Me", "Today"]) {
+    for (const label of ["Study", "Subjects", "Flashcards", "Plan", "Today"]) {
       await nav.getByRole("link", { name: label }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
