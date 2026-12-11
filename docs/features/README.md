@@ -9,10 +9,10 @@ The question generator and its training are not covered here (see [learned-gener
 | 1 | [Report a wrong question](01-report-question.md) | M | yes |
 | 2 | [Edit subjects and topics](02-edit-subjects-topics.md) | S | no |
 | 3 | [Recommender check](03-recommender-check.md) | M | only if the policy changes |
-| 3b | [Team role](03b-team-role.md) (needed by 4, 5, 6) | S | yes |
+| 3b | [Team role](03b-team-role.md) (needed by 4, 5) | S | yes |
 | 4 | [Request a subject or topic](04-request-subject-topic.md) | S | yes |
 | 5 | [Announcements and news](05-announcements-news.md) | M | yes |
-| 6 | [Study guides](06-study-guides.md) | M | yes |
+| 6 | ~~Study guides~~ (dropped Dec 11, 2026: students upload their own class material instead) | - | - |
 | 7 | [Study groups](07-study-groups.md) | L | yes |
 | 8 | [Guess rate by number of choices](08-guess-rate-by-choices.md) | S | no |
 | 9 | [Flashcard review schedule](09-flashcard-review-schedule.md) | M | yes |
