@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from "../components/Icons";
 import { DayStrip, WeekGrid, useMediaQuery } from "../components/PlanCalendar";
 import { DayList, KIND_ICON, TrialLegend, TrialMonth, dayTitle } from "../components/PlanMonth";
 import { LEGEND } from "../components/tones";
@@ -128,22 +128,26 @@ function Deadlines() {
           ) : (
             <ul className="divide-y divide-line border-y border-line">
               {items.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <li key={r.id} className="flex items-center justify-between gap-2 py-2">
                   <label className="flex min-h-11 min-w-0 items-center gap-3">
-                    <input type="checkbox" className="size-5 accent-ink" checked={r.done} onChange={() => toggle.mutate(r)} />
-                    <span className={r.done ? "text-ink-soft line-through" : "font-semibold"}>
-                      {r.title} <span className="font-normal text-ink-soft">· {formatDateTime(r.due_at)}</span>
+                    <input type="checkbox" className="size-5 shrink-0 accent-ink" checked={r.done} onChange={() => toggle.mutate(r)} />
+                    <span className="min-w-0">
+                      <span className={`block truncate ${r.done ? "text-ink-soft line-through" : "font-semibold"}`}>{r.title}</span>
+                      <span className="block text-sm text-ink-soft">{formatDateTime(r.due_at)}</span>
                     </span>
                   </label>
-                  <Button
-                    variant="ghost"
+                  {/* A quiet icon on the same line instead of a crimson word (feature 15 follow-up). */}
+                  <button
+                    type="button"
                     aria-label={`Delete ${r.title}`}
+                    title="Delete"
                     onClick={() => {
                       if (window.confirm(`Delete "${r.title}"?`)) remove.mutate(r.id);
                     }}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-muted hover:text-ink"
                   >
-                    Delete
-                  </Button>
+                    <TrashIcon className="h-5 w-5" />
+                  </button>
                 </li>
               ))}
             </ul>

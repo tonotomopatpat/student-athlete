@@ -22,6 +22,7 @@ The question generator and its training are not covered here (see [learned-gener
 | 13 | [PySports look: rollout to the whole app](13-pysports-rollout.md) | L | no |
 | 14 | [Week load chart on Progress](14-week-load-chart.md) | S | no |
 | 15 | [UI polish: layout, spacing and positioning](15-ui-polish.md) | M | no |
+| 16 | [Accounts: forgot password, delete, download my data](16-accounts.md) (roadmap Phase 9) | M | yes |
 
 Size: S is small, M is medium, L is large.
 

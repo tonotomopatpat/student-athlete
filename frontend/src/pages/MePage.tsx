@@ -51,33 +51,44 @@ function SettingsForm({ user }: { user: User }) {
   };
   const reminderOptions = REMINDER_OPTIONS.includes(user.reminder_minutes) ? REMINDER_OPTIONS : [...REMINDER_OPTIONS, user.reminder_minutes].sort((a, b) => a - b);
   return (
-    <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-      <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
-      <TextInput label="Sport" value={sport} onChange={(e) => setSport(e.target.value)} maxLength={80} />
-      {/* Side by side on phones too (feature 15). */}
-      <div className="grid grid-cols-2 gap-3 sm:contents">
-        <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
-        <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
-      </div>
-      <TextInput
-        label="Gap around commitments (minutes)"
-        hint="Study sessions keep this much distance from classes, training and games."
-        type="number"
-        min={0}
-        max={120}
-        step={5}
-        value={buffer}
-        onChange={(e) => setBuffer(e.target.value)}
-        required
-      />
-      <SelectInput label="Remind me before a session" value={reminder} onChange={(e) => setReminder(e.target.value)}>
-        {reminderOptions.map((minutes) => (
-          <option key={minutes} value={minutes}>
-            {minutes} minutes before
-          </option>
-        ))}
-      </SelectInput>
-      <div className="space-y-3 sm:col-span-2">
+    // Two labelled groups instead of one long column of fields (feature 15 follow-up).
+    <form onSubmit={submit} className="space-y-6">
+      <fieldset>
+        <legend className="mb-3 font-semibold">You</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
+          <TextInput label="Sport" value={sport} onChange={(e) => setSport(e.target.value)} maxLength={80} />
+        </div>
+      </fieldset>
+      <fieldset className="border-t border-line pt-5">
+        <legend className="float-left mb-3 w-full font-semibold">Study hours</legend>
+        <div className="clear-left grid gap-4 sm:grid-cols-2">
+          {/* Side by side on phones too (feature 15). */}
+          <div className="grid grid-cols-2 gap-3 sm:contents">
+            <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
+            <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
+          </div>
+          <TextInput
+            label="Gap around commitments (minutes)"
+            hint="Study sessions keep this much distance from classes, training and games."
+            type="number"
+            min={0}
+            max={120}
+            step={5}
+            value={buffer}
+            onChange={(e) => setBuffer(e.target.value)}
+            required
+          />
+          <SelectInput label="Remind me before a session" value={reminder} onChange={(e) => setReminder(e.target.value)}>
+            {reminderOptions.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {minutes} minutes before
+              </option>
+            ))}
+          </SelectInput>
+        </div>
+      </fieldset>
+      <div className="space-y-3">
         <FormError message={error} />
         <Button type="submit" loading={save.isPending}>
           Save settings
