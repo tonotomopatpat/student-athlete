@@ -15,6 +15,7 @@ import { PlanPage } from "./pages/PlanPage";
 import { ProgressPage } from "./pages/ProgressPage";
 import { StudyPage } from "./pages/StudyPage";
 import { SubjectPage } from "./pages/SubjectPage";
+import { TeamPage } from "./pages/TeamPage";
 import { TodayPage } from "./pages/TodayPage";
 import { TopicPage } from "./pages/TopicPage";
 
@@ -41,6 +42,7 @@ export default function App() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/me" element={<MePage />} />
+          <Route path="/team" element={<TeamPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/today" replace />} />

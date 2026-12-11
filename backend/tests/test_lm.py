@@ -2,9 +2,9 @@ import json
 import random
 import string
 
-import numpy as np
 import pytest
 
+np = pytest.importorskip("numpy")
 torch = pytest.importorskip("torch")
 pytest.importorskip("sentencepiece")
 pytest.importorskip("pyarrow")

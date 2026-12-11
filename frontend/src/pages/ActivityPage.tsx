@@ -22,7 +22,7 @@ function Materials({ items }: { items: ActivityStart["materials"] }) {
     return <EmptyState title="No materials for this topic">You can add notes or files on the topic page. You can still answer the questions.</EmptyState>;
   }
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
       {items.map((material) => (
         <li key={material.id} className="space-y-1 py-3">
           <Chip>{material.kind}</Chip>

@@ -94,7 +94,7 @@ function SingleForm({ topicId, onDone }: { topicId: number; onDone: () => void }
             <span className="font-medium text-ink-soft">{LETTERS[index]}</span>
             <input
               aria-label={`Choice ${LETTERS[index]}`}
-              className="min-h-11 w-full border border-line bg-surface px-3"
+              className="min-h-11 w-full rounded-lg border border-line bg-muted px-3"
               value={choice}
               maxLength={300}
               onChange={(e) => setChoices(choices.map((c, i) => (i === index ? e.target.value : c)))}
@@ -114,7 +114,7 @@ function SingleForm({ topicId, onDone }: { topicId: number; onDone: () => void }
 function ImportResult({ result }: { result: BulkResult | null }) {
   if (!result || result.errors.length === 0) return null;
   return (
-    <div role="status" className="rounded-md bg-muted px-3 py-2 text-sm">
+    <div role="status" className="rounded-lg bg-muted px-3 py-2 text-sm">
       <p className="font-semibold">{result.errors.length} skipped:</p>
       <ul className="list-disc pl-5">
         {result.errors.slice(0, 8).map((message) => (
@@ -222,7 +222,7 @@ function AddDialog({ topicId, open, onClose }: { topicId: number; open: boolean;
           <option value="paste">Paste several</option>
           <option value="csv">Upload CSV</option>
         </SelectInput>
-        <p className="rounded-md bg-muted px-3 py-2 text-sm">
+        <p className="rounded-lg bg-muted px-3 py-2 text-sm">
           Your mastery score is only as good as the answer keys you write. Double-check each correct answer.
         </p>
         {method === "single" && <SingleForm topicId={topicId} onDone={onClose} />}
@@ -250,7 +250,7 @@ function ReportedQuestions({ topicId }: { topicId: number }) {
     <div className="mt-6">
       <h3 className="mb-1 text-base">Reported by you</h3>
       <p className="mb-3 text-sm text-ink-soft">These are not asked or counted. Undo to bring one back.</p>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
         {reported.data.map((item) => (
           <li key={item.question_id} className="flex items-start justify-between gap-3 py-3">
             <div className="min-w-0">
@@ -298,7 +298,7 @@ export function TopicQuestions({ topicId, questionCount }: { topicId: number; qu
           items.length === 0 ? (
             <p className="text-ink-soft">You have not added questions here.</p>
           ) : (
-            <ol className="divide-y divide-line border-y border-line">
+            <ol className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
               {items.map((question) => (
                 <li key={question.id} className="flex items-start justify-between gap-3 py-3">
                   <div className="min-w-0">

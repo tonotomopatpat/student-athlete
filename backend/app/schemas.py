@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, 
 ActivityType = Literal["review_material", "practice", "quiz", "revisit"]
 CommitmentKind = Literal["class", "exam", "training", "competition", "travel", "other"]
 ReportReason = Literal["wrong_answer", "unclear", "not_in_lesson"]
+RequestKind = Literal["subject", "topic"]
+RequestStatus = Literal["open", "planned", "added", "declined"]
 Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 LongText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=4000)]
 Category = Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)]
@@ -66,6 +68,7 @@ class UserOut(ORM):
     study_window_end: int
     buffer_minutes: int
     reminder_minutes: int
+    is_team: bool
 
 
 class SubjectIn(BaseModel):
@@ -250,6 +253,72 @@ class ReportedQuestionOut(BaseModel):
     question_id: int
     text: str
     reason: ReportReason
+
+
+class TeamReportOut(BaseModel):
+    """One reported premade question, with counts only: never who reported it."""
+
+    question_id: int
+    text: str
+    topic_id: int
+    topic_name: str
+    subject_name: str
+    report_count: int
+    reasons: dict[ReportReason, int]
+    notes: list[str]
+    last_reported_at: datetime
+
+
+class ContentRequestIn(BaseModel):
+    kind: RequestKind
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+    subject_id: int | None = None
+
+    @model_validator(mode="after")
+    def topic_has_subject(self) -> "ContentRequestIn":
+        if (self.kind == "topic") != (self.subject_id is not None):
+            raise ValueError("a topic request needs a subject, and a subject request must not have one")
+        return self
+
+
+class RequestSuggestionOut(BaseModel):
+    id: int
+    name: str
+    status: RequestStatus
+    student_count: int
+    mine: bool
+
+
+class ContentRequestOut(BaseModel):
+    """A request with how many students asked; never which ones."""
+
+    id: int
+    kind: RequestKind
+    name: str
+    subject_id: int | None
+    subject_name: str | None
+    status: RequestStatus
+    team_note: str
+    student_count: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class TeamTopicGroupOut(BaseModel):
+    subject_id: int
+    subject_name: str
+    student_count: int
+    requests: list[ContentRequestOut]
+
+
+class TeamRequestsOut(BaseModel):
+    subjects: list[ContentRequestOut]
+    topics: list[TeamTopicGroupOut]
+
+
+class TeamRequestPatch(BaseModel):
+    status: RequestStatus
+    team_note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=500)] = ""
 
 
 class BulkResult(BaseModel):

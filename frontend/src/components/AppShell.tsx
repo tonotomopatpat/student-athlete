@@ -3,8 +3,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, Link, useLocation, useNavigationType } from "react-router-dom";
 import { request } from "../lib/api";
 import { useMe } from "../lib/auth";
-import { Footer } from "./Footer";
-import { NAV } from "./navigation";
+import { navFor } from "./navigation";
 
 function useUnread() {
   return useQuery({
@@ -20,6 +19,7 @@ const topLink = (isActive: boolean) =>
 
 export function AppShell() {
   const me = useMe();
+  const nav = navFor(me.data?.is_team ?? false);
   const unread = useUnread();
   const count = unread.data ?? 0;
   const alerts = count > 0 ? `Alerts (${count})` : "Alerts";
@@ -31,16 +31,16 @@ export function AppShell() {
   }, [pathname, navigationType]);
   return (
     <div className="flex min-h-dvh flex-col bg-page">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:p-3 focus:text-on-accent">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent-fill focus:p-3 focus:text-on-accent">
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-surface">
         <div className="flex h-14 w-full items-center gap-6 px-4 lg:px-12">
-          <Link to="/today" className="font-display text-lg font-semibold">
+          <Link to="/today" className="font-display text-lg">
             Thesis
           </Link>
           <nav aria-label="Main" className="hidden h-full flex-1 items-center lg:flex">
-            {NAV.map(({ to, label }) => (
+            {nav.map(({ to, label }) => (
               <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
                 {label}
               </NavLink>
@@ -53,7 +53,7 @@ export function AppShell() {
             </NavLink>
           </nav>
           <div className="ml-auto flex h-full items-center lg:hidden">
-            {NAV.filter((item) => !item.tab).map(({ to, label }) => (
+            {nav.filter((item) => !item.tab).map(({ to, label }) => (
               <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
                 {label}
               </NavLink>
@@ -68,20 +68,21 @@ export function AppShell() {
         </div>
       </header>
 
-      <main id="main" className="w-full flex-1 px-4 pb-10 pt-6 lg:px-12 lg:pb-16 lg:pt-8">
+      <main id="main" className="w-full flex-1 px-4 pb-40 pt-6 lg:px-12 lg:pb-16 lg:pt-8">
         <Outlet />
       </main>
-      <Footer />
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid auto-cols-fr grid-flow-col border-t border-line bg-page pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {NAV.filter((item) => item.tab).map(({ to, label, icon: ItemIcon }) => (
+        {nav.filter((item) => item.tab).map(({ to, label, icon: ItemIcon }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${isActive ? "font-medium text-accent" : "text-ink-soft"}`
+              `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ${
+                isActive ? "font-semibold text-accent" : "text-ink-soft"
+              }`
             }
           >
             <ItemIcon className="h-5 w-5" />

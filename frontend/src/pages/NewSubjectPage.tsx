@@ -49,7 +49,7 @@ function StepBar({ step }: { step: Step }) {
           >
             <span
               className={`num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                state === "current" ? "bg-accent text-on-accent" : state === "done" ? "bg-ink text-surface" : "border border-line"
+                state === "current" ? "bg-accent-fill text-on-accent" : state === "done" ? "bg-ink text-surface" : "border border-line"
               }`}
             >
               {state === "done" ? <CheckIcon className="h-3.5 w-3.5" /> : number}
@@ -128,7 +128,7 @@ function TopicEditor({ topics, onChange }: { topics: DraftTopic[]; onChange: (ne
                 insertAfter(index, [""]);
               }}
               onPaste={(event) => paste(event, index)}
-              className="min-h-11 min-w-0 flex-1 rounded-md border border-line bg-surface px-3 py-2 text-ink"
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-muted px-3 py-2 text-ink"
             />
             <button
               type="button"
@@ -257,12 +257,12 @@ export function NewSubjectPage() {
             Subjects
           </Link>
         </nav>
-        <h1 className="font-display text-3xl lg:text-4xl">New subject</h1>
+        <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">New subject</h1>
       </PageBand>
 
       <StepBar step={step} />
 
-      <div className="max-w-2xl rounded-lg border border-line bg-surface p-4 lg:p-6">
+      <div className="max-w-2xl rounded-xl bg-surface p-4 lg:p-6">
         {step === 1 && (
           <form onSubmit={nextFromBasics} className="space-y-4">
             <h2 ref={heading} tabIndex={-1} className="text-xl">

@@ -1,17 +1,30 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { averageMastery, subjectColor } from "../components/CourseCard";
+import { averageMastery, subjectColor } from "../lib/subjects";
 import { topicAction } from "../components/CourseLayout";
-import { Panel, Surface } from "../components/Layout";
-import { PageBand } from "../components/PageBand";
-import { Timeline } from "../components/Timeline";
+import { DayList, dayTitle } from "../components/PlanMonth";
 import { useSubjectColor } from "../components/useSubjectColor";
-import { ACTIVITY_LABEL, Button, FormError, LinkButton, Mastery, QueryBoundary, errorMessage, subjectVar, useInvalidate } from "../components/ui";
-import { buildAgenda, summarizeDay } from "../lib/agenda";
+import {
+  ACTIVITY_LABEL,
+  Button,
+  FormError,
+  LinkButton,
+  Mastery,
+  PageHeader,
+  Pill,
+  QueryBoundary,
+  Row,
+  Tile,
+  buttonClass,
+  errorMessage,
+  subjectVar,
+  useInvalidate,
+} from "../components/ui";
+import { buildAgenda, type AgendaItem } from "../lib/agenda";
 import { post, request, type Recommendation, type Schedule, type SubjectDetail, type Topic } from "../lib/api";
 import { splitTopics } from "../lib/topics";
-import { formatDateTime, formatDay, startOfDay, toNaiveIso } from "../lib/time";
+import { addDays, formatDateTime, formatTime, startOfDay, toNaiveIso } from "../lib/time";
 
 function StudyNext({ recommendation }: { recommendation: Recommendation | null }) {
   const invalidate = useInvalidate();
@@ -40,7 +53,7 @@ function StudyNext({ recommendation }: { recommendation: Recommendation | null }
 
   if (!recommendation) {
     return (
-      <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
+      <div className="space-y-3">
         {skipped ? (
           <p ref={skippedMessage} tabIndex={-1} role="status">
             {skipped}
@@ -56,38 +69,39 @@ function StudyNext({ recommendation }: { recommendation: Recommendation | null }
     );
   }
 
+  const color = colorOf({ topicId: recommendation.topic_id });
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="px-4 py-3 text-white" style={{ backgroundColor: colorOf({ topicId: recommendation.topic_id }) ?? "#3b4252" }}>
-        <p className="text-xl font-semibold leading-snug">{recommendation.topic_name}</p>
-        <p className="text-sm">{recommendation.subject_name}</p>
+    <div className="space-y-4">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-xl font-bold leading-snug [font-stretch:100%]">
+          <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(color ?? "#3b4252")} />
+          <span className="min-w-0">{recommendation.topic_name}</span>
+        </p>
+        <p className="text-sm text-ink-soft">{recommendation.subject_name}</p>
       </div>
-      <div className="space-y-3 p-4">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-ink-soft">Activity</dt>
-          <dd>
-            {ACTIVITY_LABEL[recommendation.activity_type]}, <span className="num">{recommendation.duration_minutes} min</span>
-          </dd>
-          <dt className="text-ink-soft">When</dt>
-          <dd role="status">{recommendation.start_at ? formatDateTime(recommendation.start_at) : "No free slot yet"}</dd>
-          <dt className="text-ink-soft">Why</dt>
-          <dd>
-            {recommendation.reason}
-          </dd>
-        </dl>
-        <FormError message={error} />
-        <div className="flex flex-wrap gap-2">
-          <LinkButton to={`/activity/${recommendation.id}`}>{recommendation.status === "started" ? "Continue" : "Start"}</LinkButton>
-          <Button variant="secondary" loading={skip.isPending} onClick={() => { setError(null); skip.mutate(recommendation); }}>
-            Not now
-          </Button>
-        </div>
+      <div className="flex flex-wrap gap-2">
+        <Pill>{ACTIVITY_LABEL[recommendation.activity_type]}</Pill>
+        <Pill>{recommendation.duration_minutes} min</Pill>
+        <Pill soft>
+          <span role="status">{recommendation.start_at ? formatDateTime(recommendation.start_at) : "No free slot yet"}</span>
+        </Pill>
+      </div>
+      <p className="text-sm">
+        <span className="font-semibold">Why: </span>
+        {recommendation.reason}
+      </p>
+      <FormError message={error} />
+      <div className="flex flex-wrap gap-2">
+        <LinkButton to={`/activity/${recommendation.id}`}>{recommendation.status === "started" ? "Continue" : "Start"}</LinkButton>
+        <Button variant="secondary" loading={skip.isPending} onClick={() => { setError(null); skip.mutate(recommendation); }}>
+          Not now
+        </Button>
       </div>
     </div>
   );
 }
 
-const rowLink = "inline-flex min-h-11 items-center hover:underline";
+const smallButton = buttonClass("secondary", "px-3 text-sm");
 
 function TopicRows({ topics, showMastery }: { topics: Topic[]; showMastery: boolean }) {
   return (
@@ -95,20 +109,31 @@ function TopicRows({ topics, showMastery }: { topics: Topic[]; showMastery: bool
       {topics.map((topic) => {
         const action = topicAction(topic);
         return (
-          <li key={topic.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-1 sm:grid-cols-[minmax(0,1fr)_14rem_6rem]">
-            <div className="min-w-0">
-              <Link to={`/learn/topics/${topic.id}`} className={`${rowLink} gap-3 font-medium`}>
-                <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(topic.subject_id))} />
-                {topic.name}
-              </Link>
-              <p className="truncate text-sm text-ink-soft">{topic.subject_name}</p>
-            </div>
-            <div className="col-start-1 row-start-2 sm:col-start-2 sm:row-start-1">
-              {showMastery && <Mastery value={topic.mastery} label={`${topic.name} mastery`} color={subjectColor(topic.subject_id)} />}
-            </div>
-            <Link to={action.to} className={`${rowLink} col-start-2 row-start-1 justify-self-end text-sm font-medium text-accent sm:col-start-3`}>
-              {action.label}
-            </Link>
+          <li key={topic.id}>
+            <Row
+              flat
+              title={
+                <>
+                  <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(topic.subject_id))} />
+                  <Link to={`/learn/topics/${topic.id}`} className="min-w-0 truncate hover:underline">
+                    {topic.name}
+                  </Link>
+                </>
+              }
+              sub={topic.subject_name}
+              pills={
+                showMastery && (
+                  <span className="w-56 max-w-full">
+                    <Mastery value={topic.mastery} label={`${topic.name} mastery`} color={subjectColor(topic.subject_id)} />
+                  </span>
+                )
+              }
+              action={
+                <Link to={action.to} className={smallButton}>
+                  {action.label}
+                </Link>
+              }
+            />
           </li>
         );
       })}
@@ -116,19 +141,18 @@ function TopicRows({ topics, showMastery }: { topics: Topic[]; showMastery: bool
   );
 }
 
-const panelLink = `${rowLink} text-sm text-accent`;
+const tileLink = "inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline";
 
 function Topics({ subjects }: { subjects: SubjectDetail[] }) {
   const { weakest, unquizzed } = splitTopics(subjects);
   const more = unquizzed.length - 3;
   return (
     <>
-      <Panel
+      <Tile
         id="weak-heading"
         title="Weakest topics"
-        flush
         action={
-          <Link to="/progress" className={panelLink}>
+          <Link to="/progress" className={tileLink}>
             All progress
           </Link>
         }
@@ -136,18 +160,23 @@ function Topics({ subjects }: { subjects: SubjectDetail[] }) {
         {weakest.length > 0 ? (
           <TopicRows topics={weakest.slice(0, 5)} showMastery />
         ) : (
-          <p className="py-3 text-ink-soft">{unquizzed.length > 0 ? "No quiz results to rank yet." : "No weak topics."}</p>
+          <p className="text-ink-soft">{unquizzed.length > 0 ? "No quiz results to rank yet." : "No weak topics."}</p>
         )}
-      </Panel>
+      </Tile>
       {unquizzed.length > 0 && (
-        <Panel id="unquizzed-heading" title="Not quizzed yet" flush>
+        <Tile
+          id="unquizzed-heading"
+          title="Not quizzed yet"
+          action={
+            more > 0 && (
+              <Link to="/study" className={tileLink}>
+                {more} more on Study
+              </Link>
+            )
+          }
+        >
           <TopicRows topics={unquizzed.slice(0, 3)} showMastery={false} />
-          {more > 0 && (
-            <Link to="/study" className={`${panelLink} border-t border-line`}>
-              {more} more on Study
-            </Link>
-          )}
-        </Panel>
+        </Tile>
       )}
     </>
   );
@@ -155,41 +184,70 @@ function Topics({ subjects }: { subjects: SubjectDetail[] }) {
 
 function SubjectRows({ subjects }: { subjects: SubjectDetail[] }) {
   return (
-    <Panel
+    <Tile
       id="subjects-heading"
       title="Your subjects"
-      flush
       action={
-        <Link to="/study" className={panelLink}>
+        <Link to="/study" className={tileLink}>
           Open Study
         </Link>
       }
     >
       <ul className="divide-y divide-line">
-        {subjects.map((subject) => (
-          <li key={subject.id} className="grid items-center gap-x-4 py-1 pb-2 sm:grid-cols-[minmax(0,1fr)_9rem_14rem] sm:pb-1">
-            <Link to={`/learn/subjects/${subject.id}`} className={`${rowLink} gap-3 font-medium`}>
-              <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(subject.id))} />
-              {subject.name}
-            </Link>
-            {subject.topics.length === 0 ? (
-              <p className="text-sm text-ink-soft">No topics yet</p>
-            ) : (
-              <>
-                <p className="num text-sm text-ink-soft">
-                  {subject.topics.filter((topic) => topic.diagnostic_done).length} of {subject.topics.length} quizzed
-                </p>
-                <Mastery
-                  value={averageMastery(subject)}
-                  label={`${subject.name} average mastery of quizzed topics`}
-                  color={subjectColor(subject.id)}
-                />
-              </>
-            )}
-          </li>
-        ))}
+        {subjects.map((subject) => {
+          const quizzed = subject.topics.filter((topic) => topic.diagnostic_done).length;
+          return (
+            <li key={subject.id}>
+              <Row
+                flat
+                to={`/learn/subjects/${subject.id}`}
+                title={
+                  <>
+                    <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(subject.id))} />
+                    <span className="min-w-0 truncate">{subject.name}</span>
+                  </>
+                }
+                sub={subject.topics.length === 0 ? "No topics yet" : `${quizzed} of ${subject.topics.length} quizzed`}
+                pills={
+                  subject.topics.length > 0 && (
+                    <span className="w-56 max-w-full">
+                      <Mastery
+                        value={averageMastery(subject)}
+                        label={`${subject.name} average mastery of quizzed topics`}
+                        color={subjectColor(subject.id)}
+                      />
+                    </span>
+                  )
+                }
+              />
+            </li>
+          );
+        })}
       </ul>
-    </Panel>
+    </Tile>
+  );
+}
+
+const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+
+/** Pills under the date: what today holds, by kind. */
+function DayPills({ items }: { items: AgendaItem[] }) {
+  const commitments = items.filter((item) => item.kind === "commitment");
+  const count = (kind: string) => commitments.filter((item) => item.commitmentKind === kind).length;
+  const next = items.find((item) => item.kind !== "due" && item.start >= toNaiveIso(new Date()));
+  const parts = [
+    count("class") ? `${count("class")} class${count("class") === 1 ? "" : "es"}` : "",
+    count("training") ? `${count("training")} training` : "",
+    count("competition") ? plural(count("competition"), "game") : "",
+    count("exam") ? plural(count("exam"), "exam") : "",
+    items.some((item) => item.kind === "session") ? plural(items.filter((item) => item.kind === "session").length, "study block") : "",
+    items.some((item) => item.kind === "due") ? plural(items.filter((item) => item.kind === "due").length, "deadline") : "",
+  ].filter(Boolean);
+  return (
+    <div className="flex min-h-7 flex-wrap gap-2">
+      {parts.length === 0 ? <Pill soft>Nothing scheduled</Pill> : parts.map((part) => <Pill key={part}>{part}</Pill>)}
+      {next && <Pill soft>Next at {formatTime(next.start)}</Pill>}
+    </div>
   );
 }
 
@@ -203,63 +261,69 @@ export function TodayPage() {
   });
   const schedule = useQuery({
     queryKey: ["schedule", "today", toNaiveIso(from)],
-    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(new Date(from.getTime() + 2 * 86_400_000))}`),
+    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(addDays(from, 2))}`),
   });
 
-  const todayItems = schedule.data ? buildAgenda(schedule.data, from, 1)[0].items : null;
+  const agenda = schedule.data ? buildAgenda(schedule.data, from, 2) : null;
 
   return (
     <div>
-      <PageBand compact>
-        <h1 className="font-display text-2xl lg:text-4xl">{formatDay(now, "long")}</h1>
-        <p className="num mt-1 min-h-6 text-ink-soft">{todayItems && summarizeDay(todayItems)}</p>
-      </PageBand>
+      <PageHeader
+        title={dayTitle(now)}
+        below={agenda && <DayPills items={agenda[0].items} />}
+        action={
+          <LinkButton to="/plan" variant="secondary">
+            Open Plan
+          </LinkButton>
+        }
+      />
 
-      <Surface>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
-          <section aria-labelledby="next-heading" className="lg:col-start-2 lg:row-start-1">
-            <h2 id="next-heading" className="mb-3 text-lg">
-              Study next
-            </h2>
-            <QueryBoundary query={overview}>
-              {(subjects) =>
-                subjects.length === 0 ? (
-                  <div className="space-y-3 rounded-lg border border-line bg-surface p-4">
-                    <p className="text-ink-soft">You are not enrolled in any subject.</p>
-                    <LinkButton to="/learn">Choose subjects</LinkButton>
-                  </div>
-                ) : (
-                  <QueryBoundary query={current}>{(recommendation) => <StudyNext recommendation={recommendation} />}</QueryBoundary>
-                )
-              }
-            </QueryBoundary>
-          </section>
-
-          <Panel
-            id="schedule-heading"
-            title="Schedule"
-            className="lg:col-start-1 lg:row-start-1"
-            action={
-              <Link to="/plan" className={panelLink}>
-                Edit classes and training
-              </Link>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
+        <Tile id="next-heading" title="Study next" outlined className="lg:col-start-2 lg:row-start-1">
+          <QueryBoundary query={overview}>
+            {(subjects) =>
+              subjects.length === 0 ? (
+                <div className="space-y-3">
+                  <p className="text-ink-soft">You are not enrolled in any subject.</p>
+                  <LinkButton to="/learn">Choose subjects</LinkButton>
+                </div>
+              ) : (
+                <QueryBoundary query={current}>{(recommendation) => <StudyNext recommendation={recommendation} />}</QueryBoundary>
+              )
             }
-          >
-            <QueryBoundary query={schedule}>{(data) => <Timeline days={buildAgenda(data, from, 2)} />}</QueryBoundary>
-          </Panel>
-        </div>
+          </QueryBoundary>
+        </Tile>
 
-        <QueryBoundary query={overview}>
-          {(subjects) =>
-            subjects.length > 0 && (
-              <div className="mt-6 space-y-6">
-                <Topics subjects={subjects} />
-                <SubjectRows subjects={subjects} />
-              </div>
-            )
-          }
-        </QueryBoundary>
-      </Surface>
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
+          <QueryBoundary query={schedule}>
+            {(data) => {
+              const [today, tomorrow] = buildAgenda(data, from, 2);
+              return (
+                <>
+                  <DayList
+                    title="Schedule"
+                    headingId="today-heading"
+                    items={today.items}
+                    empty="Nothing scheduled today. Add your classes and training in Plan."
+                  />
+                  <DayList title="Tomorrow" headingId="tomorrow-heading" items={tomorrow.items} empty="Nothing scheduled tomorrow." />
+                </>
+              );
+            }}
+          </QueryBoundary>
+        </div>
+      </div>
+
+      <QueryBoundary query={overview}>
+        {(subjects) =>
+          subjects.length > 0 && (
+            <div className="mt-8 space-y-6">
+              <Topics subjects={subjects} />
+              <SubjectRows subjects={subjects} />
+            </div>
+          )
+        }
+      </QueryBoundary>
     </div>
   );
 }

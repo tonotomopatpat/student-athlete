@@ -10,6 +10,7 @@ export interface User {
   study_window_end: number;
   buffer_minutes: number;
   reminder_minutes: number;
+  is_team: boolean;
 }
 
 export interface Subject {
@@ -117,6 +118,19 @@ export interface SubmitResult {
 }
 
 export type ReportReason = "wrong_answer" | "unclear" | "not_in_lesson";
+
+/** One reported premade question as the team sees it: counts only, never who reported it. */
+export interface TeamReport {
+  question_id: number;
+  text: string;
+  topic_id: number;
+  topic_name: string;
+  subject_name: string;
+  report_count: number;
+  reasons: Record<ReportReason, number>;
+  notes: string[];
+  last_reported_at: string;
+}
 
 export interface ReportResult {
   question_id: number;

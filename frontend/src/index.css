@@ -21,6 +21,12 @@
   --color-accent-hover: #8d1729;
   --color-accent-soft: #f7e4e7;
   --color-on-accent: #ffffff;
+  /* Solid buttons, switch pills and badges: white text sits on these. */
+  --color-accent-fill: #a51c30;
+  --color-accent-fill-hover: #8d1729;
+  /* Calendar marks: study block placed (dot), deadline due (corner flag). */
+  --color-mark-study: #1f9d55;
+  --color-mark-due: #f0b400;
   --color-ok: #1a7f4b;
   --color-ok-soft: #e3f3ea;
   --color-danger: #b42318;
@@ -45,16 +51,21 @@
 
 /* Dark theme: same names, so every utility follows. Set by lib/theme.ts (and index.html before first paint). */
 :root[data-theme="dark"] {
-  --color-page: #151619;
-  --color-surface: #1e2024;
-  --color-muted: #2a2d32;
-  --color-ink: #ece8e1;
-  --color-ink-soft: #a9a49c;
-  --color-line: #34373d;
-  --color-accent: #e8667a;
-  --color-accent-hover: #f08a9a;
-  --color-accent-soft: #3a1f25;
-  --color-on-accent: #1b0d10;
+  /* PySports look (feature 13): near-black page, dark-gray tiles, lighter gray raised; borders rare. */
+  --color-page: #060607;
+  --color-surface: #16171b;
+  --color-muted: #23252b;
+  --color-ink: #f4f4f5;
+  --color-ink-soft: #9c9da5;
+  --color-line: #26282d;
+  --color-accent: #ff5c72;
+  --color-accent-hover: #ff8193;
+  --color-accent-soft: #3a1820;
+  --color-on-accent: #ffffff;
+  --color-accent-fill: #d92d47;
+  --color-accent-fill-hover: #c0233b;
+  --color-mark-study: #34c759;
+  --color-mark-due: #ffcc00;
   --color-ok: #6fcf9b;
   --color-ok-soft: #183126;
   --color-danger: #f28b82;
@@ -74,10 +85,11 @@
   color-scheme: dark;
 }
 
-/* Headings, day numbers and times: the narrower cut of the same face. */
+/* Headings and big numbers: heavy, normal width (feature 13). */
 @utility font-display {
-  font-stretch: 82%;
-  letter-spacing: -0.015em;
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 @layer base {
@@ -122,9 +134,9 @@
   h1,
   h2,
   h3 {
-    font-stretch: 82%;
+    font-stretch: 100%;
     letter-spacing: -0.01em;
-    font-weight: 650;
+    font-weight: 700;
     line-height: 1.25;
     margin: 0;
   }

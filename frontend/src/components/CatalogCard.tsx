@@ -2,9 +2,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { del, post, type Subject } from "../lib/api";
-import { shortCode, subjectColor } from "./CourseCard";
-import { BookIcon, CheckIcon } from "./Icons";
-import { Button, buttonClass, errorMessage, useInvalidate, useToast } from "./ui";
+import { shortCode, subjectColor } from "../lib/subjects";
+import { Button, Pill, buttonClass, errorMessage, useInvalidate, useToast } from "./ui";
 
 const cardLink = "inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline";
 
@@ -60,34 +59,30 @@ export function CatalogCard({
   const describedBy = `catalog-${subject.id}`;
   const needsTopics = subject.topic_count === 0 && !subject.is_builtin;
   return (
-    <li className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+    <li className="flex flex-col overflow-hidden rounded-xl bg-surface">
       <Link
         to={to}
         aria-hidden
         tabIndex={-1}
-        className="flex h-12 items-end px-4 pb-2 font-display text-xl font-semibold text-white sm:h-20 sm:pb-3 sm:text-3xl"
+        className="flex h-12 items-end px-4 pb-2 text-xl font-bold text-white sm:h-20 sm:pb-3 sm:text-3xl"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <Heading id={describedBy} className="font-display text-xl leading-snug">
-          <Link to={to} className="text-accent hover:underline">
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <Heading id={describedBy} className="text-xl font-bold leading-snug [font-stretch:100%]">
+          <Link to={to} className="hover:underline">
             {subject.name}
           </Link>
         </Heading>
-        <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <BookIcon className="h-4 w-4 shrink-0" />
-          {subject.category || "No category"}
-          {!subject.is_builtin && " · Your subject"}
+        <p className="flex flex-wrap gap-2">
+          <Pill>{subject.category || "No category"}</Pill>
+          {!subject.is_builtin && <Pill soft>Your subject</Pill>}
+          <Pill soft>{subject.enrolled ? "Enrolled" : "Open to enroll"}</Pill>
         </p>
-        <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <CheckIcon className="h-4 w-4 shrink-0" />
-          {subject.enrolled ? "Enrolled" : "Open to enroll"}
-        </p>
-        {subject.description && <p className="line-clamp-3 text-sm">{subject.description}</p>}
+        {subject.description && <p className="line-clamp-3 text-sm text-ink-soft">{subject.description}</p>}
       </div>
-      <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line px-4 py-2">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pb-3">
         <p className="num text-sm text-ink-soft">
           {subject.topic_count} {subject.topic_count === 1 ? "topic" : "topics"}
         </p>

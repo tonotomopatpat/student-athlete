@@ -46,20 +46,20 @@ export function NotificationsPage() {
           items.length === 0 ? (
             <EmptyState title="No alerts yet">Study reminders and plan changes show up here.</EmptyState>
           ) : (
-            <ul className="divide-y divide-line border-y-2 border-line">
+            <ul className="divide-y divide-line overflow-hidden rounded-xl bg-surface">
               {items.map((n) => (
                 <li key={n.id}>
                   <button
                     type="button"
                     onClick={() => open(n)}
-                    className={`flex min-h-14 w-full items-start gap-3 px-1 py-3 text-left hover:bg-muted ${n.read_at ? "text-ink-soft" : ""}`}
+                    className={`flex min-h-14 w-full items-start gap-3 px-4 py-3.5 text-left hover:bg-muted md:px-5 ${n.read_at ? "text-ink-soft" : ""}`}
                   >
                     <span
                       aria-hidden
-                      className={`mt-2 size-3 shrink-0 ${n.read_at ? "border border-line" : "bg-danger"}`}
+                      className={`mt-1.5 size-3 shrink-0 rounded-full ${n.read_at ? "border border-line" : "bg-accent"}`}
                     />
                     <span className="min-w-0">
-                      <span className="block font-medium leading-tight">
+                      <span className="block font-bold leading-tight">
                         {!n.read_at && <span className="sr-only">Unread: </span>}
                         {n.title}
                       </span>

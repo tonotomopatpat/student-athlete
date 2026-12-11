@@ -17,6 +17,9 @@ The question generator and its training are not covered here (see [learned-gener
 | 8 | [Guess rate by number of choices](08-guess-rate-by-choices.md) | S | no |
 | 9 | [Flashcard review schedule](09-flashcard-review-schedule.md) | M | yes |
 | 10 | [Warmer look, real calendar, add-a-subject steps](10-ui-redesign.md) | L | no |
+| 11 | ~~[Redesign 2](11-ui-redesign-2.md)~~ (discarded Dec 11, 2026) | - | - |
+| 12 | [PySports look: trial on the Plan page](12-pysports-look.md) | M | no |
+| 13 | [PySports look: rollout to the whole app](13-pysports-rollout.md) | L | no |
 
 Size: S is small, M is medium, L is large.
 

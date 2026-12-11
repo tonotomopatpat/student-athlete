@@ -178,7 +178,7 @@ export function TopicMaterials({ subjectId, topicId }: Props) {
           items.length === 0 ? (
             <p className="text-ink-soft">No notes yet.</p>
           ) : (
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
               {items.map((material) => (
                 <MaterialRow key={material.id} material={material} />
               ))}

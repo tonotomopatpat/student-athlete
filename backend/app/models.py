@@ -45,6 +45,8 @@ class User(Base):
     study_window_end: Mapped[int] = mapped_column(Integer, default=22 * 60)
     buffer_minutes: Mapped[int] = mapped_column(Integer, default=15)
     reminder_minutes: Mapped[int] = mapped_column(Integer, default=15)
+    # Developers who handle reports, requests, news and guides. Set only with `python -m app.cli make-team`.
+    is_team: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
 
 
@@ -339,3 +341,35 @@ class FlashcardReview(Base):
     due_on: Mapped[date] = mapped_column(Date)
     review_count: Mapped[int] = mapped_column(Integer, default=0)
     last_reviewed_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+
+
+class ContentRequest(Base):
+    """A premade subject or topic that students asked for. One row per thing, not per student (see the votes)."""
+
+    __tablename__ = "content_requests"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    name: Mapped[str] = mapped_column(String(120))
+    # "subject:<name>" or "topic:<subject id>:<name>", lower case with single spaces. Unique, so the same
+    # request typed with other capitals or spacing joins the existing one.
+    request_key: Mapped[str] = mapped_column(String(160), unique=True)
+    subject_id: Mapped[int | None] = mapped_column(
+        ForeignKey("subjects.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    team_note: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+    updated_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+
+
+class ContentRequestVote(Base):
+    """One student asking for one request. The team only ever sees the count."""
+
+    __tablename__ = "content_request_votes"
+    __table_args__ = (UniqueConstraint("request_id", "user_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("content_requests.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)

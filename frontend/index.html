@@ -13,9 +13,10 @@
       // Same rule as src/lib/theme.ts, run before the first paint so the page never flashes the wrong theme.
       (function () {
         var saved = localStorage.getItem("theme");
-        var dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        // Nothing saved means dark (the default look); "system" follows the device.
+        var dark = saved !== "light" && (saved !== "system" || window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#1e2024");
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#060607");
       })();
     </script>
   </head>

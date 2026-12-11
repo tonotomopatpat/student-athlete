@@ -4,7 +4,6 @@ from fastapi import APIRouter, File, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
-from app.api.catalog import subject_detail
 from app.api.deps import CurrentUser, DbSession
 from app.core.errors import bad_request, conflict
 from app.core.ratelimit import syllabus_limiter
@@ -14,6 +13,7 @@ from app.ingest.syllabus import propose_topics
 from app.models import Subject, Topic
 from app.schemas import SubjectDetailOut, SyllabusConfirmIn, SyllabusPreviewOut
 from app.services import content
+from app.services.catalog import subject_detail
 from app.services.materials import delete_stored_file, store_upload, stored_path
 from app.services.categories import normalize_category
 

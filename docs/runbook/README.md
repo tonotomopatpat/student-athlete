@@ -18,6 +18,8 @@ All training commands are `python -m app.lm <command>`, run from `backend/` with
 | [10](10-recommender-experiment.md) | Recommender experiment (simulation) | Mac | about 5 minutes |
 | [11](11-recommender-policy.md) | Switch the app to the chosen recommender (migration 0005) | Mac | seconds |
 | [12](12-app-database-0006.md) | Update the app database (flashcard review schedule) | Mac | seconds |
+| [13](13-app-database-0007.md) | Update the app database (team role) | Mac | seconds |
+| [14](14-app-database-0008.md) | Update the app database (subject and topic requests) | Mac | seconds |
 
 Later cards (fine-tuning, evaluation, freezing) are added when their code is ready.
 

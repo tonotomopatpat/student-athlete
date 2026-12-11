@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { request, type SubjectDetail } from "../lib/api";
 import { findSubjectId, type TopicKey } from "../lib/topics";
-import { subjectColor } from "./CourseCard";
+import { subjectColor } from "../lib/subjects";
 
 /** Course color for a topic in an enrolled subject; undefined when it cannot be told. */
 export function useSubjectColor() {

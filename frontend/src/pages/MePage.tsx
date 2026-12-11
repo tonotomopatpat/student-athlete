@@ -126,12 +126,12 @@ function AppearanceControl() {
   return (
     <fieldset>
       <legend className="sr-only">Theme</legend>
-      <div className="grid grid-cols-3 gap-1 rounded-full border border-line bg-muted p-1">
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
         {THEME_OPTIONS.map((option) => (
           <label
             key={option.value}
             className={`flex min-h-10 cursor-pointer items-center justify-center rounded-full px-2 text-center text-sm font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
-              choice === option.value ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
+              choice === option.value ? "bg-accent-fill text-on-accent" : "text-ink-soft hover:text-ink"
             }`}
           >
             <input
@@ -176,11 +176,11 @@ export function MePage() {
     <div>
       <PageBand compact>
         <div className="flex items-center gap-4">
-          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg font-semibold text-accent">
+          <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent-soft text-lg font-bold text-accent">
             {initials}
           </span>
           <div className="min-w-0">
-            <h1 className="font-display text-2xl lg:text-4xl">{user.name}</h1>
+            <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{user.name}</h1>
             <p className="truncate text-ink-soft">
               {user.email}
               {user.sport && ` · ${user.sport}`}

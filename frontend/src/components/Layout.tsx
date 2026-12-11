@@ -22,14 +22,14 @@ export function Panel({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className={`min-w-0 rounded-lg border border-line bg-surface ${className}`}>
-      <div className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-4">
-        <h2 id={id} className="text-lg">
+    <section aria-labelledby={id} className={`min-w-0 rounded-xl bg-surface ${className}`}>
+      <div className="flex min-h-12 items-center justify-between gap-3 px-4 pt-2 md:px-5">
+        <h2 id={id} className="text-lg font-bold [font-stretch:100%]">
           {title}
         </h2>
         {action}
       </div>
-      <div className={flush ? "px-4" : "p-4"}>{children}</div>
+      <div className={flush ? "px-4 pb-2 md:px-5" : "p-4 md:p-5"}>{children}</div>
     </section>
   );
 }

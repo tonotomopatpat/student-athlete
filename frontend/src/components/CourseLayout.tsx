@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { SubjectDetail, Topic } from "../lib/api";
-import { shortCode, subjectColor } from "./CourseCard";
+import { shortCode, subjectColor } from "../lib/subjects";
 import { subjectVar } from "./ui";
 
 export function topicAction(topic: Topic): { to: string; label: string } {
@@ -58,9 +58,11 @@ function CourseMenu({ subject, activeTopicId }: { subject: SubjectDetail; active
   // The current page is tinted with the course color (hex plus alpha).
   const tint = (active: boolean) => (active ? { backgroundColor: `${color}1f` } : undefined);
   const item = (active: boolean) =>
-    `flex items-start gap-2 rounded px-3 py-2 text-sm ${active ? "font-medium text-ink" : "text-ink-soft hover:bg-muted hover:text-ink"}`;
+    `flex items-start gap-2 rounded-lg px-3 py-2 text-sm ${
+      active ? "font-bold text-ink outline-2 -outline-offset-2 outline-accent" : "text-ink-soft hover:bg-muted hover:text-ink"
+    }`;
   return (
-    <nav aria-label="Course" className="space-y-1">
+    <nav aria-label="Course" className="space-y-1 rounded-xl bg-surface p-2">
       <NavLink
         to={`/learn/subjects/${subject.id}`}
         end
@@ -122,12 +124,12 @@ export function CoursePage({
       </nav>
 
       <header
-        className="flex flex-wrap items-end justify-between gap-4 rounded-lg px-6 py-6 text-white"
+        className="flex flex-wrap items-end justify-between gap-4 rounded-xl px-5 py-5 text-white md:px-6"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <div className="min-w-0">
           <p className="text-sm text-white/80">{shortCode(subject)}</p>
-          <p className="text-2xl font-semibold leading-tight">{subject.name}</p>
+          <p className="text-2xl font-extrabold leading-tight [font-stretch:100%]">{subject.name}</p>
           <p className="num mt-1 text-sm text-white/80">
             {mastered} of {subject.topics.length} topics mastered
           </p>
@@ -136,9 +138,9 @@ export function CoursePage({
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <details className="rounded-md border border-line lg:hidden">
+        <details className="rounded-xl bg-surface lg:hidden">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">Topics</summary>
-          <div className="border-t border-line p-2">
+          <div className="p-2 pt-0">
             <CourseMenu subject={subject} activeTopicId={activeTopicId} />
           </div>
         </details>
@@ -148,7 +150,7 @@ export function CoursePage({
           </div>
         </aside>
         <div className="min-w-0 space-y-8">
-          {title && <h1 className="text-2xl">{title}</h1>}
+          {title && <h1 className="text-2xl font-extrabold [font-stretch:100%] md:text-3xl">{title}</h1>}
           {children}
         </div>
       </div>

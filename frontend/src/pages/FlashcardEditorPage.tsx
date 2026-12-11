@@ -106,7 +106,7 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
     <div>
       <PageBand compact>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-2xl lg:text-4xl">{existing ? "Edit set" : "New flashcard set"}</h1>
+          <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{existing ? "Edit set" : "New flashcard set"}</h1>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setImporting(true)}>
               Import
@@ -165,7 +165,7 @@ function Editor({ existing }: { existing?: FlashcardSet }) {
 
           <ol className="space-y-4">
             {rows.map((row, index) => (
-              <li key={row.key} className="rounded-lg border border-line bg-surface">
+              <li key={row.key} className="rounded-xl bg-surface">
                 <div className="flex items-center justify-between border-b border-line pl-4 pr-1">
                   <span className="num font-semibold text-ink-soft">{index + 1}</span>
                   <div className="flex">

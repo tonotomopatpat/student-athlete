@@ -84,7 +84,7 @@ export function WeekGrid({ days, studyWindow, showHead = true, onAdd, onOpen }: 
   }, [firstKey, days.length]);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="overflow-hidden rounded-xl bg-surface">
       <div ref={scroller} tabIndex={0} role="region" aria-label="Week calendar" className="max-h-[70dvh] overflow-y-auto overscroll-contain">
         <div className="sticky top-0 z-20 bg-surface">
           {showHead && (
@@ -96,7 +96,7 @@ export function WeekGrid({ days, studyWindow, showHead = true, onAdd, onOpen }: 
                   <div key={day.key} className="flex justify-center border-l border-line py-2" aria-current={isToday ? "date" : undefined}>
                     <span className={`flex flex-col items-center rounded-md px-3 py-1 ${isToday ? "bg-muted text-accent" : ""}`}>
                       <span className={`text-xs font-medium ${isToday ? "" : "text-ink-soft"}`}>{weekdayShort(day.date)}</span>
-                      <span className="num font-display text-2xl font-semibold leading-none">{day.date.getDate()}</span>
+                      <span className="num font-display text-2xl leading-none">{day.date.getDate()}</span>
                     </span>
                   </div>
                 );
@@ -131,7 +131,7 @@ export function WeekGrid({ days, studyWindow, showHead = true, onAdd, onOpen }: 
             )}
             {nowVisible && (
               <span
-                className="num absolute right-1 z-10 -translate-y-1/2 rounded-full bg-accent px-1.5 text-[11px] font-semibold leading-5 text-on-accent"
+                className="num absolute right-1 z-10 -translate-y-1/2 rounded-full bg-accent-fill px-1.5 text-[11px] font-semibold leading-5 text-on-accent"
                 style={{ top: px(nowMinute - DAY_START) }}
               >
                 {formatTime(now).replace(/\s?[AP]M$/, "")}
@@ -353,7 +353,7 @@ export function DayStrip({ days, selected, onSelect }: { days: Date[]; selected:
             }`}
           >
             <span className="text-[11px] font-medium">{weekdayShort(date).slice(0, 3)}</span>
-            <span className="num font-display text-lg font-semibold leading-tight">{date.getDate()}</span>
+            <span className="num font-display text-lg leading-tight">{date.getDate()}</span>
           </button>
         );
       })}
@@ -378,7 +378,7 @@ export function MonthGrid({
 }) {
   const todayKey = toDateInput(new Date());
   return (
-    <div className="overflow-hidden rounded-lg border border-line bg-surface">
+    <div className="overflow-hidden rounded-xl bg-surface">
       <div aria-hidden className="grid grid-cols-7 border-b border-line">
         {WEEKDAYS.map((name) => (
           <span key={name} className="label py-2 text-center !text-xs">
@@ -406,8 +406,8 @@ export function MonthGrid({
               } ${index >= 7 ? "border-t" : ""} ${inMonth ? "" : "bg-muted/50 text-ink-soft"}`}
             >
               <span
-                className={`num font-display flex h-7 w-7 items-center justify-center self-center rounded-full text-base font-semibold md:self-start ${
-                  isToday ? "bg-accent text-on-accent" : ""
+                className={`num font-display flex h-7 w-7 items-center justify-center self-center rounded-full text-base md:self-start ${
+                  isToday ? "bg-accent-fill text-on-accent" : ""
                 }`}
               >
                 {day.date.getDate()}

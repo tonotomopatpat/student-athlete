@@ -10,10 +10,10 @@ function AuthLayout({ title, intro, children }: { title: string; intro: string; 
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="mx-auto w-full max-w-sm flex-1 px-5 py-12 lg:py-20">
-        <p className="text-lg font-semibold">Thesis</p>
+        <p className="text-2xl font-extrabold [font-stretch:100%]">Thesis</p>
         <p className="mt-1 text-sm text-ink-soft">{intro}</p>
-        <section aria-labelledby="auth-title" className="mt-6 rounded-lg border border-line bg-surface p-6">
-          <h1 id="auth-title" className="mb-5 text-xl">
+        <section aria-labelledby="auth-title" className="mt-6 rounded-xl bg-surface p-6">
+          <h1 id="auth-title" className="mb-5 text-xl font-bold">
             {title}
           </h1>
           {children}

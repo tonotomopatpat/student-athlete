@@ -6,6 +6,7 @@ import {
   ACTIVITY_LABEL,
   Mastery,
   PageHeader,
+  Pill,
   QueryBoundary,
   SectionTitle,
   subjectVar,
@@ -37,7 +38,7 @@ function MasteryChart({ topicId }: { topicId: number }) {
               aria-label={`Mastery over ${points.length} answers, from ${Math.round(points[0].mastery * 100)}% to ${Math.round(last.mastery * 100)}%`}
             >
               <line x1="0" x2={width} y1={y(0.95)} y2={y(0.95)} stroke="var(--color-danger)" strokeDasharray="4 4" />
-              <path d={path} fill="none" stroke="var(--color-ink)" strokeWidth="3" />
+              <path d={path} fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinejoin="round" />
               {points.map((p, i) => (
                 <circle key={i} cx={x(i)} cy={y(p.mastery)} r="3.5" fill={p.correct ? "var(--color-ok)" : "var(--color-danger)"} />
               ))}
@@ -62,7 +63,7 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
       </p>
       {subjects.map((subject) => (
         <section key={subject} aria-label={subject}>
-          <h2 className="mb-2 flex items-center gap-3 text-lg">
+          <h2 className="mb-3 flex items-center gap-3 text-xl font-bold [font-stretch:100%]">
             <span
               aria-hidden
               className="subject-fill h-4 w-4 shrink-0 rounded-sm"
@@ -70,7 +71,7 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
             />
             {subject}
           </h2>
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
             {topics
               .filter((t) => t.subject_name === subject)
               .map((t) => {
@@ -83,10 +84,13 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
                       aria-expanded={expanded}
                       onClick={() => setOpen(expanded ? null : t.topic_id)}
                     >
-                      <span className="font-medium">{t.topic_name}</span>
+                      <span className="font-bold">{t.topic_name}</span>
                       <Mastery value={t.mastery} label={`${t.topic_name} mastery`} color={colorOf({ topicId: t.topic_id })} />
-                      <span className="num text-sm text-ink-soft sm:text-right">
-                        {t.correct}/{t.responses} correct · {expanded ? "hide" : "trend"}
+                      <span className="flex gap-2 sm:justify-end">
+                        <Pill>
+                          {t.correct}/{t.responses} correct
+                        </Pill>
+                        <Pill soft>{expanded ? "Hide" : "Trend"}</Pill>
                       </span>
                     </button>
                     {expanded && <MasteryChart topicId={t.topic_id} />}
@@ -112,16 +116,16 @@ function History() {
             <SectionTitle>
               <span id="history-heading">Recent activities</span>
             </SectionTitle>
-            <ul className="divide-y divide-line border-y border-line">
+            <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
               {items.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div>
-                    <p className="font-medium">
+                    <p className="font-bold">
                       {ACTIVITY_LABEL[r.activity_type]}: {r.topic_name}
                     </p>
                     <p className="text-sm text-ink-soft">{formatDateTime(r.created_at)}</p>
                   </div>
-                  <span className="text-sm text-ink-soft">{STATUS_LABEL[r.status]}</span>
+                  <Pill soft>{STATUS_LABEL[r.status]}</Pill>
                 </li>
               ))}
             </ul>

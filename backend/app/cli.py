@@ -23,7 +23,7 @@ from app.evaluation import gold, outline
 from app.ml import experiment
 from app.ml.qlearning import APP_ALPHA
 from app.ml.simulator import pretrain, run_and_save
-from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response
+from app.models import Material, QCell, Question, QuestionReport, Recommendation, Response, User
 from app.services.assessment import recalc_all_mastery
 from app.services.ingestion import extract_material, extractable
 from app.services.seed import import_questions_csv, seed_samples
@@ -115,6 +115,22 @@ def cmd_recalc_mastery(args: argparse.Namespace) -> None:
         print("Nothing was saved. Back up the database first, then run again with --yes.")
     else:
         print("Saved.")
+
+
+def cmd_make_team(args: argparse.Namespace) -> None:
+    """Give a developer account the team role, or take it away. No screen or endpoint can do this."""
+    upgrade_to_head()
+    email = args.email.strip().lower()
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None:
+            print(f"No account with the email {email}. Nothing changed.", file=sys.stderr)
+            sys.exit(1)
+        user.is_team = not args.remove
+        db.commit()
+        team = db.scalars(select(User.email).where(User.is_team).order_by(User.email)).all()
+    print(f"{email} is {'no longer' if args.remove else 'now'} on the team.")
+    print(f"Team accounts ({len(team)}): {', '.join(team) or 'none'}")
 
 
 def cmd_simulate(args: argparse.Namespace) -> None:
@@ -309,6 +325,10 @@ def main() -> None:
     recalc = sub.add_parser("recalc-mastery", help="recalculate stored mastery with the current BKT rules")
     recalc.add_argument("--yes", action="store_true", help="save the recalculated values")
     recalc.set_defaults(func=cmd_recalc_mastery)
+    team = sub.add_parser("make-team", help="give an account the team role (developers only)")
+    team.add_argument("email")
+    team.add_argument("--remove", action="store_true", help="take the team role away")
+    team.set_defaults(func=cmd_make_team)
     sim = sub.add_parser("simulate")
     sim.add_argument("--students", type=int, default=2000)
     sim.add_argument("--pretrain-students", type=int, default=5000)

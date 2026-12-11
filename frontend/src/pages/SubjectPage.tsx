@@ -3,13 +3,14 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CatalogCard, subjectKind } from "../components/CatalogCard";
 import { CategoryField } from "../components/CategoryField";
-import { averageMastery, shortCode, subjectColor } from "../components/CourseCard";
+import { averageMastery, shortCode, subjectColor } from "../lib/subjects";
 import { topicAction } from "../components/CourseLayout";
 import { EditSubjectDialog } from "../components/EditSubjectDialog";
 import { EditTopics } from "../components/EditTopics";
 import { BookIcon, ChartIcon, CheckIcon, FileIcon, ListIcon, QuestionIcon, TargetIcon, UserIcon } from "../components/Icons";
 import { Surface } from "../components/Layout";
 import { PageBand } from "../components/PageBand";
+import { RequestDialog } from "../components/RequestDialog";
 import { SubjectLessons } from "../components/SubjectLessons";
 import {
   Button,
@@ -17,8 +18,10 @@ import {
   FormError,
   LinkButton,
   Mastery,
+  Pill,
   QueryBoundary,
   TextInput,
+  buttonClass,
   errorMessage,
   useInvalidate,
   useToast,
@@ -111,9 +114,9 @@ function SubjectFacts({ subject }: { subject: SubjectDetail }) {
   const notes = subject.topics.reduce((sum, topic) => sum + topic.material_count, 0);
   const quizzed = subject.topics.filter((topic) => topic.diagnostic_done).length;
   return (
-    <div className="border border-line bg-surface">
+    <div className="rounded-xl bg-surface">
       <div
-        className="flex h-24 items-end px-5 pb-4 font-display text-4xl font-semibold text-white xl:h-48"
+        className="flex h-24 items-end px-5 pb-4 text-4xl font-extrabold text-white xl:h-40"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
@@ -152,11 +155,13 @@ function QuickFacts({ subject }: { subject: SubjectDetail }) {
     { icon: CheckIcon, text: subject.enrolled ? "Enrolled" : "Open to enroll" },
   ];
   return (
-    <ul className="flex flex-wrap gap-x-10 gap-y-2 border-b border-line pb-4 text-sm">
+    <ul className="flex flex-wrap gap-2">
       {facts.map(({ icon: FactIcon, text }) => (
-        <li key={text} className="num flex items-center gap-2">
-          <FactIcon className="h-4 w-4 shrink-0 text-ink-soft" />
-          {text}
+        <li key={text}>
+          <Pill>
+            <FactIcon className="h-4 w-4 shrink-0 text-ink-soft" />
+            {text}
+          </Pill>
         </li>
       ))}
     </ul>
@@ -168,10 +173,10 @@ function Topics({ subject }: { subject: SubjectDetail }) {
   if (subject.topics.length === 0) return <p className="text-ink-soft">No topics yet.</p>;
   if (!subject.enrolled) {
     return (
-      <ul className="list-disc space-y-2 pl-5">
+      <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
         {subject.topics.map((topic) => (
           <li key={topic.id}>
-            <Link to={`/learn/topics/${topic.id}`} className="hover:underline">
+            <Link to={`/learn/topics/${topic.id}`} className="flex min-h-12 items-center font-bold hover:text-accent">
               {topic.name}
             </Link>
           </li>
@@ -180,29 +185,31 @@ function Topics({ subject }: { subject: SubjectDetail }) {
     );
   }
   return (
-    <ol className="divide-y divide-line border-y border-line">
+    <ol className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
       {subject.topics.map((topic, index) => {
         const action = topicAction(topic);
         return (
           <li
             key={topic.id}
-            className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[1.5rem_minmax(0,1fr)_14rem_7rem_7rem]"
+            className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-3 py-2.5 sm:grid-cols-[1.5rem_minmax(0,1fr)_14rem_auto_auto] sm:gap-x-4"
           >
             <span aria-hidden className="num text-sm text-ink-soft">
               {index + 1}
             </span>
-            <Link to={`/learn/topics/${topic.id}`} className="inline-flex min-h-11 items-center font-medium hover:underline">
+            <Link to={`/learn/topics/${topic.id}`} className="inline-flex min-h-11 items-center font-bold hover:text-accent">
               {topic.name}
             </Link>
             <div className="col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
               <Mastery value={topic.diagnostic_done ? topic.mastery : null} label={`${topic.name} mastery`} color={subjectColor(subject.id)} />
             </div>
-            <span className="num hidden text-right text-sm text-ink-soft sm:block">
-              {topic.question_count} {topic.question_count === 1 ? "question" : "questions"}
+            <span className="hidden sm:block">
+              <Pill soft>
+                {topic.question_count} {topic.question_count === 1 ? "question" : "questions"}
+              </Pill>
             </span>
             <Link
               to={action.to}
-              className="col-start-3 row-start-1 inline-flex min-h-11 items-center justify-self-end text-sm font-medium text-accent hover:underline sm:col-start-5"
+              className={`col-start-3 row-start-1 justify-self-end sm:col-start-5 ${buttonClass("secondary", "px-3 text-sm")}`}
             >
               {action.label}
             </Link>
@@ -220,7 +227,7 @@ function OtherSubjects({ currentId }: { currentId: number }) {
   return (
     <Surface className="mt-12">
       <section aria-labelledby="others-heading">
-        <h2 id="others-heading" className="mb-5 font-display text-2xl">
+        <h2 id="others-heading" className="mb-4 text-2xl font-extrabold [font-stretch:100%]">
           Other subjects
         </h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
@@ -241,6 +248,7 @@ export function SubjectPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [editingTopics, setEditingTopics] = useState(false);
+  const [requestingTopic, setRequestingTopic] = useState(false);
   const subject = useQuery({
     queryKey: ["subject", subjectId],
     queryFn: () => request<SubjectDetail>(`/subjects/${subjectId}`),
@@ -279,7 +287,7 @@ export function SubjectPage() {
                       Subjects
                     </Link>
                   </nav>
-                  <h1 className="font-display text-3xl leading-tight lg:text-5xl">{data.name}</h1>
+                  <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{data.name}</h1>
                   {data.description && <p className="mt-4 max-w-prose text-ink-soft lg:text-lg">{data.description}</p>}
                   <div className="mt-6 flex flex-wrap gap-3">
                     {next && <LinkButton to={topicAction(next).to}>Continue studying</LinkButton>}
@@ -313,12 +321,17 @@ export function SubjectPage() {
                 <QuickFacts subject={data} />
                 <section aria-labelledby="topics-heading">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <h2 id="topics-heading" className="font-display text-2xl">
+                    <h2 id="topics-heading" className="text-2xl font-extrabold [font-stretch:100%]">
                       What you'll learn
                     </h2>
                     {own && data.topics.length > 0 && (
                       <Button variant="secondary" onClick={() => setEditingTopics(!editingTopics)}>
                         {editingTopics ? "Done" : "Edit topics"}
+                      </Button>
+                    )}
+                    {!own && (
+                      <Button variant="secondary" onClick={() => setRequestingTopic(true)}>
+                        Request a topic
                       </Button>
                     )}
                   </div>
@@ -331,6 +344,14 @@ export function SubjectPage() {
 
             <OtherSubjects currentId={data.id} />
             {own && <EditSubjectDialog subject={data} open={editing} onClose={() => setEditing(false)} />}
+            {!own && (
+              <RequestDialog
+                kind="topic"
+                subject={{ id: data.id, name: data.name }}
+                open={requestingTopic}
+                onClose={() => setRequestingTopic(false)}
+              />
+            )}
             <Dialog open={confirmDelete} onClose={() => setConfirmDelete(false)} title="Delete this subject?">
               <p>This removes its topics, questions, materials and your progress in it. It cannot be undone.</p>
               <div className="flex justify-end gap-3">

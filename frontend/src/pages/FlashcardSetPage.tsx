@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { StudyDeck } from "../components/flashcards/StudyDeck";
 import { Panel, Surface } from "../components/Layout";
 import { PageBand } from "../components/PageBand";
-import { Button, Dialog, LinkButton, QueryBoundary, errorMessage, useToast } from "../components/ui";
+import { Button, Dialog, LinkButton, QueryBoundary, Segmented, errorMessage, useToast } from "../components/ui";
 import { del, post, request } from "../lib/api";
 import { shuffle, type Flashcard, type FlashcardSet } from "../lib/flashcards";
 import { relativeDay } from "../lib/time";
@@ -34,23 +34,9 @@ function Study({ set }: { set: FlashcardSet }) {
 
   return (
     <div className="space-y-4">
-      <div role="group" aria-label="Cards to study" className="inline-flex rounded-full border border-line bg-muted p-1">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={mode === option.value}
-            onClick={() => setMode(option.value)}
-            className={`num min-h-9 rounded-full px-3 text-sm font-medium sm:px-4 ${
-              mode === option.value ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Cards to study" options={options} value={mode} onChange={setMode} />
       {mode === "due" && dueAtStart.length === 0 ? (
-        <div className="rounded-lg border border-line bg-surface p-6 text-center" role="status">
+        <div className="rounded-xl bg-surface p-6 text-center" role="status">
           <p className="font-display text-2xl">Nothing is due today</p>
           {set.next_due_on && (
             <p className="mt-2 text-ink-soft">Next cards come back {relativeDay(`${set.next_due_on}T00:00:00`).toLowerCase()}.</p>
@@ -113,7 +99,7 @@ export function FlashcardSetPage() {
             </nav>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="min-w-0">
-                <h1 className="break-words font-display text-3xl lg:text-4xl">{set.title}</h1>
+                <h1 className="break-words text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{set.title}</h1>
                 {set.description && <p className="mt-2 max-w-prose text-ink-soft">{set.description}</p>}
                 <p className="num mt-1 text-sm text-ink-soft">
                   {set.card_count} cards{set.subject_name && ` · ${set.subject_name}`}
@@ -135,10 +121,10 @@ export function FlashcardSetPage() {
               {/* Remounts after an edit so the deck never shows old cards. */}
               <Study key={set.updated_at} set={set} />
               <Panel id="terms-heading" title="Terms in this set" flush>
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
                   {set.cards.map((card) => (
                     <li key={card.id} className="grid gap-1 py-3 sm:grid-cols-[1fr_2fr] sm:gap-4">
-                      <p className="whitespace-pre-wrap break-words font-medium">{card.term}</p>
+                      <p className="whitespace-pre-wrap break-words font-bold">{card.term}</p>
                       <p className="whitespace-pre-wrap break-words">{card.definition}</p>
                     </li>
                   ))}

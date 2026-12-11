@@ -23,7 +23,7 @@ function UnsortedRow({ section, topics }: { section: UnsortedSection; topics: To
       </div>
       <select
         aria-label={`Topic for ${label}`}
-        className="min-h-11 border border-line bg-surface px-2 sm:w-64"
+        className="min-h-11 rounded-lg border border-line bg-muted px-2 sm:w-64"
         value=""
         disabled={assign.isPending}
         onChange={(event) => assign.mutate(Number(event.target.value))}
@@ -93,7 +93,7 @@ export function SubjectLessons({ subjectId, topics }: { subjectId: number; topic
       <QueryBoundary query={unsorted}>
         {(sections) =>
           sections.length === 0 ? null : (
-            <div className="rounded-md bg-muted p-4">
+            <div className="rounded-lg bg-muted p-4">
               <h3 className="text-lg">Needs a topic ({sections.length})</h3>
               <p className="text-sm text-ink-soft">These parts did not clearly match a topic. Pick one for each.</p>
               {topics.length === 0 ? (

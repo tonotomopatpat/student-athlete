@@ -22,3 +22,12 @@ def get_current_user(db: DbSession, access_token: Annotated[str | None, Cookie()
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_team_user(user: CurrentUser) -> User:
+    if not user.is_team:
+        raise ApiError(403, "team_only", "Only the team can do this.")
+    return user
+
+
+TeamUser = Annotated[User, Depends(get_team_user)]

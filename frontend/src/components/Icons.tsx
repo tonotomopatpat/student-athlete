@@ -144,3 +144,67 @@ export const PlusIcon = ({ className }: IconProps) => (
     <path d="M12 5v14M5 12h14" />
   </Icon>
 );
+
+/* Plan trial (feature 12): one icon per commitment kind, plus stopwatch and bell. */
+
+export const ClassIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="m2.5 9 9.5-5 9.5 5-9.5 5z" />
+    <path d="M6.5 11.2V16c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3v-4.8M21.5 9v5.5" />
+  </Icon>
+);
+
+export const TrainingIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <rect x="4" y="6.5" width="3.5" height="11" rx="1" />
+    <rect x="16.5" y="6.5" width="3.5" height="11" rx="1" />
+    <path d="M7.5 12h9M2.5 10v4M21.5 10v4" />
+  </Icon>
+);
+
+export const GameIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+    <path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4v3h-4z" />
+  </Icon>
+);
+
+export const ExamIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M14 3.5H6.5A1.5 1.5 0 0 0 5 5v14a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V8.5z" />
+    <path d="M14 3.5v5h5M8.5 13l2 2 4-4.5" />
+  </Icon>
+);
+
+export const TravelIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <rect x="4.5" y="3.5" width="15" height="14" rx="2.5" />
+    <path d="M4.5 11h15M8 14.5h.01M16 14.5h.01M7 17.5V20M17 17.5V20" />
+  </Icon>
+);
+
+export const OtherIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <circle cx="12" cy="12" r="7.5" />
+    <path d="M12 8.5V12l2.5 1.5" />
+  </Icon>
+);
+
+export const StudyIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" />
+  </Icon>
+);
+
+export const StopwatchIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <circle cx="12" cy="13.5" r="7" />
+    <path d="M12 13.5V10M10 3h4M18 7l1.5-1.5" />
+  </Icon>
+);
+
+export const BellIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0" />
+  </Icon>
+);

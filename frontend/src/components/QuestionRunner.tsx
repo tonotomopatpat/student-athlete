@@ -49,26 +49,26 @@ export function QuestionRunner({ questions, submit, onFinished, doneAction }: Pr
           {questions.map((q, i) => (
             <span
               key={q.id}
-              className={`h-2 w-6 ${i === index ? "bg-ink" : chosen[q.id] !== undefined ? "bg-ink-soft" : "bg-line"}`}
+              className={`h-2 w-6 rounded-full ${i === index ? "bg-accent" : chosen[q.id] !== undefined ? "bg-ink-soft" : "bg-muted"}`}
             />
           ))}
         </div>
       </div>
       <fieldset className="space-y-3">
-        <legend className="mb-3 text-lg font-medium leading-snug">{question.text}</legend>
+        <legend className="mb-3 text-xl font-bold leading-snug">{question.text}</legend>
         {question.choices.map((choice, choiceIndex) => {
           const selected = chosen[question.id] === choiceIndex;
           return (
             <label
               key={choiceIndex}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 border px-4 py-3 ${
-                selected ? "border-line bg-accent" : "border-line bg-surface hover:bg-muted"
+              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl px-4 py-3 ${
+                selected ? "bg-accent-soft outline-2 -outline-offset-2 outline-accent" : "bg-surface hover:bg-muted"
               }`}
             >
               <input
                 type="radio"
                 name={`q-${question.id}`}
-                className="size-5 accent-ink"
+                className="size-5 accent-accent-fill"
                 checked={selected}
                 onChange={() => setChosen((current) => ({ ...current, [question.id]: choiceIndex }))}
               />
@@ -153,7 +153,7 @@ function Results({
           const outcome = byId.get(question.id);
           if (!outcome) return null;
           return (
-            <li key={question.id} className={`rounded-md px-4 py-3 ${outcome.correct ? "bg-ok-soft" : "bg-danger-soft"}`}>
+            <li key={question.id} className={`rounded-xl px-4 py-3 ${outcome.correct ? "bg-ok-soft" : "bg-danger-soft"}`}>
               <p className="label !text-ink">
                 {i + 1}. {outcome.correct ? "Correct" : "Not quite"}
               </p>

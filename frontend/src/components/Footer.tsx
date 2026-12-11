@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { NAV } from "./navigation";
 
 const GROUPS = [
-  { title: "Pages", links: NAV.map(({ to, label }) => ({ to, label })) },
+  { title: "Pages", links: NAV.filter((item) => !item.team).map(({ to, label }) => ({ to, label })) },
   {
     title: "Account",
     links: [

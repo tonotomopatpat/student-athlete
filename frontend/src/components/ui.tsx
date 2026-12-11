@@ -28,7 +28,7 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 const buttonBase =
   "inline-flex min-h-11 items-center whitespace-nowrap justify-center gap-2 rounded-full px-4 py-2 text-base font-medium transition-colors disabled:opacity-50";
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  primary: "bg-accent-fill text-on-accent hover:bg-accent-fill-hover",
   secondary: "border border-line bg-surface text-ink hover:bg-muted",
   ghost: "text-accent hover:underline",
   danger: "border border-danger text-danger hover:bg-danger-soft",
@@ -76,7 +76,7 @@ export function LinkButton({
 }
 
 const controlClass =
-  "w-full min-h-11 rounded-md border border-line bg-surface px-3 py-2 text-base text-ink placeholder:text-ink-soft/70 disabled:opacity-60";
+  "w-full min-h-11 rounded-lg border border-line bg-muted px-3 py-2 text-base text-ink placeholder:text-ink-soft disabled:opacity-60";
 
 interface FieldProps {
   label: string;
@@ -200,7 +200,7 @@ export function Dialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose();
       }}
-      className="m-auto w-[min(32rem,calc(100vw-1.5rem))] max-h-[92dvh] overflow-y-auto rounded-lg border border-line bg-surface p-0 text-ink"
+      className="m-auto w-[min(32rem,calc(100vw-1.5rem))] max-h-[92dvh] overflow-y-auto rounded-xl bg-surface p-0 text-ink"
     >
       {open && (
         <div className="space-y-4 p-5">
@@ -309,16 +309,128 @@ export function QueryBoundary<T>({
   return <>{children(query.data)}</>;
 }
 
-export function PageHeader({ title, kicker, action }: { title: string; kicker?: string; action?: ReactNode }) {
+/** Page head (feature 13): bold title at left, the page's actions at right; `below` holds pills or a short line. */
+export function PageHeader({ title, kicker, action, below }: { title: ReactNode; kicker?: string; action?: ReactNode; below?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3 pb-2">
-      <div>
-        <h1 className="font-display text-3xl lg:text-4xl">{title}</h1>
+    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-4 lg:pb-6">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{title}</h1>
         {kicker && <p className="mt-1 text-ink-soft">{kicker}</p>}
+        {below && <div className="mt-3">{below}</div>}
       </div>
-      {action}
+      {action && <div className="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">{action}</div>}
     </header>
   );
+}
+
+/** A rounded dark tile with an optional heading row. `outlined` marks the one thing to act on (like the selected day). */
+export function Tile({
+  id,
+  title,
+  action,
+  outlined = false,
+  className = "",
+  children,
+}: {
+  id?: string;
+  title?: ReactNode;
+  action?: ReactNode;
+  outlined?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={title ? id : undefined}
+      className={`min-w-0 rounded-xl bg-surface p-4 md:p-5 ${outlined ? "outline-2 -outline-offset-2 outline-accent" : ""} ${className}`}
+    >
+      {title && (
+        <div className="mb-3 flex min-h-9 items-center justify-between gap-3">
+          <h2 id={id} className="text-lg font-bold [font-stretch:100%]">
+            {title}
+          </h2>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** Small rounded chip for a time, duration, count or tag. */
+export function Pill({ children, soft = false }: { children: ReactNode; soft?: boolean }) {
+  return (
+    <span
+      className={`num inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 text-sm font-medium ${
+        soft ? "text-ink-soft" : "text-ink"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}
+
+const rowGrid = "grid w-full gap-2 text-left md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-6";
+const rowTile = `${rowGrid} rounded-xl bg-surface px-4 py-3.5 md:px-5 md:py-4`;
+const rowFlat = `${rowGrid} py-3`;
+
+/**
+ * One list row everywhere: icon · bold title · gray line, then pills and an action at right.
+ * `to` makes the whole row a link, `onClick` a button; with `action`, the row stays plain so the action can be pressed.
+ */
+export function Row({
+  icon,
+  title,
+  sub,
+  pills,
+  action,
+  to,
+  onClick,
+  flat = false,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  sub?: ReactNode;
+  pills?: ReactNode;
+  action?: ReactNode;
+  to?: string;
+  onClick?: () => void;
+  /** Inside a tile: no own background, a hairline between rows instead. */
+  flat?: boolean;
+}) {
+  const base = flat ? rowFlat : rowTile;
+  const body = (
+    <>
+      <span className="flex min-w-0 items-center gap-3">
+        {icon && <span className="shrink-0 [&>svg]:h-5 [&>svg]:w-5 md:[&>svg]:h-6 md:[&>svg]:w-6">{icon}</span>}
+        <span className="min-w-0">
+          <span className="flex min-w-0 items-center gap-2 truncate text-base font-bold md:text-lg">{title}</span>
+          {sub && <span className="block truncate text-sm text-ink-soft">{sub}</span>}
+        </span>
+      </span>
+      {(pills || action) && (
+        <span className={`flex flex-wrap items-center gap-2 md:justify-end ${icon ? "pl-8 md:pl-0" : ""}`}>
+          {pills}
+          {action}
+        </span>
+      )}
+    </>
+  );
+  if (to && !action) {
+    return (
+      <Link to={to} className={`${base} ${flat ? "hover:text-accent" : "hover:bg-muted"}`}>
+        {body}
+      </Link>
+    );
+  }
+  if (onClick && !action) {
+    return (
+      <button type="button" onClick={onClick} className={`${base} ${flat ? "hover:text-accent" : "hover:bg-muted"}`}>
+        {body}
+      </button>
+    );
+  }
+  return <div className={base}>{body}</div>;
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -357,6 +469,36 @@ export function Mastery({ value, label, color }: { value: number | null; label?:
         <div className="absolute inset-y-[-3px] left-[95%] w-px bg-ink-soft" title="Mastery threshold (95%)" />
       </div>
       <span className="num w-24 shrink-0 text-right text-sm font-medium">{text}</span>
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex rounded-full bg-muted p-1">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={`num min-h-9 rounded-full px-3 text-sm font-medium sm:px-4 ${
+            value === option.value ? "bg-accent-fill text-on-accent" : "text-ink-soft hover:text-ink"
+          }`}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   );
 }
