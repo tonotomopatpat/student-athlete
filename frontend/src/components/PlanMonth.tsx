@@ -10,7 +10,7 @@ import { Pill, Row } from "./ui";
 
 type IconComponent = (props: { className?: string }) => ReactNode;
 
-const KIND_ICON: Record<CommitmentKind, IconComponent> = {
+export const KIND_ICON: Record<CommitmentKind, IconComponent> = {
   class: ClassIcon,
   training: TrainingIcon,
   competition: GameIcon,

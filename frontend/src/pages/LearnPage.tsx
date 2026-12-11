@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CatalogCard } from "../components/CatalogCard";
-import { CloseIcon } from "../components/Icons";
+import { CloseIcon, PlusIcon } from "../components/Icons";
 import { Surface } from "../components/Layout";
 import { MyRequests } from "../components/MyRequests";
 import { PageBand } from "../components/PageBand";
 import { RequestDialog } from "../components/RequestDialog";
-import { Button, QueryBoundary, Skeleton } from "../components/ui";
+import { Button, Dialog, QueryBoundary, Row, Skeleton } from "../components/ui";
 import { request, type Subject } from "../lib/api";
 import { categoryOptions, matchesSubject, NO_CATEGORY, SOURCE_LABEL, STATUS_LABEL, toSource, toStatus } from "../lib/catalog";
 
@@ -39,6 +39,9 @@ export function LearnPage() {
   // Cards just enrolled in or left stay listed until the filters change, so they can be undone.
   const [kept, setKept] = useState<ReadonlySet<number>>(new Set());
   const [requesting, setRequesting] = useState(false);
+  // Phones: the three add buttons live behind one "Add" button and the filters behind "Filters" (feature 15).
+  const [adding, setAdding] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const search = params.get("q") ?? "";
   const status = toStatus(params.get("show"));
   const source = toSource(params.get("by"));
@@ -65,14 +68,26 @@ export function LearnPage() {
       <PageBand
         filters={
           <div role="search" aria-label="Filter subjects" className="grid grid-cols-2 items-center gap-2 lg:flex">
-            <input
-              type="search"
-              aria-label="Search subjects"
-              placeholder="Search subjects"
-              value={search}
-              onChange={(e) => setParam("q", e.target.value)}
-              className="col-span-2 min-h-11 w-full rounded-full border border-line bg-surface px-4 text-ink placeholder:text-ink-soft lg:w-80"
-            />
+            <div className="col-span-2 flex gap-2 lg:contents">
+              <input
+                type="search"
+                aria-label="Search subjects"
+                placeholder="Search subjects"
+                value={search}
+                onChange={(e) => setParam("q", e.target.value)}
+                className="min-h-11 w-full min-w-0 rounded-full border border-line bg-surface px-4 text-ink placeholder:text-ink-soft lg:w-80"
+              />
+              <button
+                type="button"
+                aria-expanded={filtersOpen}
+                aria-controls="subject-filters"
+                onClick={() => setFiltersOpen(!filtersOpen)}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-muted px-4 text-sm font-medium sm:hidden"
+              >
+                Filters{chips.filter((chip) => chip.key !== "q").length > 0 ? ` (${chips.filter((chip) => chip.key !== "q").length})` : ""}
+              </button>
+            </div>
+            <div id="subject-filters" className={`col-span-2 grid-cols-2 gap-2 sm:grid lg:contents ${filtersOpen ? "grid" : "hidden"}`}>
             <select aria-label="Category" value={category} onChange={(e) => setParam("cat", e.target.value)} className={`${bandSelect} col-span-2 lg:col-span-1`}>
               <option value="">All categories</option>
               {categoryOptions(subjects.data ?? []).map((option) => (
@@ -95,23 +110,49 @@ export function LearnPage() {
                 </option>
               ))}
             </select>
+            </div>
           </div>
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">Subjects</h1>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" className="max-sm:px-3 max-sm:text-sm" onClick={() => navigate("/learn/subjects/new?from=syllabus")}>
+          <Button variant="secondary" className="sm:hidden" onClick={() => setAdding(true)}>
+            <PlusIcon className="h-5 w-5" />
+            Add
+          </Button>
+          <div className="hidden flex-wrap gap-2 sm:flex">
+            <Button variant="secondary" onClick={() => navigate("/learn/subjects/new?from=syllabus")}>
               Start from your syllabus
             </Button>
-            <Button variant="secondary" className="max-sm:px-3 max-sm:text-sm" onClick={() => navigate("/learn/subjects/new")}>
+            <Button variant="secondary" onClick={() => navigate("/learn/subjects/new")}>
               New subject
             </Button>
-            <Button variant="secondary" className="max-sm:px-3 max-sm:text-sm" onClick={() => setRequesting(true)}>
+            <Button variant="secondary" onClick={() => setRequesting(true)}>
               Request a subject
             </Button>
           </div>
         </div>
+        <Dialog open={adding} onClose={() => setAdding(false)} title="Add a subject">
+          <ul className="divide-y divide-line">
+            <li>
+              <Row flat onClick={() => navigate("/learn/subjects/new?from=syllabus")} title="Start from your syllabus" sub="Upload it; topics are read from it" />
+            </li>
+            <li>
+              <Row flat onClick={() => navigate("/learn/subjects/new")} title="New subject" sub="Type the name and topics yourself" />
+            </li>
+            <li>
+              <Row
+                flat
+                onClick={() => {
+                  setAdding(false);
+                  setRequesting(true);
+                }}
+                title="Request a subject"
+                sub="Ask the team to add a premade one"
+              />
+            </li>
+          </ul>
+        </Dialog>
       </PageBand>
 
       <Surface className="min-h-[calc(100dvh-16rem)] !pt-3 lg:!pt-6">

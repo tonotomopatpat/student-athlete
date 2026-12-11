@@ -316,13 +316,14 @@ export function QueryBoundary<T>({
 /** Page head (feature 13): bold title at left, the page's actions at right; `below` holds pills or a short line. */
 export function PageHeader({ title, kicker, action, below }: { title: ReactNode; kicker?: string; action?: ReactNode; below?: ReactNode }) {
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 pb-4 lg:pb-6">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{title}</h1>
-        {kicker && <p className="mt-1 text-ink-soft">{kicker}</p>}
-        {below && <div className="mt-3">{below}</div>}
+    <header className="pb-4 lg:pb-6">
+      {/* The page's buttons sit on the title's line, also on phones (feature 15). */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="min-w-0 text-2xl font-extrabold [font-stretch:100%] sm:text-3xl md:text-4xl">{title}</h1>
+        {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
       </div>
-      {action && <div className="flex w-full flex-wrap items-center gap-2 md:ml-auto md:w-auto">{action}</div>}
+      {kicker && <p className="mt-1 text-ink-soft">{kicker}</p>}
+      {below && <div className="mt-3">{below}</div>}
     </header>
   );
 }
@@ -435,6 +436,48 @@ export function Row({
     );
   }
   return <div className={base}>{body}</div>;
+}
+
+/**
+ * A topic (or subject) as one compact row: name and subject on the left, the next step on the right,
+ * mastery as a full-width bar underneath on phones and as a middle column on wider screens (feature 15).
+ */
+export function TopicRow({
+  lead,
+  title,
+  to,
+  sub,
+  mastery,
+  action,
+}: {
+  lead?: ReactNode;
+  title: ReactNode;
+  to?: string;
+  sub?: ReactNode;
+  mastery?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3 md:grid-cols-[minmax(0,1fr)_minmax(12rem,18rem)_7.5rem] md:gap-x-6">
+      <div className="flex min-w-0 items-center gap-2">
+        {lead}
+        <div className="min-w-0">
+          <p className="truncate font-bold md:text-lg">
+            {to ? (
+              <Link to={to} className="hover:underline">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </p>
+          {sub && <p className="truncate text-sm text-ink-soft">{sub}</p>}
+        </div>
+      </div>
+      {mastery && <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">{mastery}</div>}
+      {action && <div className="col-start-2 row-start-1 flex justify-end md:col-start-3">{action}</div>}
+    </div>
+  );
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {

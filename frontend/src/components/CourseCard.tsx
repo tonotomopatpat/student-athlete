@@ -22,7 +22,7 @@ export function CourseCard({
         to={`/learn/subjects/${subject.id}`}
         aria-hidden
         tabIndex={-1}
-        className="flex h-20 items-end px-4 pb-3 text-lg font-bold text-white"
+        className="flex h-12 items-end px-4 pb-2 text-base font-bold text-white md:h-20 md:pb-3 md:text-lg"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         {shortCode(subject)}

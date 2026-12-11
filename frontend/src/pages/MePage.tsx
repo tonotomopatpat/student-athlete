@@ -54,8 +54,11 @@ function SettingsForm({ user }: { user: User }) {
     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
       <TextInput label="Name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={120} />
       <TextInput label="Sport" value={sport} onChange={(e) => setSport(e.target.value)} maxLength={80} />
-      <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
-      <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
+      {/* Side by side on phones too (feature 15). */}
+      <div className="grid grid-cols-2 gap-3 sm:contents">
+        <TextInput label="Study from" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} required />
+        <TextInput label="Study until" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} required />
+      </div>
       <TextInput
         label="Gap around commitments (minutes)"
         hint="Study sessions keep this much distance from classes, training and games."

@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { NavLink, Outlet, Link, useLocation, useNavigationType } from "react-router-dom";
 import { request } from "../lib/api";
 import { useMe } from "../lib/auth";
+import { BellIcon } from "./Icons";
 import { navFor } from "./navigation";
 
 function useUnread() {
@@ -15,7 +16,19 @@ function useUnread() {
 }
 
 const topLink = (isActive: boolean) =>
-  `flex h-14 items-center whitespace-nowrap border-b-2 px-1.5 text-sm min-[400px]:px-2 lg:px-3 ${isActive ? "border-accent font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`;
+  `flex h-14 items-center whitespace-nowrap border-b-2 px-1.5 text-sm min-[400px]:px-2 lg:px-3 ${isActive ? "border-accent font-medium text-ink" : "border-transparent text-ink/75 hover:text-ink"}`;
+
+/** Phones: the pages without a bottom tab are icon buttons in the top bar (feature 15). */
+const iconLink = (isActive: boolean) =>
+  `relative flex h-11 w-11 items-center justify-center rounded-full ${isActive ? "bg-muted text-accent" : "text-ink/75 hover:text-ink"}`;
+
+const initials = (name: string | undefined) =>
+  (name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("") || "Me";
 
 export function AppShell() {
   const me = useMe();
@@ -52,19 +65,27 @@ export function AppShell() {
               {me.data?.name ?? "Me"}
             </NavLink>
           </nav>
-          <div className="ml-auto flex h-full items-center lg:hidden">
-            {nav.filter((item) => !item.tab).map(({ to, label }) => (
-              <NavLink key={to} to={to} className={({ isActive }) => topLink(isActive)}>
-                {label}
+          <nav aria-label="More" className="ml-auto flex h-full items-center gap-0.5 lg:hidden">
+            {nav.filter((item) => !item.tab).map(({ to, label, icon: ItemIcon }) => (
+              <NavLink key={to} to={to} aria-label={label} title={label} className={({ isActive }) => iconLink(isActive)}>
+                <ItemIcon className="h-6 w-6" />
               </NavLink>
             ))}
-            <NavLink to="/notifications" className={({ isActive }) => topLink(isActive)}>
-              {alerts}
+            <NavLink to="/notifications" aria-label={alerts} title="Alerts" className={({ isActive }) => iconLink(isActive)}>
+              <BellIcon className="h-6 w-6" />
+              {count > 0 && (
+                <span
+                  aria-hidden
+                  className="num absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-fill px-1 text-xs font-bold text-on-accent"
+                >
+                  {count > 9 ? "9+" : count}
+                </span>
+              )}
             </NavLink>
-            <NavLink to="/me" className={({ isActive }) => topLink(isActive)}>
-              Me
+            <NavLink to="/me" aria-label="Me" title="Me" className={({ isActive }) => iconLink(isActive)}>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-muted text-xs font-bold text-ink">{initials(me.data?.name)}</span>
             </NavLink>
-          </div>
+          </nav>
         </div>
       </header>
 

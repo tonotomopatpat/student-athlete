@@ -19,9 +19,12 @@ function NextStep({ subject }: { subject: SubjectDetail }) {
   }
   const action = topicAction(topic);
   return (
-    <div className="space-y-2">
-      <p className="truncate text-sm">Next: {topic.name}</p>
-      <LinkButton to={action.to} variant="secondary" className="w-full">
+    // Next topic and its button on one line, so the card stays short on phones (feature 15).
+    <div className="flex items-center justify-between gap-3">
+      <p className="min-w-0 truncate text-sm">
+        <span className="text-ink-soft">Next:</span> {topic.name}
+      </p>
+      <LinkButton to={action.to} variant="secondary" className="shrink-0 px-4">
         {action.label}
       </LinkButton>
     </div>

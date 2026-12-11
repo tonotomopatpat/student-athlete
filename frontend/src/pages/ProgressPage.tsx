@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSubjectColor } from "../components/useSubjectColor";
+import { ChartIcon } from "../components/Icons";
 import { WeekLoadChart } from "../components/WeekLoadChart";
 import {
   ACTIVITY_LABEL,
@@ -92,7 +93,11 @@ function Topics({ topics }: { topics: ProgressTopic[] }) {
                         <Pill>
                           {t.correct}/{t.responses} correct
                         </Pill>
-                        <Pill soft>{expanded ? "Hide" : "Trend"}</Pill>
+                        {/* Drawn as a button, so it doesn't read as a tag (feature 15). */}
+                        <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium">
+                          <ChartIcon className="h-4 w-4" />
+                          {expanded ? "Hide trend" : "Trend"}
+                        </span>
                       </span>
                     </button>
                     {expanded && <MasteryChart topicId={t.topic_id} />}

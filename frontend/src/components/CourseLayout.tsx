@@ -124,14 +124,14 @@ export function CoursePage({
       </nav>
 
       <header
-        className="flex flex-wrap items-end justify-between gap-4 rounded-xl px-5 py-5 text-white md:px-6"
+        className="flex flex-wrap items-end justify-between gap-4 rounded-xl px-4 py-3 text-white md:px-6 md:py-5"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
+        {/* Code joins the count line instead of sitting above the name (feature 15). */}
         <div className="min-w-0">
-          <p className="text-sm text-white/80">{shortCode(subject)}</p>
-          <p className="text-2xl font-extrabold leading-tight [font-stretch:100%]">{subject.name}</p>
+          <p className="text-lg font-extrabold leading-tight [font-stretch:100%] md:text-2xl">{subject.name}</p>
           <p className="num mt-1 text-sm text-white/80">
-            {mastered} of {subject.topics.length} topics mastered
+            {shortCode(subject)} · {mastered} of {subject.topics.length} topics mastered
           </p>
         </div>
         {actions}

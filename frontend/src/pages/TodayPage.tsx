@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { averageMastery, subjectColor } from "../lib/subjects";
 import { topicAction } from "../components/CourseLayout";
-import { MegaphoneIcon } from "../components/Icons";
+import { CardsIcon, FileIcon, MegaphoneIcon } from "../components/Icons";
 import { DayList, dayTitle } from "../components/PlanMonth";
 import { useSubjectColor } from "../components/useSubjectColor";
 import {
@@ -17,6 +17,7 @@ import {
   QueryBoundary,
   Row,
   Tile,
+  TopicRow,
   buttonClass,
   errorMessage,
   subjectVar,
@@ -24,9 +25,10 @@ import {
 } from "../components/ui";
 import { buildAgenda, type AgendaItem } from "../lib/agenda";
 import { freshest, type Announcement } from "../lib/announcements";
-import { post, request, type Recommendation, type Schedule, type SubjectDetail, type Topic } from "../lib/api";
+import { post, request, type Recommendation, type Requirement, type Schedule, type SubjectDetail, type Topic } from "../lib/api";
+import type { FlashcardSetSummary } from "../lib/flashcards";
 import { splitTopics } from "../lib/topics";
-import { addDays, formatDateTime, formatDay, formatTime, startOfDay, toNaiveIso } from "../lib/time";
+import { addDays, formatDateTime, formatDay, formatTime, relativeDay, startOfDay, toNaiveIso } from "../lib/time";
 
 function StudyNext({ recommendation }: { recommendation: Recommendation | null }) {
   const invalidate = useInvalidate();
@@ -112,24 +114,12 @@ function TopicRows({ topics, showMastery }: { topics: Topic[]; showMastery: bool
         const action = topicAction(topic);
         return (
           <li key={topic.id}>
-            <Row
-              flat
-              title={
-                <>
-                  <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(topic.subject_id))} />
-                  <Link to={`/learn/topics/${topic.id}`} className="min-w-0 truncate hover:underline">
-                    {topic.name}
-                  </Link>
-                </>
-              }
+            <TopicRow
+              lead={<span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(topic.subject_id))} />}
+              title={topic.name}
+              to={`/learn/topics/${topic.id}`}
               sub={topic.subject_name}
-              pills={
-                showMastery && (
-                  <span className="w-56 max-w-full">
-                    <Mastery value={topic.mastery} label={`${topic.name} mastery`} color={subjectColor(topic.subject_id)} />
-                  </span>
-                )
-              }
+              mastery={showMastery && <Mastery value={topic.mastery} label={`${topic.name} mastery`} color={subjectColor(topic.subject_id)} />}
               action={
                 <Link to={action.to} className={smallButton}>
                   {action.label}
@@ -200,25 +190,18 @@ function SubjectRows({ subjects }: { subjects: SubjectDetail[] }) {
           const quizzed = subject.topics.filter((topic) => topic.diagnostic_done).length;
           return (
             <li key={subject.id}>
-              <Row
-                flat
+              <TopicRow
+                lead={<span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(subject.id))} />}
+                title={subject.name}
                 to={`/learn/subjects/${subject.id}`}
-                title={
-                  <>
-                    <span aria-hidden className="subject-fill h-3 w-3 shrink-0 rounded-sm" style={subjectVar(subjectColor(subject.id))} />
-                    <span className="min-w-0 truncate">{subject.name}</span>
-                  </>
-                }
                 sub={subject.topics.length === 0 ? "No topics yet" : `${quizzed} of ${subject.topics.length} quizzed`}
-                pills={
+                mastery={
                   subject.topics.length > 0 && (
-                    <span className="w-56 max-w-full">
-                      <Mastery
-                        value={averageMastery(subject)}
-                        label={`${subject.name} average mastery of quizzed topics`}
-                        color={subjectColor(subject.id)}
-                      />
-                    </span>
+                    <Mastery
+                      value={averageMastery(subject)}
+                      label={`${subject.name} average mastery of quizzed topics`}
+                      color={subjectColor(subject.id)}
+                    />
                   )
                 }
               />
@@ -253,10 +236,48 @@ function LatestNews() {
   );
 }
 
+/** Deadlines in the next 7 days and flashcards due, in one place (feature 15). */
+function Due({ requirements, sets, now }: { requirements: Requirement[]; sets: FlashcardSetSummary[]; now: Date }) {
+  const deadlines = requirements.filter((item) => !item.done && item.due_at >= toNaiveIso(now));
+  const due = sets.filter((set) => set.due_count > 0);
+  return (
+    <Tile id="due-heading" title="Due">
+      {deadlines.length === 0 && due.length === 0 ? (
+        <p className="text-ink-soft">Nothing due in the next 7 days.</p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {deadlines.map((item) => (
+            <li key={`deadline-${item.id}`}>
+              <Row
+                flat
+                to="/plan"
+                icon={<FileIcon className="text-deadline-ink" />}
+                title={<span className="min-w-0 truncate">{item.title}</span>}
+                sub={`Deadline · ${relativeDay(item.due_at, now)}, ${formatTime(item.due_at)}`}
+              />
+            </li>
+          ))}
+          {due.map((set) => (
+            <li key={`set-${set.id}`}>
+              <Row
+                flat
+                to={`/flashcards/${set.id}`}
+                icon={<CardsIcon />}
+                title={<span className="min-w-0 truncate">{set.title}</span>}
+                sub={`${plural(set.due_count, "card")} to review${set.subject_name ? ` · ${set.subject_name}` : ""}`}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Tile>
+  );
+}
+
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /** Pills under the date: what today holds, by kind. */
-function DayPills({ items }: { items: AgendaItem[] }) {
+function DayPills({ items, cardsDue }: { items: AgendaItem[]; cardsDue: number }) {
   const commitments = items.filter((item) => item.kind === "commitment");
   const count = (kind: string) => commitments.filter((item) => item.commitmentKind === kind).length;
   const next = items.find((item) => item.kind !== "due" && item.start >= toNaiveIso(new Date()));
@@ -267,6 +288,7 @@ function DayPills({ items }: { items: AgendaItem[] }) {
     count("exam") ? plural(count("exam"), "exam") : "",
     items.some((item) => item.kind === "session") ? plural(items.filter((item) => item.kind === "session").length, "study block") : "",
     items.some((item) => item.kind === "due") ? plural(items.filter((item) => item.kind === "due").length, "deadline") : "",
+    cardsDue ? `${plural(cardsDue, "card")} to review` : "",
   ].filter(Boolean);
   return (
     <div className="flex min-h-7 flex-wrap gap-2">
@@ -286,8 +308,11 @@ export function TodayPage() {
   });
   const schedule = useQuery({
     queryKey: ["schedule", "today", toNaiveIso(from)],
-    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(addDays(from, 2))}`),
+    // 8 days: today and tomorrow for the lists, the week ahead for deadlines.
+    queryFn: () => request<Schedule>(`/schedule?start=${toNaiveIso(from)}&end=${toNaiveIso(addDays(from, 8))}`),
   });
+  const sets = useQuery({ queryKey: ["flashcards"], queryFn: () => request<FlashcardSetSummary[]>("/flashcard-sets") });
+  const cardsDue = (sets.data ?? []).reduce((sum, set) => sum + set.due_count, 0);
 
   const agenda = schedule.data ? buildAgenda(schedule.data, from, 2) : null;
 
@@ -295,7 +320,7 @@ export function TodayPage() {
     <div>
       <PageHeader
         title={dayTitle(now)}
-        below={agenda && <DayPills items={agenda[0].items} />}
+        below={agenda && <DayPills items={agenda[0].items} cardsDue={cardsDue} />}
         action={
           <LinkButton to="/plan" variant="secondary">
             Open Plan
@@ -306,20 +331,23 @@ export function TodayPage() {
       <LatestNews />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
-        <Tile id="next-heading" title="Study next" outlined className="lg:col-start-2 lg:row-start-1">
-          <QueryBoundary query={overview}>
-            {(subjects) =>
-              subjects.length === 0 ? (
-                <div className="space-y-3">
-                  <p className="text-ink-soft">You are not enrolled in any subject.</p>
-                  <LinkButton to="/learn">Choose subjects</LinkButton>
-                </div>
-              ) : (
-                <QueryBoundary query={current}>{(recommendation) => <StudyNext recommendation={recommendation} />}</QueryBoundary>
-              )
-            }
-          </QueryBoundary>
-        </Tile>
+        <div className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
+          <Tile id="next-heading" title="Study next" outlined>
+            <QueryBoundary query={overview}>
+              {(subjects) =>
+                subjects.length === 0 ? (
+                  <div className="space-y-3">
+                    <p className="text-ink-soft">You are not enrolled in any subject.</p>
+                    <LinkButton to="/learn">Choose subjects</LinkButton>
+                  </div>
+                ) : (
+                  <QueryBoundary query={current}>{(recommendation) => <StudyNext recommendation={recommendation} />}</QueryBoundary>
+                )
+              }
+            </QueryBoundary>
+          </Tile>
+          {schedule.data && sets.data && <Due requirements={schedule.data.requirements} sets={sets.data} now={now} />}
+        </div>
 
         <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-start-1">
           <QueryBoundary query={schedule}>
@@ -330,10 +358,15 @@ export function TodayPage() {
                   <DayList
                     title="Schedule"
                     headingId="today-heading"
-                    items={today.items}
+                    items={today.items.filter((item) => item.kind !== "due")}
                     empty="Nothing scheduled today. Add your classes and training in Plan."
                   />
-                  <DayList title="Tomorrow" headingId="tomorrow-heading" items={tomorrow.items} empty="Nothing scheduled tomorrow." />
+                  <DayList
+                    title="Tomorrow"
+                    headingId="tomorrow-heading"
+                    items={tomorrow.items.filter((item) => item.kind !== "due")}
+                    empty="Nothing scheduled tomorrow."
+                  />
                 </>
               );
             }}

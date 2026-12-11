@@ -116,7 +116,7 @@ function SubjectFacts({ subject }: { subject: SubjectDetail }) {
   return (
     <div className="rounded-xl bg-surface">
       <div
-        className="flex h-24 items-end px-5 pb-4 text-4xl font-extrabold text-white xl:h-40"
+        className="flex h-16 items-end px-5 pb-3 text-3xl font-extrabold text-white sm:h-24 sm:pb-4 sm:text-4xl xl:h-40"
         style={{ backgroundColor: subjectColor(subject.id) }}
       >
         <span className="truncate">{shortCode(subject)}</span>
@@ -315,7 +315,8 @@ export function SubjectPage() {
                   </div>
                 </PageBand>
               </div>
-              <aside aria-label="About this subject" className="xl:col-start-2 xl:row-span-2 xl:row-start-1">
+              {/* Below xl the facts come after the topics, so the topic list is near the top on phones (feature 15). */}
+              <aside aria-label="About this subject" className="max-xl:order-last xl:col-start-2 xl:row-span-2 xl:row-start-1">
                 <SubjectFacts subject={data} />
               </aside>
               <div className="min-w-0 space-y-10 xl:col-start-1 xl:row-start-2">

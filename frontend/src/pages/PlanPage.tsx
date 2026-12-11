@@ -2,13 +2,15 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../components/Icons";
 import { DayStrip, WeekGrid, useMediaQuery } from "../components/PlanCalendar";
-import { DayList, TrialLegend, TrialMonth, dayTitle } from "../components/PlanMonth";
+import { DayList, KIND_ICON, TrialLegend, TrialMonth, dayTitle } from "../components/PlanMonth";
 import { LEGEND } from "../components/tones";
 import { CommitmentDialog, KIND_OPTIONS, RequirementDialog } from "../components/PlanDialogs";
 import {
   Button,
   EmptyState,
+  Pill,
   QueryBoundary,
+  Row,
   SectionTitle,
   Segmented,
   errorMessage,
@@ -19,20 +21,43 @@ import { buildAgenda } from "../lib/agenda";
 import { del, patch, post, request, type Commitment, type Requirement, type Schedule } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { DAY_END, DAY_START, monthRange, startOfWeek } from "../lib/calendar";
-import { addDays, formatDateTime, formatDay, minutesToClock, startOfDay, toDateInput, toNaiveIso } from "../lib/time";
+import { addDays, formatDateTime, formatDay, formatTime, minutesToClock, startOfDay, toDateInput, toNaiveIso } from "../lib/time";
 
 const kindLabel = (kind: string) => KIND_OPTIONS.find((o) => o.value === kind)?.label ?? kind;
 
 function Commitments() {
-  const invalidate = useInvalidate();
-  const toast = useToast();
   const [editing, setEditing] = useState<Commitment | null>(null);
   const commitments = useQuery({ queryKey: ["commitments"], queryFn: () => request<Commitment[]>("/commitments") });
-  const remove = useMutation({
-    mutationFn: (id: number) => del(`/commitments/${id}`),
-    onSuccess: () => invalidate("schedule", "commitments", "recommendation"),
-    onError: (caught) => toast(errorMessage(caught), "error"),
-  });
+  const today = toDateInput(new Date());
+  const now = toNaiveIso(new Date());
+  // Tap a row to edit it; Delete is inside the edit dialog (feature 15).
+  const row = (c: Commitment) => {
+    const KindIcon = KIND_ICON[c.kind];
+    return (
+      <li key={c.id}>
+        <Row
+          flat
+          onClick={() => setEditing(c)}
+          icon={<KindIcon />}
+          title={<span className="min-w-0 truncate">{c.title}</span>}
+          sub={`${kindLabel(c.kind)}${c.repeat_weekly && c.repeat_until ? ` · until ${formatDay(`${c.repeat_until}T00:00:00`, "short")}` : ""}`}
+          pills={
+            <Pill>
+              {c.repeat_weekly ? `Every ${formatDay(c.start_at, "short").split(",")[0]}` : formatDay(c.start_at, "short")} ·{" "}
+              {formatTime(c.start_at)}
+            </Pill>
+          }
+        />
+      </li>
+    );
+  };
+  const group = (title: string, items: Commitment[]) =>
+    items.length > 0 && (
+      <div>
+        <h3 className="mb-1 text-sm font-semibold text-ink-soft">{title}</h3>
+        <ul className="divide-y divide-line border-y border-line">{items.map(row)}</ul>
+      </div>
+    );
   return (
     <section aria-labelledby="commitments-heading">
       <SectionTitle>
@@ -43,33 +68,30 @@ function Commitments() {
           items.length === 0 ? (
             <EmptyState title="Nothing added yet">Add your class, training and game times so study sessions never collide with them.</EmptyState>
           ) : (
-            <ul className="divide-y divide-line border-y border-line">
-              {items.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                  <div className="min-w-0">
-                    <p className="font-medium">{c.title}</p>
-                    <p className="text-sm text-ink-soft">
-                      {kindLabel(c.kind)} · {c.repeat_weekly ? `Every ${formatDay(c.start_at, "short").split(",")[0]}` : formatDateTime(c.start_at)}
-                      {c.repeat_weekly && c.repeat_until ? ` until ${c.repeat_until}` : ""}
-                    </p>
-                  </div>
-                  <div className="flex gap-1">
-                    <Button variant="ghost" onClick={() => setEditing(c)} aria-label={`Edit ${c.title}`}>
-                      Edit
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      aria-label={`Delete ${c.title}`}
-                      onClick={() => {
-                        if (window.confirm(`Delete "${c.title}"?`)) remove.mutate(c.id);
-                      }}
-                    >
-                      Delete
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            (() => {
+              const ongoing = (c: Commitment) => !c.repeat_until || c.repeat_until >= today;
+              const weekly = items.filter((c) => c.repeat_weekly && ongoing(c));
+              const coming = items
+                .filter((c) => !c.repeat_weekly && c.end_at >= now)
+                .sort((a, b) => a.start_at.localeCompare(b.start_at));
+              const past = items
+                .filter((c) => (c.repeat_weekly ? !ongoing(c) : c.end_at < now))
+                .sort((a, b) => b.start_at.localeCompare(a.start_at));
+              return (
+                <div className="space-y-5">
+                  {group("Weekly", weekly)}
+                  {group("Coming up", coming)}
+                  {past.length > 0 && (
+                    <details>
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-ink-soft">
+                        Past ({past.length})
+                      </summary>
+                      <ul className="divide-y divide-line border-y border-line">{past.map(row)}</ul>
+                    </details>
+                  )}
+                </div>
+              );
+            })()
           )
         }
       </QueryBoundary>

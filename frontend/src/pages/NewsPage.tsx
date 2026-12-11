@@ -11,7 +11,7 @@ function Announcements() {
   const list = useQuery({ queryKey: ["announcements"], queryFn: () => request<Announcement[]>("/announcements") });
   return (
     <section aria-labelledby="announcements-heading">
-      <h2 id="announcements-heading" className="mb-3 text-2xl font-extrabold [font-stretch:100%]">
+      <h2 id="announcements-heading" className="mb-3 text-xl font-bold [font-stretch:100%]">
         Announcements
       </h2>
       <QueryBoundary query={list}>
@@ -40,7 +40,7 @@ function Announcements() {
 function ArellanoLinks() {
   return (
     <section aria-labelledby="links-heading">
-      <h2 id="links-heading" className="mb-1 text-2xl font-extrabold [font-stretch:100%]">
+      <h2 id="links-heading" className="mb-1 text-xl font-bold [font-stretch:100%]">
         Arellano links
       </h2>
       <p className="mb-4 text-sm text-ink-soft">Official pages, taken from arellano.edu.ph. Each opens in a new tab.</p>
@@ -71,7 +71,7 @@ function ArellanoLinks() {
 
 export function NewsPage() {
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       <PageHeader title="News" />
       <Announcements />
       <ArellanoLinks />
