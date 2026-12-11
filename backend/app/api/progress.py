@@ -1,11 +1,14 @@
+from datetime import datetime, timedelta
+
 from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession
 from app.ml.bkt import guess_rate, is_mastered, trace
-from app.models import Question, Response, Subject, Topic, TopicMastery
-from app.schemas import MasteryPoint, ProgressHistoryOut, ProgressTopicOut
-from app.services import content
+from app.core.errors import bad_request
+from app.models import Question, Recommendation, Response, Subject, Topic, TopicMastery
+from app.schemas import MasteryPoint, ProgressHistoryOut, ProgressTopicOut, StudyDoneOut
+from app.services import content, recommender
 
 router = APIRouter(prefix="/progress", tags=["progress"])
 
@@ -66,3 +69,26 @@ def history(topic_id: int, user: CurrentUser, db: DbSession, limit: int = Query(
     )
     points = [MasteryPoint(at=r.created_at, mastery=p, correct=r.correct) for r, p in zip(responses, estimates)]
     return ProgressHistoryOut(topic_id=topic.id, points=points[-limit:])
+
+
+STUDY_DONE_MAX_DAYS = 62
+
+
+@router.get("/study-done", response_model=list[StudyDoneOut])
+def study_done(
+    user: CurrentUser, db: DbSession, start: datetime = Query(), end: datetime = Query()
+) -> list[StudyDoneOut]:
+    """Finished (not skipped) activities in [start, end), for the week load chart on Progress (feature 14)."""
+    if start.tzinfo or end.tzinfo or end <= start or end - start > timedelta(days=STUDY_DONE_MAX_DAYS):
+        raise bad_request("invalid_range", f"Send local times, a positive range of at most {STUDY_DONE_MAX_DAYS} days.")
+    rows = db.scalars(
+        select(Recommendation)
+        .where(
+            Recommendation.user_id == user.id,
+            Recommendation.status == "completed",
+            Recommendation.completed_at >= start,
+            Recommendation.completed_at < end,
+        )
+        .order_by(Recommendation.completed_at)
+    ).all()
+    return [StudyDoneOut(completed_at=row.completed_at, minutes=recommender.duration_minutes(row)) for row in rows]

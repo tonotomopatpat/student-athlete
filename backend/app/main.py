@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import (
+    announcements,
     assessments,
     auth,
     catalog,
@@ -67,7 +68,7 @@ def create_app() -> FastAPI:
     api = APIRouter(prefix="/api")
     modules = (
         auth, catalog, materials, syllabus, questions, assessments, recommendations, notifications, progress,
-        flashcards, requests, team,
+        flashcards, requests, team, announcements,
     )
     for module in modules:
         api.include_router(module.router)

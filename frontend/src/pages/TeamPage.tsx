@@ -1,20 +1,24 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { AnnouncementBody } from "../components/AnnouncementBody";
 import {
   Button,
+  Dialog,
   EmptyState,
   PageHeader,
   QueryBoundary,
   SectionTitle,
   Segmented,
   SelectInput,
+  TextArea,
   TextInput,
   errorMessage,
   useInvalidate,
   useToast,
 } from "../components/ui";
-import { patch, request, type ReportReason, type TeamReport } from "../lib/api";
+import type { Announcement } from "../lib/announcements";
+import { del, patch, post, request, type ReportReason, type TeamReport } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { STATUS_LABEL, studentCount, type ContentRequest, type RequestStatus, type TeamRequests } from "../lib/requests";
 import { formatDateTime } from "../lib/time";
@@ -193,12 +197,181 @@ function Requests() {
   );
 }
 
-type Job = "reports" | "requests";
+interface AnnouncementDraft {
+  title: string;
+  body: string;
+  link: string;
+}
+
+const draftOf = (item?: Announcement): AnnouncementDraft => ({ title: item?.title ?? "", body: item?.body ?? "", link: item?.link ?? "" });
+
+function AnnouncementFields({ draft, onChange }: { draft: AnnouncementDraft; onChange: (next: AnnouncementDraft) => void }) {
+  return (
+    <>
+      <TextInput label="Title" required maxLength={160} value={draft.title} onChange={(e) => onChange({ ...draft, title: e.target.value })} />
+      <TextArea label="Text (optional)" maxLength={2000} value={draft.body} onChange={(e) => onChange({ ...draft, body: e.target.value })} />
+      <TextInput
+        label="Link (optional)"
+        hint="Must start with https://"
+        type="url"
+        pattern="https://.+"
+        maxLength={500}
+        value={draft.link}
+        onChange={(e) => onChange({ ...draft, link: e.target.value })}
+      />
+    </>
+  );
+}
+
+function NewAnnouncement() {
+  const invalidate = useInvalidate();
+  const toast = useToast();
+  const [draft, setDraft] = useState(draftOf());
+  const [notify, setNotify] = useState(false);
+  const save = useMutation({
+    mutationFn: () => post<Announcement>("/team/announcements", { ...draft, notify }),
+    onSuccess: async () => {
+      await invalidate("announcements", "notifications");
+      toast(notify ? "Posted and sent to everyone's Alerts" : "Posted");
+      setDraft(draftOf());
+      setNotify(false);
+    },
+    onError: (caught) => toast(errorMessage(caught), "error"),
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate();
+  };
+  return (
+    <form onSubmit={submit} className="max-w-2xl space-y-3 rounded-xl bg-surface p-4 md:p-5">
+      <h3 className="text-lg font-bold">Post an announcement</h3>
+      <AnnouncementFields draft={draft} onChange={setDraft} />
+      <label className="flex min-h-11 items-center gap-3">
+        <input type="checkbox" className="size-5 accent-accent-fill" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+        Also send to everyone's Alerts
+      </label>
+      <Button type="submit" loading={save.isPending} disabled={!draft.title.trim()}>
+        Post
+      </Button>
+    </form>
+  );
+}
+
+function AnnouncementRow({ item }: { item: Announcement }) {
+  const invalidate = useInvalidate();
+  const toast = useToast();
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [draft, setDraft] = useState(draftOf(item));
+  const save = useMutation({
+    mutationFn: () =>
+      patch<Announcement>(`/team/announcements/${item.id}`, {
+        title: draft.title,
+        body: draft.body,
+        ...(draft.link.trim() ? { link: draft.link } : { clear_link: true }),
+      }),
+    onSuccess: async () => {
+      await invalidate("announcements");
+      toast("Saved");
+      setEditing(false);
+    },
+    onError: (caught) => toast(errorMessage(caught), "error"),
+  });
+  const remove = useMutation({
+    mutationFn: () => del(`/team/announcements/${item.id}`),
+    onSuccess: async () => {
+      setConfirming(false);
+      await invalidate("announcements", "notifications");
+      toast("Deleted");
+    },
+    onError: (caught) => toast(errorMessage(caught), "error"),
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate();
+  };
+  return (
+    <li className="py-4">
+      {editing ? (
+        <form onSubmit={submit} className="max-w-2xl space-y-3">
+          <AnnouncementFields draft={draft} onChange={setDraft} />
+          <div className="flex gap-2">
+            <Button type="submit" loading={save.isPending} disabled={!draft.title.trim()}>
+              Save
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setDraft(draftOf(item));
+                setEditing(false);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="break-words font-bold">{item.title}</p>
+            <p className="num text-sm text-ink-soft">Posted {formatDateTime(item.created_at)}</p>
+            <AnnouncementBody item={item} />
+          </div>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setEditing(true)}>
+              Edit
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(true)}>
+              Delete
+            </Button>
+          </div>
+        </div>
+      )}
+      <Dialog open={confirming} onClose={() => setConfirming(false)} title="Delete this announcement?">
+        <p>It disappears from News and Today, and its alerts are removed. It cannot be undone.</p>
+        <div className="flex justify-end gap-3">
+          <Button variant="secondary" onClick={() => setConfirming(false)}>
+            Keep it
+          </Button>
+          <Button variant="danger" loading={remove.isPending} onClick={() => remove.mutate()}>
+            Delete
+          </Button>
+        </div>
+      </Dialog>
+    </li>
+  );
+}
+
+function Announcements() {
+  const list = useQuery({ queryKey: ["announcements"], queryFn: () => request<Announcement[]>("/announcements") });
+  return (
+    <section aria-labelledby="announcements-title" className="space-y-4">
+      <SectionTitle>
+        <span id="announcements-title">Announcements</span>
+      </SectionTitle>
+      <NewAnnouncement />
+      <QueryBoundary query={list}>
+        {(items) =>
+          items.length > 0 && (
+            <ul className="divide-y divide-line rounded-xl bg-surface px-4 md:px-5">
+              {items.map((item) => (
+                <AnnouncementRow key={`${item.id}-${item.updated_at}`} item={item} />
+              ))}
+            </ul>
+          )
+        }
+      </QueryBoundary>
+    </section>
+  );
+}
+
+type Job = "reports" | "requests" | "announcements";
 const JOBS: { value: Job; label: string }[] = [
   { value: "reports", label: "Reports" },
   { value: "requests", label: "Requests" },
+  { value: "announcements", label: "Announcements" },
 ];
-const toJob = (value: string | null): Job => (value === "requests" ? "requests" : "reports");
+const toJob = (value: string | null): Job => (value === "requests" || value === "announcements" ? value : "reports");
 
 function JobView({ job }: { job: Job }) {
   switch (job) {
@@ -206,6 +379,8 @@ function JobView({ job }: { job: Job }) {
       return <Reports />;
     case "requests":
       return <Requests />;
+    case "announcements":
+      return <Announcements />;
     default: {
       const unknown: never = job;
       return unknown;

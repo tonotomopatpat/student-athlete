@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BookIcon, CalendarIcon, CardsIcon, ChartIcon, GridIcon, HomeIcon, ListIcon } from "./Icons";
+import { BookIcon, CalendarIcon, CardsIcon, ChartIcon, GridIcon, HomeIcon, ListIcon, MegaphoneIcon } from "./Icons";
 
 export interface NavItem {
   to: string;
@@ -19,6 +19,7 @@ export const NAV: NavItem[] = [
   { to: "/flashcards", label: "Flashcards", icon: CardsIcon, tab: true },
   { to: "/plan", label: "Plan", icon: CalendarIcon, tab: true },
   { to: "/progress", label: "Progress", icon: ChartIcon, tab: false },
+  { to: "/news", label: "News", icon: MegaphoneIcon, tab: false },
   { to: "/team", label: "Team", icon: ListIcon, tab: false, team: true },
 ];
 

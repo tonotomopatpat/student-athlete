@@ -577,3 +577,46 @@ class FlashcardReviewOut(BaseModel):
     card_id: int
     box: int
     due_on: date
+
+
+HttpsLink = Annotated[str, StringConstraints(strip_whitespace=True, max_length=500, pattern=r"^https://\S+$")]
+
+
+class AnnouncementIn(BaseModel):
+    title: Title
+    body: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+    link: HttpsLink | None = None
+    notify: bool = False
+
+    @field_validator("link", mode="before")
+    @classmethod
+    def blank_link_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+
+class AnnouncementPatch(BaseModel):
+    title: Title | None = None
+    body: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
+    link: HttpsLink | None = None
+    clear_link: bool = False
+
+    @field_validator("link", mode="before")
+    @classmethod
+    def blank_link_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+
+class AnnouncementOut(ORM):
+    id: int
+    title: str
+    body: str
+    link: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class StudyDoneOut(BaseModel):
+    """One finished activity for the week load chart: when it was finished and its planned length."""
+
+    completed_at: datetime
+    minutes: int

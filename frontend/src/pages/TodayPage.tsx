@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { averageMastery, subjectColor } from "../lib/subjects";
 import { topicAction } from "../components/CourseLayout";
+import { MegaphoneIcon } from "../components/Icons";
 import { DayList, dayTitle } from "../components/PlanMonth";
 import { useSubjectColor } from "../components/useSubjectColor";
 import {
@@ -22,9 +23,10 @@ import {
   useInvalidate,
 } from "../components/ui";
 import { buildAgenda, type AgendaItem } from "../lib/agenda";
+import { freshest, type Announcement } from "../lib/announcements";
 import { post, request, type Recommendation, type Schedule, type SubjectDetail, type Topic } from "../lib/api";
 import { splitTopics } from "../lib/topics";
-import { addDays, formatDateTime, formatTime, startOfDay, toNaiveIso } from "../lib/time";
+import { addDays, formatDateTime, formatDay, formatTime, startOfDay, toNaiveIso } from "../lib/time";
 
 function StudyNext({ recommendation }: { recommendation: Recommendation | null }) {
   const invalidate = useInvalidate();
@@ -228,6 +230,29 @@ function SubjectRows({ subjects }: { subjects: SubjectDetail[] }) {
   );
 }
 
+/** The newest team announcement from the last 7 days; nothing when there is none. */
+function LatestNews() {
+  const list = useQuery({ queryKey: ["announcements"], queryFn: () => request<Announcement[]>("/announcements") });
+  const item = list.data ? freshest(list.data) : undefined;
+  if (!item) return null;
+  return (
+    <section aria-label="Latest announcement" className="mb-6">
+      <Row
+        to="/news"
+        icon={<MegaphoneIcon className="text-accent" />}
+        title={<span className="min-w-0 truncate">{item.title}</span>}
+        sub={item.body || "From the app team"}
+        pills={
+          <>
+            <Pill soft>{formatDay(item.created_at, "short")}</Pill>
+            <Pill>All news</Pill>
+          </>
+        }
+      />
+    </section>
+  );
+}
+
 const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 /** Pills under the date: what today holds, by kind. */
@@ -277,6 +302,8 @@ export function TodayPage() {
           </LinkButton>
         }
       />
+
+      <LatestNews />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start">
         <Tile id="next-heading" title="Study next" outlined className="lg:col-start-2 lg:row-start-1">

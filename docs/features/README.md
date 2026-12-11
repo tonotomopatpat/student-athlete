@@ -11,7 +11,7 @@ The question generator and its training are not covered here (see [learned-gener
 | 3 | [Recommender check](03-recommender-check.md) | M | only if the policy changes |
 | 3b | [Team role](03b-team-role.md) (needed by 4, 5) | S | yes |
 | 4 | [Request a subject or topic](04-request-subject-topic.md) | S | yes |
-| 5 | [Announcements and news](05-announcements-news.md) | M | yes |
+| 5 | [News: announcements and Arellano links](05-announcements-news.md) (small version, Dec 11, 2026) | S | yes |
 | 6 | ~~Study guides~~ (dropped Dec 11, 2026: students upload their own class material instead) | - | - |
 | 7 | [Study groups](07-study-groups.md) | L | yes |
 | 8 | [Guess rate by number of choices](08-guess-rate-by-choices.md) | S | no |
@@ -20,6 +20,7 @@ The question generator and its training are not covered here (see [learned-gener
 | 11 | ~~[Redesign 2](11-ui-redesign-2.md)~~ (discarded Dec 11, 2026) | - | - |
 | 12 | [PySports look: trial on the Plan page](12-pysports-look.md) | M | no |
 | 13 | [PySports look: rollout to the whole app](13-pysports-rollout.md) | L | no |
+| 14 | [Week load chart on Progress](14-week-load-chart.md) | S | no |
 
 Size: S is small, M is medium, L is large.
 

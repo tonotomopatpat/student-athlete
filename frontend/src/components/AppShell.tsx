@@ -15,7 +15,7 @@ function useUnread() {
 }
 
 const topLink = (isActive: boolean) =>
-  `flex h-14 items-center border-b-2 px-3 text-sm ${isActive ? "border-accent font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`;
+  `flex h-14 items-center whitespace-nowrap border-b-2 px-1.5 text-sm min-[400px]:px-2 lg:px-3 ${isActive ? "border-accent font-medium text-ink" : "border-transparent text-ink-soft hover:text-ink"}`;
 
 export function AppShell() {
   const me = useMe();
@@ -35,7 +35,7 @@ export function AppShell() {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-surface">
-        <div className="flex h-14 w-full items-center gap-6 px-4 lg:px-12">
+        <div className="flex h-14 w-full items-center gap-2 px-4 lg:gap-6 lg:px-12">
           <Link to="/today" className="font-display text-lg">
             Thesis
           </Link>

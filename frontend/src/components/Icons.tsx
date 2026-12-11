@@ -203,3 +203,15 @@ export const StopwatchIcon = ({ className }: IconProps) => (
   </Icon>
 );
 
+
+export const MegaphoneIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M4 10v4h3l7 4.5v-13L7 10zM17.5 9a4 4 0 0 1 0 6M7 14l1.5 5.5h2.5L10 15.5" />
+  </Icon>
+);
+
+export const ExternalIcon = ({ className }: IconProps) => (
+  <Icon className={className}>
+    <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+  </Icon>
+);

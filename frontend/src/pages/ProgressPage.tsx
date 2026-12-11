@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useSubjectColor } from "../components/useSubjectColor";
+import { WeekLoadChart } from "../components/WeekLoadChart";
 import {
   ACTIVITY_LABEL,
   Mastery,
@@ -11,8 +12,9 @@ import {
   SectionTitle,
   subjectVar,
 } from "../components/ui";
-import { request, type ProgressHistory, type ProgressTopic, type Recommendation } from "../lib/api";
-import { formatDateTime } from "../lib/time";
+import { request, type ProgressHistory, type ProgressTopic, type Recommendation, type Schedule } from "../lib/api";
+import { addDays, formatDateTime, toNaiveIso } from "../lib/time";
+import { lastWeeks, weekLoads, type StudyDone } from "../lib/weekLoad";
 
 function MasteryChart({ topicId }: { topicId: number }) {
   const history = useQuery({
@@ -136,11 +138,28 @@ function History() {
   );
 }
 
+function WeekLoad() {
+  const weeks = lastWeeks(new Date(), 8);
+  const range = `start=${toNaiveIso(weeks[0])}&end=${toNaiveIso(addDays(weeks[weeks.length - 1], 7))}`;
+  const load = useQuery({
+    queryKey: ["week-load", range],
+    queryFn: async () => {
+      const [schedule, done] = await Promise.all([
+        request<Schedule>(`/schedule?${range}`),
+        request<StudyDone[]>(`/progress/study-done?${range}`),
+      ]);
+      return weekLoads(weeks, schedule.commitments, done);
+    },
+  });
+  return <QueryBoundary query={load}>{(loads) => <WeekLoadChart loads={loads} />}</QueryBoundary>;
+}
+
 export function ProgressPage() {
   const progress = useQuery({ queryKey: ["progress"], queryFn: () => request<ProgressTopic[]>("/progress") });
   return (
     <div className="space-y-8">
       <PageHeader title="Progress" />
+      <WeekLoad />
       <QueryBoundary query={progress}>
         {(topics) =>
           topics.length === 0 ? (

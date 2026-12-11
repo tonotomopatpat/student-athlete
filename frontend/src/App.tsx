@@ -9,6 +9,7 @@ import { FlashcardSetPage } from "./pages/FlashcardSetPage";
 import { FlashcardsPage } from "./pages/FlashcardsPage";
 import { LearnPage } from "./pages/LearnPage";
 import { MePage } from "./pages/MePage";
+import { NewsPage } from "./pages/NewsPage";
 import { NewSubjectPage } from "./pages/NewSubjectPage";
 import { NotificationsPage } from "./pages/NotificationsPage";
 import { PlanPage } from "./pages/PlanPage";
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/activity/:recommendationId" element={<ActivityPage />} />
           <Route path="/plan" element={<PlanPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/news" element={<NewsPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/me" element={<MePage />} />
           <Route path="/team" element={<TeamPage />} />
