@@ -189,7 +189,11 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // showModal focuses the close button first; put the cursor in the first field instead, when there is one.
+      dialog.querySelector<HTMLElement>("input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled)")?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return (
@@ -205,7 +209,7 @@ export function Dialog({
       {open && (
         <div className="space-y-4 p-5">
           <div className="flex items-start justify-between gap-4">
-            <h2 id={titleId} className="text-xl">
+            <h2 id={titleId} className="text-xl font-bold">
               {title}
             </h2>
             <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-lg leading-none" aria-label="Close dialog">

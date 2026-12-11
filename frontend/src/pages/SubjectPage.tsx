@@ -199,7 +199,8 @@ function Topics({ subject }: { subject: SubjectDetail }) {
             <Link to={`/learn/topics/${topic.id}`} className="inline-flex min-h-11 items-center font-bold hover:text-accent">
               {topic.name}
             </Link>
-            <div className="col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-3 sm:row-start-1">
+            {/* Phone: the bar sits under the name and its % follows the bar, instead of floating under the button. */}
+            <div className="col-span-2 col-start-2 row-start-2 pb-1 max-sm:[&_[role=meter]+span]:text-left sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:pb-0">
               <Mastery value={topic.diagnostic_done ? topic.mastery : null} label={`${topic.name} mastery`} color={subjectColor(subject.id)} />
             </div>
             <span className="hidden sm:block">
