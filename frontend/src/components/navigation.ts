@@ -1,10 +1,9 @@
-import type { ReactNode } from "react";
-import { BookIcon, CalendarIcon, CardsIcon, ChartIcon, GridIcon, HomeIcon, ListIcon, MegaphoneIcon } from "./Icons";
+import { BookIcon, CalendarIcon, CardsIcon, ChartIcon, GridIcon, HomeIcon, MegaphoneIcon, TeamIcon, type AppIcon } from "./Icons";
 
 export interface NavItem {
   to: string;
   label: string;
-  icon: (props: { className?: string }) => ReactNode;
+  icon: AppIcon;
   /** In the phone's bottom bar; the rest move to the phone's top bar. */
   tab: boolean;
   /** Only for team accounts (the developers). The backend refuses everyone else anyway. */
@@ -20,7 +19,7 @@ export const NAV: NavItem[] = [
   { to: "/plan", label: "Plan", icon: CalendarIcon, tab: true },
   { to: "/progress", label: "Progress", icon: ChartIcon, tab: false },
   { to: "/news", label: "News", icon: MegaphoneIcon, tab: false },
-  { to: "/team", label: "Team", icon: ListIcon, tab: false, team: true },
+  { to: "/team", label: "Team", icon: TeamIcon, tab: false, team: true },
 ];
 
 export const navFor = (isTeam: boolean) => NAV.filter((item) => isTeam || !item.team);

@@ -68,18 +68,22 @@ export function AppShell() {
           <nav aria-label="More" className="ml-auto flex h-full items-center gap-0.5 lg:hidden">
             {nav.filter((item) => !item.tab).map(({ to, label, icon: ItemIcon }) => (
               <NavLink key={to} to={to} aria-label={label} title={label} className={({ isActive }) => iconLink(isActive)}>
-                <ItemIcon className="h-6 w-6" />
+                {({ isActive }) => <ItemIcon className="h-6 w-6" weight={isActive ? "fill" : "regular"} />}
               </NavLink>
             ))}
             <NavLink to="/notifications" aria-label={alerts} title="Alerts" className={({ isActive }) => iconLink(isActive)}>
-              <BellIcon className="h-6 w-6" />
-              {count > 0 && (
-                <span
-                  aria-hidden
-                  className="num absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-fill px-1 text-xs font-bold text-on-accent"
-                >
-                  {count > 9 ? "9+" : count}
-                </span>
+              {({ isActive }) => (
+                <>
+                  <BellIcon className="h-6 w-6" weight={isActive ? "fill" : "regular"} />
+                  {count > 0 && (
+                    <span
+                      aria-hidden
+                      className="num absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-fill px-1 text-xs font-bold text-on-accent"
+                    >
+                      {count > 9 ? "9+" : count}
+                    </span>
+                  )}
+                </>
               )}
             </NavLink>
             <NavLink to="/me" aria-label="Me" title="Me" className={({ isActive }) => iconLink(isActive)}>
@@ -106,8 +110,12 @@ export function AppShell() {
               }`
             }
           >
-            <ItemIcon className="h-5 w-5" />
-            {label}
+            {({ isActive }) => (
+              <>
+                <ItemIcon className="h-6 w-6" weight={isActive ? "fill" : "regular"} />
+                {label}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { averageMastery, subjectColor } from "../lib/subjects";
 import { topicAction } from "../components/CourseLayout";
-import { CardsIcon, FileIcon, MegaphoneIcon } from "../components/Icons";
+import { DeadlineIcon, MegaphoneIcon, ReviewIcon } from "../components/Icons";
 import { DayList, dayTitle } from "../components/PlanMonth";
 import { useSubjectColor } from "../components/useSubjectColor";
 import {
@@ -222,7 +222,7 @@ function LatestNews() {
     <section aria-label="Latest announcement" className="mb-6">
       <Row
         to="/news"
-        icon={<MegaphoneIcon className="text-accent" />}
+        icon={<MegaphoneIcon className="h-6 w-6 text-accent" weight="fill" />}
         title={<span className="min-w-0 truncate">{item.title}</span>}
         sub={item.body || "From the app team"}
         pills={
@@ -251,7 +251,7 @@ function Due({ requirements, sets, now }: { requirements: Requirement[]; sets: F
               <Row
                 flat
                 to="/plan"
-                icon={<FileIcon className="text-deadline-ink" />}
+                icon={<DeadlineIcon className="h-6 w-6 text-deadline-ink" />}
                 title={<span className="min-w-0 truncate">{item.title}</span>}
                 sub={`Deadline · ${relativeDay(item.due_at, now)}, ${formatTime(item.due_at)}`}
               />
@@ -262,7 +262,7 @@ function Due({ requirements, sets, now }: { requirements: Requirement[]; sets: F
               <Row
                 flat
                 to={`/flashcards/${set.id}`}
-                icon={<CardsIcon />}
+                icon={<ReviewIcon />}
                 title={<span className="min-w-0 truncate">{set.title}</span>}
                 sub={`${plural(set.due_count, "card")} to review${set.subject_name ? ` · ${set.subject_name}` : ""}`}
               />

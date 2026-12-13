@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router-dom";
 import { subjectColor } from "../lib/subjects";
 import { CoursePage } from "../components/CourseLayout";
+import { ArrowLeftIcon, ArrowRightIcon } from "../components/Icons";
 import { TopicMaterials } from "../components/TopicMaterials";
 import { TopicQuestions } from "../components/TopicQuestions";
 import { LinkButton, Mastery, QueryBoundary } from "../components/ui";
@@ -36,15 +37,15 @@ function PrevNext({ subject, topicId }: { subject: SubjectDetail; topicId: numbe
   return (
     <nav aria-label="Topic navigation" className="flex flex-wrap justify-between gap-3 text-sm">
       {prev ? (
-        <Link to={`/learn/topics/${prev.id}`} className="inline-flex min-h-11 items-center rounded-full bg-surface px-4 font-medium hover:bg-muted">
-          ← {prev.name}
+        <Link to={`/learn/topics/${prev.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 font-medium hover:bg-muted">
+          <ArrowLeftIcon className="h-4 w-4 shrink-0" /> {prev.name}
         </Link>
       ) : (
         <span />
       )}
       {next && (
-        <Link to={`/learn/topics/${next.id}`} className="ml-auto inline-flex min-h-11 items-center rounded-full bg-surface px-4 font-medium hover:bg-muted">
-          {next.name} →
+        <Link to={`/learn/topics/${next.id}`} className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 font-medium hover:bg-muted">
+          {next.name} <ArrowRightIcon className="h-4 w-4 shrink-0" />
         </Link>
       )}
     </nav>

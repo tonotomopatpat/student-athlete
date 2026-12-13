@@ -17,6 +17,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../lib/api";
+import { CloseIcon } from "./Icons";
 
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiError) return error.message;
@@ -212,8 +213,8 @@ export function Dialog({
             <h2 id={titleId} className="text-xl font-bold">
               {title}
             </h2>
-            <button type="button" onClick={onClose} className="min-h-11 min-w-11 text-lg leading-none" aria-label="Close dialog">
-              ×
+            <button type="button" onClick={onClose} className="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-muted" aria-label="Close dialog">
+              <CloseIcon className="h-5 w-5" />
             </button>
           </div>
           {children}

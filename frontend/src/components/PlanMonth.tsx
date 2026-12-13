@@ -1,16 +1,13 @@
-import type { ReactNode } from "react";
 import type { AgendaDay, AgendaItem } from "../lib/agenda";
 import type { CommitmentKind } from "../lib/api";
 import { formatDay, formatTime, parseNaive, toDateInput } from "../lib/time";
-import { ClassIcon, ExamIcon, FileIcon, GameIcon, OtherIcon, StopwatchIcon, StudyIcon, TrainingIcon, TravelIcon } from "./Icons";
+import { ClassIcon, DeadlineIcon, ExamIcon, GameIcon, OtherIcon, StopwatchIcon, StudyIcon, TrainingIcon, TravelIcon, type AppIcon } from "./Icons";
 import { kindLabel } from "./tones";
 import { Pill, Row } from "./ui";
 
 /* Plan trial (feature 12): the PySports-style month of icon tiles and the selected day's list. */
 
-type IconComponent = (props: { className?: string }) => ReactNode;
-
-export const KIND_ICON: Record<CommitmentKind, IconComponent> = {
+export const KIND_ICON: Record<CommitmentKind, AppIcon> = {
   class: ClassIcon,
   training: TrainingIcon,
   competition: GameIcon,
@@ -19,14 +16,14 @@ export const KIND_ICON: Record<CommitmentKind, IconComponent> = {
   other: OtherIcon,
 };
 
-function itemIcon(item: AgendaItem): IconComponent {
+function itemIcon(item: AgendaItem): AppIcon {
   switch (item.kind) {
     case "commitment":
       return KIND_ICON[item.commitmentKind ?? "other"];
     case "session":
       return StudyIcon;
     case "due":
-      return FileIcon;
+      return DeadlineIcon;
     default: {
       const never: never = item.kind;
       return never;

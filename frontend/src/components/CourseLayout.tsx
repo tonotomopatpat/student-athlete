@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link, NavLink } from "react-router-dom";
 import type { SubjectDetail, Topic } from "../lib/api";
 import { shortCode, subjectColor } from "../lib/subjects";
+import { CheckIcon, CircleIcon, HalfCircleIcon } from "./Icons";
 import { subjectVar } from "./ui";
 
 export function topicAction(topic: Topic): { to: string; label: string } {
@@ -28,23 +29,21 @@ function StateMark({ state, color }: { state: TopicState; color: string }) {
   switch (state) {
     case "mastered":
       return (
-        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ok" role="img" aria-label={STATE_LABEL[state]}>
-          <circle cx="8" cy="8" r="8" fill="currentColor" />
-          <path d="m4.5 8.2 2.3 2.3 4.7-4.9" fill="none" stroke="var(--color-surface)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span role="img" aria-label={STATE_LABEL[state]} className="shrink-0 text-ok">
+          <CheckIcon className="h-5 w-5" weight="fill" />
+        </span>
       );
     case "started":
       return (
-        <svg viewBox="0 0 16 16" className="subject-ink h-4 w-4 shrink-0" style={subjectVar(color)} role="img" aria-label={STATE_LABEL[state]}>
-          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M8 1a7 7 0 0 1 0 14z" fill="currentColor" />
-        </svg>
+        <span role="img" aria-label={STATE_LABEL[state]} className="subject-ink shrink-0" style={subjectVar(color)}>
+          <HalfCircleIcon className="h-5 w-5" />
+        </span>
       );
     case "new":
       return (
-        <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-ink-soft" role="img" aria-label={STATE_LABEL[state]}>
-          <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+        <span role="img" aria-label={STATE_LABEL[state]} className="shrink-0 text-ink-soft">
+          <CircleIcon className="h-5 w-5" />
+        </span>
       );
     default: {
       const unreachable: never = state;

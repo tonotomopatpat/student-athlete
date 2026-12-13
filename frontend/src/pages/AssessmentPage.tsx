@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { ArrowLeftIcon } from "../components/Icons";
 import { QuestionRunner } from "../components/QuestionRunner";
 import { LinkButton, PageHeader, QueryBoundary, useInvalidate } from "../components/ui";
 import { post, request, type QuestionPublic, type SubmitResult, type Topic } from "../lib/api";
@@ -30,8 +31,8 @@ export function AssessmentPage() {
 
   return (
     <div className="space-y-6">
-      <Link to={`/learn/topics/${topicId}`} className="inline-block min-h-11 py-2 font-medium text-accent hover:underline">
-        ← Back to topic
+      <Link to={`/learn/topics/${topicId}`} className="inline-flex min-h-11 items-center gap-2 font-medium text-accent hover:underline">
+        <ArrowLeftIcon className="h-4 w-4" /> Back to topic
       </Link>
       <PageHeader title={topic.data?.name ?? "Quiz"} kicker={mode === "diagnostic" ? "Starting quiz" : "Practice"} />
       <QueryBoundary query={questions} loadingLabel="Loading questions">

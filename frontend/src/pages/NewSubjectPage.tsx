@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CategoryField } from "../components/CategoryField";
-import { ArrowDownIcon, ArrowUpIcon, CheckIcon, CloseIcon } from "../components/Icons";
+import { ArrowDownIcon, ArrowUpIcon, CloseIcon, TickIcon } from "../components/Icons";
 import { PageBand } from "../components/PageBand";
 import { SubjectLessons } from "../components/SubjectLessons";
 import { Button, FormError, TextArea, TextInput, errorMessage, useInvalidate } from "../components/ui";
@@ -52,7 +52,7 @@ function StepBar({ step }: { step: Step }) {
                 state === "current" ? "bg-accent-fill text-on-accent" : state === "done" ? "bg-ink text-surface" : "border border-line"
               }`}
             >
-              {state === "done" ? <CheckIcon className="h-3.5 w-3.5" /> : number}
+              {state === "done" ? <TickIcon className="h-3.5 w-3.5" /> : number}
             </span>
             <span className="min-w-0">
               {label}
