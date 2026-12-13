@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Footer } from "../components/Footer";
 import { Button, FormError, TextInput, errorMessage } from "../components/ui";
 import { post, type User } from "../lib/api";
@@ -66,6 +66,11 @@ export function LoginPage() {
           Sign in
         </Button>
       </form>
+      <p className="mt-4 text-sm">
+        <Link to="/forgot-password" className="font-medium text-accent hover:underline">
+          Forgot password?
+        </Link>
+      </p>
       <p className="mt-5">
         New here?{" "}
         <Link to="/register" className="font-medium text-accent hover:underline">
@@ -118,6 +123,76 @@ export function RegisterPage() {
         Already have an account?{" "}
         <Link to="/login" className="font-medium text-accent hover:underline">
           Sign in
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+}
+
+export function ForgotPasswordPage() {
+  const [email, setEmail] = useState("");
+  const send = useMutation({ mutationFn: () => post<{ message: string }>("/auth/forgot", { email }) });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    send.mutate();
+  };
+  return (
+    <AuthLayout title="Forgot password" intro="We email you a link to set a new password.">
+      {send.isSuccess ? (
+        <p role="status">{send.data.message} It works once, for 30 minutes. Check your spam folder too.</p>
+      ) : (
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          <FormError message={send.isError ? errorMessage(send.error) : null} />
+          <TextInput label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Button type="submit" loading={send.isPending} className="w-full" disabled={!email}>
+            Send link
+          </Button>
+        </form>
+      )}
+      <p className="mt-5">
+        <Link to="/login" className="font-medium text-accent hover:underline">
+          Back to sign in
+        </Link>
+      </p>
+    </AuthLayout>
+  );
+}
+
+export function ResetPasswordPage() {
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
+  const reset = useAuthSubmit("/auth/reset");
+  const [password, setPassword] = useState("");
+  const passwordError = password.length > 0 && password.length < 8 ? "Use at least 8 characters." : undefined;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    reset.mutate({ token, password });
+  };
+  return (
+    <AuthLayout title="Set a new password" intro="After this, other devices signed in to your account are signed out.">
+      {token ? (
+        <form onSubmit={submit} className="space-y-4" noValidate>
+          <FormError message={reset.isError ? errorMessage(reset.error) : null} />
+          <TextInput
+            label="New password"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            hint="At least 8 characters."
+            error={passwordError}
+          />
+          <Button type="submit" loading={reset.isPending} className="w-full" disabled={password.length < 8}>
+            Save and sign in
+          </Button>
+        </form>
+      ) : (
+        <p>This link is incomplete. Open the link from the email again, or ask for a new one.</p>
+      )}
+      <p className="mt-5">
+        <Link to="/forgot-password" className="font-medium text-accent hover:underline">
+          Ask for a new link
         </Link>
       </p>
     </AuthLayout>

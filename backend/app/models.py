@@ -47,6 +47,8 @@ class User(Base):
     reminder_minutes: Mapped[int] = mapped_column(Integer, default=15)
     # Developers who handle reports, requests, news and guides. Set only with `python -m app.cli make-team`.
     is_team: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Inside the sign-in cookie; a password reset or change adds 1 so older cookies stop working.
+    token_version: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
 
 
@@ -387,3 +389,17 @@ class Announcement(Base):
     author_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local, index=True)
     updated_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)
+
+
+class AuthToken(Base):
+    """A one-time password-reset link. Only the SHA-256 hash of the token is stored, never the token."""
+
+    __tablename__ = "auth_tokens"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    purpose: Mapped[str] = mapped_column(String(20))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(Timestamp)
+    used_at: Mapped[datetime | None] = mapped_column(Timestamp, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=now_local)

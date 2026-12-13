@@ -59,6 +59,29 @@ class SettingsIn(BaseModel):
         return self
 
 
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def lowercase_email(cls, value: str) -> str:
+        return value.lower()
+
+
+class ResetPasswordIn(BaseModel):
+    token: Annotated[str, StringConstraints(min_length=20, max_length=100)]
+    password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+    new_password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+
+class DeleteAccountIn(BaseModel):
+    password: Annotated[str, StringConstraints(min_length=1, max_length=128)]
+
+
 class UserOut(ORM):
     id: int
     email: str

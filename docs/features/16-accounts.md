@@ -1,6 +1,6 @@
 # 16. Accounts: forgot password, change password, delete account, download my data
 
-Status: planned Dec 11, 2026, waiting for approval. Not built.
+Status: approved and built Dec 11, 2026 (Gmail app password for email; no email verification). Run card 16 applies the database change.
 
 This is roadmap Phase 9, trimmed for the pilot. Size M; database change: yes (migration `0010`, run card 16). Risk: HIGH, because it touches sign-in.
 
@@ -60,3 +60,19 @@ Once 20 to 40 real students use the app, some will forget their password. Today 
    - **Alternative:** Brevo's free plan (300 a day).
    - You create the account and put the password in `.env`; I never see it.
 2. **Leave out email verification** (recommended: yes).
+
+## As built
+
+- **Backend:** `auth_tokens` table and `users.token_version` (migration `0010_accounts`); `app/core/mailer.py` (smtplib; logs the email when `SMTP_HOST` is empty); `app/services/accounts.py` (reset links, export, delete); endpoints in `app/api/auth.py`:
+  - `POST /api/auth/forgot` (always 202 with the same message; 5 per hour per email and IP),
+  - `POST /api/auth/reset` (signs in; 20 tries per hour per IP),
+  - `POST /api/auth/change-password`,
+  - `GET /api/auth/me/export` (a JSON attachment; push-subscription keys left out),
+  - `POST /api/auth/delete-account`.
+- **Frontend:** "Forgot password?" on sign-in, `/forgot-password`, `/reset-password`, and Change password, Download my data and Delete account under Me → Account.
+- **Tests:** `backend/tests/test_accounts.py` (8).
+
+**Changed from the plan:**
+- The endpoints live under `/api/auth` with the other sign-in routes, not `/api/me`.
+- Delete account asks for the **password** instead of typing the email. It's the usual check for an action that can't be undone, and it stops anyone using a phone left signed in.
+- A newer reset link cancels older unused ones.

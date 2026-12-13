@@ -21,6 +21,7 @@ All training commands are `python -m app.lm <command>`, run from `backend/` with
 | [13](13-app-database-0007.md) | Update the app database (team role) | Mac | seconds |
 | [14](14-app-database-0008.md) | Update the app database (subject and topic requests) | Mac | seconds |
 | [15](15-app-database-0009.md) | Update the app database (announcements) | Mac | seconds |
+| [16](16-app-database-0010.md) | Update the app database (accounts) | Mac | seconds |
 
 Later cards (fine-tuning, evaluation, freezing) are added when their code is ready.
 

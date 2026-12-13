@@ -29,6 +29,13 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_subject: str = "mailto:admin@example.com"
     frontend_dist: Path = BACKEND_DIR.parent / "frontend" / "dist"
+    # Email for password-reset links. With no SMTP_HOST the link is written to the server log instead.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    mail_from: str = ""
+    app_url: str = "http://localhost:5173"
 
 
 @lru_cache

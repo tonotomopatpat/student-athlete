@@ -3,7 +3,7 @@ import { AppShell } from "./components/AppShell";
 import { RequireAuth } from "./lib/auth";
 import { ActivityPage } from "./pages/ActivityPage";
 import { AssessmentPage } from "./pages/AssessmentPage";
-import { LoginPage, RegisterPage } from "./pages/AuthPages";
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from "./pages/AuthPages";
 import { FlashcardEditorPage } from "./pages/FlashcardEditorPage";
 import { FlashcardSetPage } from "./pages/FlashcardSetPage";
 import { FlashcardsPage } from "./pages/FlashcardsPage";
@@ -25,6 +25,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route element={<RequireAuth />}>
         <Route element={<AppShell />}>
           <Route path="/today" element={<TodayPage />} />

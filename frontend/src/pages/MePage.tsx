@@ -3,8 +3,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { Panel, Surface } from "../components/Layout";
 import { PageBand } from "../components/PageBand";
-import { Button, FormError, SelectInput, TextInput, errorMessage, useToast } from "../components/ui";
-import { patch, type User } from "../lib/api";
+import { Button, Dialog, FormError, SelectInput, TextInput, buttonClass, errorMessage, useToast } from "../components/ui";
+import { patch, post, type User } from "../lib/api";
 import { useMe, useSignOut } from "../lib/auth";
 import { clockToMinutes, minutesToClock } from "../lib/time";
 import { currentPushState, disablePush, enablePush, type PushState } from "../lib/push";
@@ -95,6 +95,93 @@ function SettingsForm({ user }: { user: User }) {
         </Button>
       </div>
     </form>
+  );
+}
+
+function ChangePassword() {
+  const toast = useToast();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const change = useMutation({
+    mutationFn: () => post("/auth/change-password", { current_password: current, new_password: next }),
+    onSuccess: () => {
+      setCurrent("");
+      setNext("");
+      toast("Password changed. Other devices are signed out.");
+    },
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    change.mutate();
+  };
+  return (
+    <form onSubmit={submit} className="space-y-3">
+      <FormError message={change.isError ? errorMessage(change.error) : null} />
+      <TextInput label="Current password" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <TextInput
+        label="New password"
+        type="password"
+        autoComplete="new-password"
+        required
+        value={next}
+        onChange={(e) => setNext(e.target.value)}
+        hint="At least 8 characters."
+      />
+      <Button type="submit" variant="secondary" loading={change.isPending} disabled={!current || next.length < 8}>
+        Change password
+      </Button>
+    </form>
+  );
+}
+
+function DeleteAccount() {
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const remove = useMutation({
+    mutationFn: () => post("/auth/delete-account", { password }),
+    onSuccess: () => {
+      client.clear();
+      client.setQueryData(["me"], null);
+      navigate("/login", { replace: true });
+    },
+  });
+  const close = () => {
+    setOpen(false);
+    setPassword("");
+    remove.reset();
+  };
+  return (
+    <>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
+        Delete account
+      </Button>
+      <Dialog open={open} onClose={close} title="Delete your account?">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            remove.mutate();
+          }}
+          className="space-y-4"
+        >
+          <p>
+            This removes your account and everything in it: schedule, subjects you made, uploaded files, answers, mastery and
+            flashcards. It cannot be undone. Download your data first if you want a copy.
+          </p>
+          <FormError message={remove.isError ? errorMessage(remove.error) : null} />
+          <TextInput label="Your password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="danger" loading={remove.isPending} disabled={!password}>
+              Delete my account
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
   );
 }
 
@@ -219,6 +306,16 @@ export function MePage() {
               <Button variant="danger" loading={signingOut} onClick={() => void leave()}>
                 Sign out
               </Button>
+              <div className="mt-5 space-y-5 border-t border-line pt-5">
+                <ChangePassword />
+                <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+                  {/* A plain link: the browser saves the file the server marks as an attachment. */}
+                  <a href="/api/auth/me/export" download className={buttonClass("secondary")}>
+                    Download my data
+                  </a>
+                  <DeleteAccount />
+                </div>
+              </div>
             </Panel>
           </div>
         </div>
