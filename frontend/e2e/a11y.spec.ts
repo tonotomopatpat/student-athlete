@@ -14,6 +14,8 @@ for (const viewport of [
 ]) {
   test(`no WCAG A/AA violations on key screens (${viewport.name})`, async ({ page }) => {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    // Check screens at rest: axe would otherwise measure text halfway through a dialog or message fading in.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/login");
     await expectNoViolations(page, "login");
     await page.goto("/register");

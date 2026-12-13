@@ -26,7 +26,7 @@ export function errorMessage(error: unknown): string {
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const buttonBase =
-  "inline-flex min-h-11 items-center whitespace-nowrap justify-center gap-2 rounded-full px-4 py-2 text-base font-medium transition-colors disabled:opacity-50";
+  "inline-flex min-h-11 items-center whitespace-nowrap justify-center gap-2 rounded-full px-4 py-2 text-base font-medium transition-[color,background-color,border-color,scale] active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100";
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-accent-fill text-on-accent hover:bg-accent-fill-hover",
   secondary: "border border-line bg-surface text-ink hover:bg-muted",
@@ -247,7 +247,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <p
             key={item.id}
             role={item.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto max-w-md rounded-md border px-4 py-2 text-sm font-medium ${
+            className={`toast-motion pointer-events-auto max-w-md rounded-md border px-4 py-2 text-sm font-medium ${
               item.tone === "error" ? "border-danger bg-danger-soft text-danger" : "border-ink bg-ink text-surface"
             }`}
           >

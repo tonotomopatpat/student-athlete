@@ -18,6 +18,8 @@ const queryClient = new QueryClient({
 });
 
 followDeviceTheme();
+// iOS Safari only shows :active styles (press feedback) when a touch listener exists.
+document.addEventListener("touchstart", () => {}, { passive: true });
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {

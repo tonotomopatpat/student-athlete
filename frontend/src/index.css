@@ -155,11 +155,64 @@
   dialog::backdrop {
     background: rgb(0 0 0 / 0.4);
   }
+  /* Big headings read loose at large sizes; tighten them a little more. */
+  h1,
+  h2.text-2xl {
+    letter-spacing: -0.022em;
+  }
+  /* Press feedback: whatever is pressed dims while the finger is down. Replaces the browser's own tap flash. */
+  button,
+  a,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button:not(:disabled), a[href], summary, label:has(input:is([type="radio"], [type="checkbox"]):not(:disabled))):active {
+    opacity: 0.7;
+  }
+  /* Entrance only: most dialogs leave the page as soon as they close. */
+  dialog[open] {
+    animation: dialog-in 200ms ease-out;
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 200ms ease-out;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.98;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
 }
 
 @layer components {
   .num {
     font-variant-numeric: tabular-nums;
+  }
+  /* Slides in, then fades just before ToastProvider removes it at 5 s. Two animations, so that with reduced
+     motion (near-zero durations) the message still stays on screen until the delay ends. */
+  .toast-motion {
+    animation:
+      toast-in 200ms ease-out both,
+      fade-out 200ms ease-in 4800ms forwards;
   }
   /* Subject colors are dark so white text on subject headers reads; as fills and marks on the dark theme they are mixed lighter. */
   .subject-fill {
